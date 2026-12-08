@@ -1,0 +1,14 @@
+-- Registered Agent & Mail Management (fornecedor wholesale: Registered Agents Inc., Corporate Tools API).
+-- O SQL completo está no histórico de migrações do Supabase ("registered_agent_mail" e "registered_agent_sync_cron"). Resumo:
+--   ra_settings (1 linha): endereço da API, situação, última sincronização, write_enabled (envio de pedidos, desligado),
+--     auto_sync, ai_enabled, token do aviso (callback). RLS: só admin.
+--   Chaves no Vault: ra_set_keys(access, secret, base) e ra_clear_keys() (admin); ra_keys() só para o backend (service_role).
+--   ra_catalog: 8 serviços com custo wholesale, preço de venda, cobrança, estados, descrição, ativo, modo no fornecedor. RLS: só admin.
+--   ra_companies / ra_vendor_services: empresas e serviços como estão no fornecedor, com a ligação à empresa da Endeavor.
+--   ra_orders: pedidos do cliente (chave de idempotência única; um pedido aberto por empresa + serviço + estado).
+--   mail_items: caixa de entrada digital (único por fornecedor + id externo); o cliente lê só o que é da conta dele e já foi liberado.
+--     RPCs mail_mark_read e mail_request_forward.
+--   ra_api_log: registro das chamadas à API (sem chaves e sem conteúdo).
+--   compliance_items: origin aceita 'mail' e ganha mail_item_id.
+--   ra_tick() + pg_cron 'ra-sync' (minuto 23 de cada hora): dispara a sincronização quando as chaves existem.
+select 1;

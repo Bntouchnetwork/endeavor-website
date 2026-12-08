@@ -469,6 +469,7 @@
     var n = [['overview', 'nav_overview', 'i-grid'], ['companies', 'nav_companies', 'i-brief']];
     if (S.perms.view) n.push(['documents', 'nav_documents', 'i-file']);
     if (S.perms.deadlines) n.push(['compliance', 'nav_compliance', 'i-cal']);
+    if (window.EMail && S.perms.view && !PARTNER) n.push(['mailbox', EMail.label(L), 'i-inbox', 1]);
     if (S.perms.reports && S.books) n.push(['reports', 'nav_reports', 'i-chart']);
     if (S.perms.owner) n.push(['invoices', 'nav_invoices', 'i-card'], ['collaborators', 'nav_collab', 'i-users']);
     if (window.EProjects && S.perms.owner && !PARTNER) n.push(['projetos', 'nav_projects', 'i-bot']);
@@ -494,7 +495,7 @@
     var clientBox = !S.client ? '' : multi ? '<div style="padding:0 .5rem .75rem"><label for="cl-switch" class="sr-only">' + t('switchClient') + '</label><select id="cl-switch" style="width:100%;min-height:2.4rem;border-radius:8px;border:0;padding:0 .5rem;background:#fff;color:#0b1f3a;font:inherit;font-weight:600">' +
         S.memberships.map(function (m) { return '<option value="' + m.client_id + '"' + (m.client_id === S.client.id ? ' selected' : '') + '>' + esc(m.client_name) + '</option>'; }).join('') + '</select></div>'
         : '<div style="padding:0 .85rem .75rem;color:#fff;font-weight:600">' + esc(S.client.name) + '</div>';
-    var navLi = function (n) { return n[0] === '-' ? '<li class="nav-sep" role="presentation">' + esc(n[1]) + '</li>' + (S.ref ? '<li role="presentation">' + clientBox + '</li>' : '') : '<li><a href="#/' + n[0] + '" data-view="' + n[0] + '"><svg class="icon" aria-hidden="true"><use href="#' + n[2] + '"/></svg>' + esc(n[1]) + (n[0] === 'invoices' ? '<span class="nav-badge" id="inv-badge" hidden></span>' : '') + (n[0] === 'documents' ? '<span class="nav-badge nav-badge--info" id="doc-badge" hidden></span>' : '') + '</a></li>'; };
+    var navLi = function (n) { return n[0] === '-' ? '<li class="nav-sep" role="presentation">' + esc(n[1]) + '</li>' + (S.ref ? '<li role="presentation">' + clientBox + '</li>' : '') : '<li><a href="#/' + n[0] + '" data-view="' + n[0] + '"><svg class="icon" aria-hidden="true"><use href="#' + n[2] + '"/></svg>' + esc(n[1]) + (n[0] === 'invoices' ? '<span class="nav-badge" id="inv-badge" hidden></span>' : '') + (n[0] === 'documents' ? '<span class="nav-badge nav-badge--info" id="doc-badge" hidden></span>' : '') + (n[0] === 'mailbox' ? '<span class="nav-badge nav-badge--info" id="mail-badge" hidden></span>' : '') + '</a></li>'; };
     app.innerHTML = '<div class="console" id="console"><nav class="console__nav" id="console-nav" aria-label="' + t('portal') + '">' +
       '<div class="console__nav-title">' + t('portal') + '</div>' +
       (S.ref ? '<div style="padding:0 .85rem .75rem;color:#fff;font-weight:600">' + esc(S.partner.company || S.partner.name) + '<div style="font-weight:400;font-size:.8rem;color:var(--on-dark-muted)">' + esc(t('p_partnerLead')) + '</div></div>' : clientBox) +
@@ -509,7 +510,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && con.classList.contains('nav-open')) { setNav(false); tgl.focus(); } });
     if ($('#cl-switch')) $('#cl-switch').onchange = async function () { await selectClient(this.value); await checkOpenInvoices(); await checkNewDocs(); startShell(); };
     window.onhashchange = function () { setNav(false); route(); };
-    updateInvBadge(); updateDocBadge();
+    updateInvBadge(); updateDocBadge(); if (window.EMail && S.client && !PARTNER) EMail.badge(refCtx());
     route();
   }
   function route() {
@@ -529,6 +530,7 @@
     if (S.ref) Object.assign(V, S.ref.views);
     if (window.EClientOA) V.oa = EClientOA.view;
     if (window.EProjects) V.projetos = function (view) { return EProjects.view(view, refCtx()); };
+    if (window.EMail && S.client && S.perms.view && !PARTNER) V.mailbox = function (view) { return EMail.render(view, refCtx()); };
     if (window.EMeetPanel && S.client && S.meetOn && !PARTNER) V.webmeeting = function (view) { return EMeetPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id, clientName: S.client.name }); };
     if (window.ELiPanel && S.client && S.liOn && !PARTNER) V.linkedin = function (view) { return ELiPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id }); };
     if (window.EWaPanel && S.client && S.waOn && !PARTNER) V.whatsapp = function (view) { return EWaPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id }); };

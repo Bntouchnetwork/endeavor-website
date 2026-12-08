@@ -1,0 +1,61 @@
+// Admin › Registered Agent com o Supabase e a função simulados (nenhuma chamada ao fornecedor).
+//   1. python3 -m http.server 8113   2. node tests/regagent.e2e.mjs [http://localhost:8113] [pasta-capturas]
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const BASE = process.argv[2] || "http://localhost:8113", OUT = process.argv[3] || ".";
+let falhas = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) falhas++; };
+const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${BASE}/styles.css"><link rel="stylesheet" href="${BASE}/portal.css"></head><body><main class="console__content" id="v" style="padding:2rem"></main><div id="ov" hidden></div>
+<script src="${BASE}/admin-regagent.js"></script><script>
+var D = { ra_settings: [{ id: 1 }], companies: [{ id: "co1", legal_name: "ACME LLC", client_id: "c1", clients: { name: "Maria Silva" } }],
+  ra_companies: [{ id: "rc1", name: "ACME LLC", home_state: "Florida", entity_type: "LLC", company_id: null, matched_by: null }], ra_vendor_services: [{ ra_company_id: "rc1", kind: "Registered Agent", jurisdiction: "FL", status: "active", renewal_date: "2027-03-01" }],
+  ra_catalog: [{ code: "ra_service", sort: 1, store_code: "registered_agent", wholesale_cents: 4900, retail_cents: 14900, billing: "year", states: [], description: {}, active: true, vendor_mode: "api" }, { code: "ra_change", sort: 3, store_code: null, wholesale_cents: 0, retail_cents: 0, billing: "once", states: [], description: {}, active: false, vendor_mode: "unknown" }],
+  store_products: [{ code: "registered_agent", price_cents: 14900, interval: "year", status: "coming_soon" }],
+  ra_orders: [{ id: "o1", created_at: new Date().toISOString(), clients: { name: "Maria Silva" }, company_id: "co1", service_code: "ra_service", state: "FL", kind: "new", status: "paid", price_cents: 14900, details: {} }],
+  mail_items: [{ id: "m1", title: "Summons", sender: "Clerk of Courts", created_at: new Date().toISOString(), category: "sop", priority: "urgent", status: "unmatched", company_id: null, path: "mail/m1.pdf", ai: { no_text: true } }],
+  ra_api_log: [{ at: new Date().toISOString(), action: "test", method: "GET", path: "/account", status: 200, ms: 180, actor: "admin@x.com" }] };
+window.__rpc = []; window.__upd = []; window.__st = { configured: false, status: "not_configured", write_enabled: false, auto_sync: true, ai_enabled: true, base_url: "https://api.corporatetools.com" };
+function Q(t) { var o = { select: function () { return o; }, order: function () { return o; }, limit: function () { return o; }, eq: function () { return o; }, in: function () { return o; }, update: function (u) { window.__upd.push([t, u]); if (t === "ra_settings") Object.assign(window.__st, u); return o; }, then: function (r) { return Promise.resolve({ data: D[t] || [], error: null }).then(r); } }; return o; }
+var X = { sb: { from: Q, rpc: function (n, a) { window.__rpc.push([n, Object.keys(a || {})]); if (n === "ra_set_keys") Object.assign(window.__st, { configured: true, status: "untested", key_hint: "…" + a.p_access.slice(-4) }); return Promise.resolve({ data: null, error: null }); }, auth: { getSession: function () { return Promise.resolve({ data: { session: { access_token: "t" } } }); } } },
+  CFG: { functionsUrl: "https://fx.test/functions/v1", supabaseKey: "k" }, esc: function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); },
+  msg: function (el, t, k) { if (el) { el.className = "portal-alert portal-alert--" + (k || "info") + " is-visible"; el.style.display = "block"; el.textContent = t || ""; } }, errText: function (e) { return e.message; }, fmtDT: function (d) { return new Date(d).toLocaleString("pt-BR"); },
+  openOverlay: function (h) { var o = document.getElementById("ov"); o.hidden = false; o.innerHTML = h; return o; }, closeOverlay: function () { document.getElementById("ov").hidden = true; } };
+window.go = function (aba) { location.hash = "#/regagent" + (aba ? "?aba=" + aba : ""); return EAdminRegAgent.view(document.getElementById("v"), X); };
+</script></body></html>`;
+const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+const chamadas = [];
+await p.route("https://fx.test/**", (r) => { const j = JSON.parse(r.request().postData() || "{}"); chamadas.push(j);
+  if (j.action === "status") return p.evaluate(() => window.__st).then((st) => r.fulfill({ json: { settings: st, ai: true, counts: { companies: 1, unlinked: 1, mail_unmatched: 1, mail_urgent: 1, orders_open: 1, forwards: 0 } } }));
+  if (j.action === "test") return p.evaluate(() => { window.__st.status = "ok"; }).then(() => r.fulfill({ json: { ok: true, account: "Endeavor" } }));
+  if (j.action === "order_send") return r.fulfill({ status: 400, json: { error: "writes_off" } });
+  r.fulfill({ json: { ok: true, released: 1 } }); });
+await p.route(BASE + "/harness.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: HTML }));
+p.on("pageerror", (e) => { console.log("pageerror:", e.message); falhas++; }); p.on("dialog", (d) => d.accept());
+try {
+  await p.goto(BASE + "/harness.html"); await p.evaluate(() => window.go("")); await p.waitForSelector("#ra-keys");
+  const i0 = await p.evaluate(() => ({ tipos: [document.querySelector("#ra-ak").type, document.querySelector("#ra-sk").type], url: document.querySelector("#ra-url").value, teste: document.querySelector("#ra-test").disabled, sync: document.querySelector("#ra-sync").disabled, write: document.querySelector("#ra-write").checked, pill: document.querySelector("#ra-pill").textContent }));
+  ok(i0.tipos.join() === "password,password" && i0.url === "https://api.corporatetools.com" && i0.teste && i0.sync && !i0.write && i0.pill.includes("não cadastradas"), "Integração: campos Access Key e Secret Key (ocultos), API Base URL; sem chaves, testar e sincronizar ficam desligados; envio ao fornecedor desligado");
+  await p.screenshot({ path: OUT + "/admin-regagent.png" });
+  await p.fill("#ra-ak", "AK-TESTE-1234"); await p.fill("#ra-sk", "SK-SEGREDO-9999"); await p.click('#ra-keys button[type="submit"]'); await p.waitForFunction(() => window.__rpc.some((x) => x[0] === "ra_set_keys"));
+  await p.waitForFunction(() => !document.querySelector("#ra-test").disabled);
+  const i1 = await p.evaluate(() => ({ html: document.body.innerHTML, ak: document.querySelector("#ra-ak").value, sk: document.querySelector("#ra-sk").value, msg: document.querySelector("#ra-m").textContent }));
+  ok(!i1.html.includes("SK-SEGREDO") && !i1.html.includes("AK-TESTE-1234") && i1.ak === "" && i1.sk === "" && i1.html.includes("termina em …1234") && i1.msg.includes("cofre") && !chamadas.some((c) => JSON.stringify(c).includes("SEGREDO")), "salvar manda as chaves para o cofre; a tela não mostra nem guarda as chaves, só o final da Access Key");
+  await p.click("#ra-test"); await p.waitForFunction(() => document.querySelector("#ra-pill").textContent.includes("Conectado"));
+  ok((await p.textContent("#ra-m")).includes("Conexão confirmada") && chamadas.some((c) => c.action === "test"), "Testar conexão mostra o resultado e a situação passa a Conectado");
+  await p.check("#ra-write"); await p.waitForFunction(() => window.__st.write_enabled === true); ok(true, "ligar o envio ao fornecedor pede confirmação e grava");
+  await p.evaluate(() => { window.__st.write_enabled = false; return window.go("empresas"); }); await p.waitForSelector("[data-lk]");
+  ok((await p.textContent("#ra-cos")).includes("Renova em 2027-03-01"), "Empresas: empresa do fornecedor com serviços e renovação"); await p.selectOption('[data-lk="rc1"]', "co1"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("Ligação salva"));
+  ok(chamadas.some((c) => c.action === "link" && c.id === "rc1" && c.company_id === "co1") && (await p.textContent("#ra-m")).includes("liberada"), "ligar à empresa da Endeavor libera as correspondências paradas");
+  await p.evaluate(() => window.go("servicos")); await p.waitForSelector("#ra-cat");
+  const linha = await p.textContent("#ra-cat tbody tr"); ok(linha.includes("$149.00") && linha.includes("$100.00 (67%)") && await p.locator("#ra-cat tbody tr").count() === 2, "Serviços: custo wholesale, preço de venda e margem calculada (" + linha.replace(/\s+/g, " ").slice(0, 80) + ")");
+  await p.fill('[data-w="ra_service"]', "59"); await p.click('[data-sv="ra_service"]'); await p.waitForFunction(() => window.__upd.some((x) => x[0] === "ra_catalog" && x[1].wholesale_cents === 5900)); ok(true, "salvar grava o custo wholesale");
+  await p.evaluate(() => window.go("pedidos")); await p.waitForSelector("#ra-ord");
+  ok(await p.locator("[data-send]").isDisabled(), "Pedidos: Enviar ao fornecedor fica desligado enquanto as operações no fornecedor estão bloqueadas");
+  await p.evaluate(() => window.go("correio")); await p.waitForSelector("#ra-mail");
+  const mm = await p.textContent("#ra-mail"); ok(mm.includes("URGENTE") && mm.includes("Sem empresa") && mm.includes("Sem texto no arquivo"), "Correspondências: documento legal marcado URGENTE, sem empresa, com o aviso de arquivo sem texto");
+  await p.screenshot({ path: OUT + "/admin-regagent-correio.png" });
+  await p.selectOption('[data-mk="m1"]', "co1"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("ligada"));
+  ok(chamadas.some((c) => c.action === "mail_assign" && c.company_id === "co1"), "ligar a correspondência a uma empresa avisa o cliente");
+  await p.evaluate(() => window.go("atividade")); await p.waitForSelector("#ra-log"); ok((await p.textContent("#ra-log")).includes("GET /account"), "Atividade da API: lista as chamadas");
+} catch (e) { console.log("erro:", e.message.slice(0, 400)); falhas++; }
+await b.close(); console.log(falhas ? falhas + " falha(s)" : "tudo certo"); process.exit(falhas ? 1 : 0);
