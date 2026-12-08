@@ -16,7 +16,7 @@ const DADOS = {
   portal_doc_requests: [{ id: "rq1", client_id: "c1", company_id: "co1", title: "Extrato de outubro", note: "Todas as páginas", due_date: dia(-7).slice(0, 10), status: "pending", created_at: dia(1) }, { id: "rq2", client_id: "c1", company_id: null, title: "Comprovante de endereço", status: "pending", created_at: dia(0) }],
   financial_reports: [1, 2, 3].flatMap((q) => ["ProfitAndLoss", "BalanceSheet", "CashFlow"].map((tp) => ({ id: "fr" + q + tp, company_id: "co1", period_label: "Q" + q + " " + new Date().getFullYear(), start_date: new Date().getFullYear() + "-" + String((q - 1) * 3 + 1).padStart(2, "0") + "-01", end_date: new Date().getFullYear() + "-" + String(q * 3).padStart(2, "0") + "-30", report_type: tp, document_id: "d-" + q + tp,
     data: tp === "ProfitAndLoss" ? { kind: "pl", sections: [{ key: "income", total: 1000000 }, { key: "expense", total: 600000 }], net_income: 400000 } : {} }))), tel_access: [], meet_access: [], wa_access: [], linkedin_accounts: [],
-  client_services: [{ product_code: "pkg_holding", status: "active", included_in: null }, { product_code: "bookkeeping", status: "active", included_in: "pkg_holding" }, { product_code: "crm", status: "active", included_in: null }],
+  client_services: [{ product_code: "pkg_holding", status: "active", included_in: null }, { product_code: "bookkeeping", status: "active", included_in: "pkg_holding" }, { product_code: "crm", status: "active", included_in: null }, { product_code: "sitebuilder", status: "active", included_in: null }], client_sites: [],
   store_products: [{ code: "pkg_holding", kind: "package", price_cents: 24900, member_cents: null, interval: "month", status: "hidden", sort: 3 }, { code: "crm", kind: "tool", price_cents: 2900, member_cents: 2320, interval: "month", status: "active", sort: 10 }, { code: "bookkeeping", kind: "tool", price_cents: 19900, member_cents: null, interval: "month", status: "active", sort: 40 }],
   invoices: [
     { id: "i-open", number: "TESTE-0004", created_at: dia(0), due_date: dia(0).slice(0, 10), paid_at: null, total_cents: 24900, amount_paid_cents: 0, currency: "usd", status: "open", invoice_pdf: null, archive_path: null, description: "TESTE (apagar) · Mensalidade", items: [{ description: "Mensalidade do plano", amount_cents: 24900, quantity: 1 }], client_id: "c1" },
@@ -32,7 +32,7 @@ const FAKE_SB = `window.supabase = { createClient: function () {
     in: function (k, v) { f[k] = v; return o; }, eq: function (k, v) { f[k] = [v]; return o; }, single: function () { um = true; return o; }, maybeSingle: function () { um = true; return o; }, insert: function (row) { var novo = null; if (t === 'company_documents') { novo = Object.assign({ id: 'dn' + D[t].length, created_at: new Date().toISOString(), visible_to_client: true }, row); D[t].unshift(novo); } var pr = Promise.resolve({ data: novo, error: null }); pr.select = function () { return pr; }; pr.single = function () { return pr; }; return pr; }, update: function () { return o; }, upsert: function () { return Promise.resolve({ data: null, error: null }); },
     then: function (res) { var r = (D[t] || []).filter(function (x) { return Object.keys(f).every(function (k) { return !(k in x) || f[k].indexOf(x[k]) > -1; }); }); return Promise.resolve({ data: um ? (r[0] || null) : r, error: null, count: r.length }).then(res); } }; return o; }
   var sess = { access_token: "tok", user: { id: "u1", email: "dono@acme.com", last_sign_in_at: new Date().toISOString() } };
-  return { from: Q, rpc: function (n, a) { (window.__rpc = window.__rpc || []).push([n, a]); if (n === 'portal_doc_request_done') (D.portal_doc_requests.find(function (x) { return x.id === a.p_id; }) || {}).status = 'received'; var R = { client_bk_status: { connections: [{ id: "cx1", status: "active", last_sync_at: new Date().toISOString() }], accounts: [{ name: "Chase Business Checking", mask: "6789", kind: "bank", connection_id: "cx1" }], transactions: 120, to_review: 4 }, claim_invitations: [{ client_id: "c1", client_name: "ACME LLC", role: "owner", status: "active" }], client_is_member: true, portal_mfa_policy: { optional: false } }; return Promise.resolve({ data: n in R ? R[n] : null, error: null }); },
+  return { from: Q, rpc: function (n, a) { (window.__rpc = window.__rpc || []).push([n, a]); if (n === 'portal_doc_request_done') (D.portal_doc_requests.find(function (x) { return x.id === a.p_id; }) || {}).status = 'received'; if (n === 'site_save') return Promise.resolve({ data: { status: a.p.publish ? 'published' : 'draft', published: a.p.publish ? { template: a.p.template, palette: a.p.palette, lang: a.p.lang, data: a.p.data } : null }, error: null }); if (n === 'client_set_brand') return Promise.resolve({ data: Object.keys(a.p).length ? a.p : null, error: null }); var R = { client_bk_status: { connections: [{ id: "cx1", status: "active", last_sync_at: new Date().toISOString() }], accounts: [{ name: "Chase Business Checking", mask: "6789", kind: "bank", connection_id: "cx1" }], transactions: 120, to_review: 4 }, claim_invitations: [{ client_id: "c1", client_name: "ACME LLC", role: "owner", status: "active" }], client_is_member: true, portal_mfa_policy: { optional: false } }; return Promise.resolve({ data: n in R ? R[n] : null, error: null }); },
     auth: { getSession: function () { return Promise.resolve({ data: { session: sess } }); }, getUser: function () { return Promise.resolve({ data: { user: sess.user } }); }, onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; }, signOut: function () { return Promise.resolve({}); },
       mfa: { getAuthenticatorAssuranceLevel: function () { return Promise.resolve({ data: { currentLevel: "aal2", nextLevel: "aal2" } }); }, listFactors: function () { return Promise.resolve({ data: { totp: [{ id: "f", status: "verified" }] } }); } } },
     storage: { from: function () { return { upload: function () { return Promise.resolve({ data: {}, error: null }); }, createSignedUrl: function () { return Promise.resolve({ data: { signedUrl: "#" } }); } }; } }, channel: function () { var c = { on: function () { return c; }, subscribe: function () { return c; } }; return c; }, removeChannel: function () {} }; } };`;
@@ -236,6 +236,44 @@ try {
   await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/servicos?tab=addons"); await p.waitForSelector("#ad-q");
   await p.fill("#ad-q", "AI Projects"); await p.waitForSelector('[data-addon="aiprojects"]');
   ok(await p.locator('[data-addon="aiprojects"] a[href="#/projetos"]').count() === 1 && !/\$\d/.test(await p.textContent('[data-addon="aiprojects"]')), "Add-ons: card do AI Projects sem preço, com o botão que abre o AI Projects");
+  // Site (Site Builder): prévia à esquerda, campos à direita, já preenchidos com os dados da empresa
+  await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/site"); await p.waitForSelector("#sb-frame");
+  const fr = p.frameLocator("#sb-frame"); await fr.locator("h1").first().waitFor();
+  const geo = await p.evaluate(() => { const a = document.querySelector(".sb-prev").getBoundingClientRect(), b = document.querySelector(".sb-painel").getBoundingClientRect(); return { esq: a.left < b.left, larg: a.width > b.width * 1.5, alt: a.height > 500 }; });
+  ok(geo.esq && geo.larg && geo.alt && await semRolar(), "Site: a prévia fica à esquerda ocupando a página e os campos à direita, sem rolagem (" + JSON.stringify(geo) + ")");
+  await p.click('[data-aba="data"]');
+  ok((await p.inputValue("#sb-name")) === "ACME" && (await p.inputValue("#sb-email")) === "dono@acme.com" && (await fr.locator("body").textContent()).includes("ACME"), "Site: os campos já vêm preenchidos com os dados da empresa cadastrada e aparecem na prévia");
+  await p.screenshot({ path: OUT + "/site-editor.png" });
+  ok(await fr.locator("#sx-wa").count() === 0, "Site: sem número de WhatsApp não há botão flutuante");
+  await p.fill("#sb-whatsapp", "+1 407 555 0100"); await fr.locator("#sx-wa").waitFor();
+  ok((await fr.locator("#sx-wa").getAttribute("href")).includes("wa.me/14075550100"), "Site: ao preencher o WhatsApp aparece o botão flutuante com o número");
+  await p.click('[data-aba="colors"]'); const cor0 = await fr.locator(":root").evaluate((e) => getComputedStyle(e).getPropertyValue("--p"));
+  await p.click('[data-pal="forest"]'); await p.waitForTimeout(400);
+  const cor1 = await fr.locator(":root").evaluate((e) => getComputedStyle(e).getPropertyValue("--p"));
+  ok(cor0 !== cor1 && await p.locator(".sb-pal").count() === 8, "Site: um clique na paleta troca as cores do site inteiro (" + cor0.trim() + " → " + cor1.trim() + ")");
+  await p.screenshot({ path: OUT + "/site-cores.png" });
+  await p.click('[data-aba="model"]'); ok(await p.locator("#sb-cat option").count() === 5 && await p.locator(".sb-tpl").count() === 2, "Site: 5 tipos de negócio com 2 layouts cada (10 modelos)");
+  await p.selectOption("#sb-cat", "broker"); await p.waitForTimeout(500);
+  await p.route(/nominatim\.openstreetmap\.org/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ lat: "28.5383", lon: "-81.3792" }]) }));
+  await p.click('[data-aba="list"]'); await p.click("#sb-l-add"); await p.fill("#sb-l-title", "Casa no lago"); await p.fill("#sb-l-price", "450000"); await p.fill("#sb-l-address", "100 Main St, Orlando, FL"); await p.click("#sb-l-geo");
+  await fr.locator("#sx-map").waitFor();
+  ok((await fr.locator("body").textContent()).includes("Casa no lago") && (await p.textContent("#sb-l-geo-s")).includes("encontrada"), "Site: imobiliária tem a aba Imóveis; o imóvel localizado entra na lista e no mapa do site");
+  await p.screenshot({ path: OUT + "/site-imobiliaria.png" });
+  await p.click('[data-aba="legal"]'); await p.click('[data-pg="terms"]'); await p.waitForTimeout(400);
+  ok((await fr.locator("main").textContent()).includes("ACME LLC") && (await p.textContent("#sb-corpo")).includes("rascunho"), "Site: Termos de Uso já preenchidos com os dados da empresa, com o aviso de rascunho para o advogado");
+  ok(await fr.locator(".sx-a11y, #sx-a11y").count() >= 1 && !/conformidade garantida|ADA compliant/i.test(await p.textContent("#sb-corpo")), "Site: botão de acessibilidade presente, sem promessa de conformidade legal");
+  await p.evaluate(() => { window.__rpc = []; }); await p.click("#sb-pub"); await p.waitForFunction(() => (window.__rpc || []).some((x) => x[0] === "site_save"));
+  const sv2 = await p.evaluate(() => (window.__rpc || []).find((x) => x[0] === "site_save")[1]);
+  ok(sv2.p.publish === true && sv2.p.slug === "acme" && sv2.p.template === "broker-a" && sv2.p.palette === "forest" && sv2.p.data.whatsapp === "+1 407 555 0100" && (await p.textContent("#sb-st")).includes("Publicado"), "Site: Publicar grava o site (endereço, modelo, paleta e dados) e marca como Publicado");
+  await p.setViewportSize({ width: 1366, height: 680 }); await p.waitForTimeout(300); ok(await semRolar(), "Site em tela de notebook (680 px de altura): sem rolagem"); await p.setViewportSize({ width: 1366, height: 900 });
+  // Marca (CRM White Label)
+  await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/settings?tab=marca"); await p.waitForSelector("#mk-save");
+  await p.fill("#mk-n", "ACME Imóveis"); await p.click('[data-cor="#1f6b3a"]'); await p.click("#mk-save"); await p.waitForFunction(() => document.body.classList.contains("has-marca"));
+  const mk = await p.evaluate(() => ({ nome: (document.querySelector("#marca-nome") || {}).textContent, cor: getComputedStyle(document.documentElement).getPropertyValue("--marca").trim(), rpc: (window.__rpc || []).some((x) => x[0] === "client_set_brand") }));
+  ok(mk.nome === "ACME Imóveis" && mk.cor === "#1f6b3a" && mk.rpc && await semRolar(), "Marca: salvar aplica o nome e a cor do cliente no portal (" + JSON.stringify(mk) + ")");
+  await p.screenshot({ path: OUT + "/marca.png" });
+  await p.click("#mk-reset"); await p.waitForFunction(() => !document.body.classList.contains("has-marca"));
+  ok(true, "Marca: voltar ao visual da Endeavor remove a marca");
 } catch (e) { console.log("erro:", e.message.slice(0, 400), (e.stack || "").split("\n").filter((x) => x.includes("billing.e2e")).slice(0, 2).join(" ")); falhas.push("erro"); }
 await browser.close();
 console.log(falhas.length ? falhas.length + " falha(s)" : "tudo certo");

@@ -11,7 +11,7 @@
     en: {
       nav_addons: 'Add-ons', ad_title: 'Add-ons', ad_lead: 'Tools and services to add to your account, with the same login. New add-ons appear here as they launch.', ad_search: 'Search add-ons…', ad_all: 'All', cat_empresa: 'Company', cat_vendas: 'Sales', cat_comunicacao: 'Communication', cat_financeiro: 'Finance', cat_documentos: 'Documents', ad_member: 'Client price', ad_plan: 'Your plan', ad_included: 'Included in your plan', ad_request: 'Request activation', ad_requested: 'Request sent. Our team will contact you to turn it on.', ad_quote: 'On request', ad_none: 'No add-ons match your search.', e_included_in_package: 'This service is part of your package and is cancelled together with it.', cancelledNow: 'Add-on removed. The unused part of the month becomes a credit on your next invoice.', inPackage: 'In your package', x_webmeeting: 'Video meetings in the browser with your own room link, recording and notes.', x_webinar: 'Live webinars with registration page, reminders and replay.', x_whatsapp: 'Organize your WhatsApp conversations, groups and automatic replies.',
       cancelShort: 'Cancel', tab_plan: 'My plan', tab_addons: 'Add-ons', sv_empty: 'You have no active services yet. See what you can add.', pg_prev: 'Previous page', pg_next: 'Next page', pg_label: 'Pages',
-      nav_services: 'Services', nav_crm: 'CRM', nav_agenda: 'Scheduling', nav_esign: 'E-signature', nav_books: 'Bookkeeping',
+      nav_services: 'Services', nav_crm: 'CRM', nav_site: 'Website', nav_agenda: 'Scheduling', nav_esign: 'E-signature', nav_books: 'Bookkeeping',
       sv_title: 'Services', sv_lead: 'The Endeavor services on your account. Add more whenever you want, with the same login.', active: 'Active', past_due: 'Payment pending', soon: 'Coming soon', open: 'Open', buy: 'Add to my account', cancelSub: 'Cancel subscription',
       cancelQ: 'Cancel {p}? You keep access until the end of the period already paid.', cancelled: 'Cancellation scheduled. You keep access until the end of the paid period.', paying: 'Secure payment', checking: 'Confirming the payment…', activated: '{p} is active on your account.', payErr: 'The payment could not be started',
       e_already_active: 'This service is already active.', e_stripe_not_configured: 'Online payment is being set up. Please write to support@endeavorbiz.com.',
@@ -36,7 +36,7 @@
     pt: {
       nav_addons: 'Add-ons', ad_title: 'Add-ons', ad_lead: 'Ferramentas e serviços para adicionar à sua conta, com o mesmo login. Os novos add-ons aparecem aqui conforme forem lançados.', ad_search: 'Buscar add-ons…', ad_all: 'Todos', cat_empresa: 'Empresa', cat_vendas: 'Vendas', cat_comunicacao: 'Comunicação', cat_financeiro: 'Financeiro', cat_documentos: 'Documentos', ad_member: 'Preço de cliente', ad_plan: 'Seu plano', ad_included: 'Incluído no seu plano', ad_request: 'Pedir ativação', ad_requested: 'Pedido enviado. A nossa equipe entra em contato para ativar.', ad_quote: 'Sob consulta', ad_none: 'Nenhum add-on encontrado.', e_included_in_package: 'Este serviço faz parte do seu pacote e só é cancelado junto com ele.', cancelledNow: 'Add-on removido. A parte não usada do mês vira crédito na próxima fatura.', inPackage: 'No seu pacote', x_webmeeting: 'Reuniões por vídeo no navegador, com sala própria, gravação e anotações.', x_webinar: 'Webinars ao vivo com página de inscrição, lembretes e replay.', x_whatsapp: 'Organize as conversas, os grupos e as respostas automáticas do seu WhatsApp.',
       cancelShort: 'Cancelar', tab_plan: 'Meu plano', tab_addons: 'Add-ons', sv_empty: 'Você ainda não tem serviços ativos. Veja o que dá para adicionar.', pg_prev: 'Página anterior', pg_next: 'Próxima página', pg_label: 'Páginas',
-      nav_services: 'Serviços', nav_crm: 'CRM', nav_agenda: 'Agenda', nav_esign: 'Assinatura eletrônica', nav_books: 'Bookkeeping',
+      nav_services: 'Serviços', nav_crm: 'CRM', nav_site: 'Site', nav_agenda: 'Agenda', nav_esign: 'Assinatura eletrônica', nav_books: 'Bookkeeping',
       sv_title: 'Serviços', sv_lead: 'Os serviços da Endeavor na sua conta. Contrate mais quando quiser, com o mesmo login.', active: 'Ativo', past_due: 'Pagamento pendente', soon: 'Em breve', open: 'Abrir', buy: 'Contratar', cancelSub: 'Cancelar assinatura',
       cancelQ: 'Cancelar {p}? Você continua com acesso até o fim do período já pago.', cancelled: 'Cancelamento agendado. O acesso continua até o fim do período pago.', paying: 'Pagamento seguro', checking: 'Confirmando o pagamento…', activated: '{p} está ativo na sua conta.', payErr: 'Não foi possível iniciar o pagamento',
       e_already_active: 'Este serviço já está ativo.', e_stripe_not_configured: 'O pagamento online está sendo configurado. Escreva para support@endeavorbiz.com.',
@@ -61,7 +61,7 @@
     es: {
       nav_addons: 'Add-ons', ad_title: 'Add-ons', ad_lead: 'Herramientas y servicios para agregar a su cuenta, con el mismo login. Los nuevos add-ons aparecen aquí a medida que se lanzan.', ad_search: 'Buscar add-ons…', ad_all: 'Todos', cat_empresa: 'Empresa', cat_vendas: 'Ventas', cat_comunicacao: 'Comunicación', cat_financeiro: 'Finanzas', cat_documentos: 'Documentos', ad_member: 'Precio de cliente', ad_plan: 'Su plan', ad_included: 'Incluido en su plan', ad_request: 'Pedir activación', ad_requested: 'Pedido enviado. Nuestro equipo lo contactará para activarlo.', ad_quote: 'A consultar', ad_none: 'Ningún add-on encontrado.', e_included_in_package: 'Este servicio es parte de su paquete y solo se cancela junto con él.', cancelledNow: 'Add-on eliminado. La parte no usada del mes queda como crédito en la próxima factura.', inPackage: 'En su paquete', x_webmeeting: 'Reuniones por video en el navegador, con sala propia, grabación y notas.', x_webinar: 'Webinars en vivo con página de inscripción, recordatorios y repetición.', x_whatsapp: 'Organice las conversaciones, grupos y respuestas automáticas de su WhatsApp.',
       cancelShort: 'Cancelar', tab_plan: 'Mi plan', tab_addons: 'Add-ons', sv_empty: 'Aún no tiene servicios activos. Vea lo que puede agregar.', pg_prev: 'Página anterior', pg_next: 'Página siguiente', pg_label: 'Páginas',
-      nav_services: 'Servicios', nav_crm: 'CRM', nav_agenda: 'Agenda', nav_esign: 'Firma electrónica', nav_books: 'Bookkeeping',
+      nav_services: 'Servicios', nav_crm: 'CRM', nav_site: 'Sitio web', nav_agenda: 'Agenda', nav_esign: 'Firma electrónica', nav_books: 'Bookkeeping',
       sv_title: 'Servicios', sv_lead: 'Los servicios de Endeavor en su cuenta. Contrate más cuando quiera, con el mismo login.', active: 'Activo', past_due: 'Pago pendiente', soon: 'Próximamente', open: 'Abrir', buy: 'Contratar', cancelSub: 'Cancelar suscripción',
       cancelQ: '¿Cancelar {p}? Mantiene el acceso hasta el fin del período ya pagado.', cancelled: 'Cancelación programada. El acceso sigue hasta el fin del período pagado.', paying: 'Pago seguro', checking: 'Confirmando el pago…', activated: '{p} está activo en su cuenta.', payErr: 'No se pudo iniciar el pago',
       e_already_active: 'Este servicio ya está activo.', e_stripe_not_configured: 'El pago en línea se está configurando. Escriba a support@endeavorbiz.com.',
@@ -105,6 +105,7 @@
   function nav() {
     var n = [];
     if (has('crm')) n.push(['crm', 'nav_crm', 'i-users']);
+    if (has('sitebuilder') && window.ESiteBuilder) n.push(['site', 'nav_site', 'i-globe']);
     if (has('agenda')) n.push(['agenda', 'nav_agenda', 'i-cal']);
     if (has('esign')) n.push(['assinaturas', 'nav_esign', 'i-file']);
     if (C.S.books === 'avulso') n.push(['bookkeeping', 'nav_books', 'i-chart']);
@@ -600,6 +601,6 @@
 
   window.ETools = {
     init: init, nav: nav, has: has, overview: overview, reportsPage: reportsPage, reportsTab: reportsTab, accounts: accounts,
-    views: { servicos: services, addons: function (view) { return services(view, 'addons'); }, crm: crm, agenda: agenda, assinaturas: esign, bookkeeping: books }
+    views: { servicos: services, addons: function (view) { return services(view, 'addons'); }, crm: crm, site: function (view) { return window.ESiteBuilder ? ESiteBuilder.render(view, C) : null; }, agenda: agenda, assinaturas: esign, bookkeeping: books }
   };
 })();

@@ -483,6 +483,7 @@
     return n;
   }
   function startShell() {
+    if (window.EBrand) EBrand.apply(PARTNER ? null : S, sb);
     document.body.classList.add('app-shell');
     if (window.ETools && S.client) ETools.init(refCtx());
     if (window.EClientOA && S.client) {
@@ -1156,7 +1157,10 @@
     var u = (await sb.auth.getUser()).data.user;
     // Conta | Perfil (o Perfil é do titular: dados, imagens e a opção de aparecer na Comunidade)
     var temPerfil = !!(S.client && S.perms.owner && !PARTNER && window.EProfile), abaP = temPerfil && param('tab') === 'perfil';
-    var abas = temPerfil ? '<nav class="subtabs set-tabs" id="set-tabs" aria-label="' + t('nav_settings') + '"><a href="#/settings"' + (abaP ? '' : ' aria-current="page"') + '>' + dx('tabConta') + '</a><a href="#/settings?tab=perfil"' + (abaP ? ' aria-current="page"' : '') + '>' + dx('tabPerfil') + '</a></nav>' : '';
+    // Marca (CRM White Label): o logo e a cor do cliente no portal dele e da equipe
+    var temMarca = !!(temPerfil && window.EBrand && (S.services || []).indexOf('crm') > -1), abaM = temMarca && param('tab') === 'marca';
+    var abas = temPerfil ? '<nav class="subtabs set-tabs" id="set-tabs" aria-label="' + t('nav_settings') + '"><a href="#/settings"' + (abaP || abaM ? '' : ' aria-current="page"') + '>' + dx('tabConta') + '</a><a href="#/settings?tab=perfil"' + (abaP ? ' aria-current="page"' : '') + '>' + dx('tabPerfil') + '</a>' + (temMarca ? '<a href="#/settings?tab=marca"' + (abaM ? ' aria-current="page"' : '') + '>' + EBrand.label(L) + '</a>' : '') + '</nav>' : '';
+    if (abaM) { view.innerHTML = head(t('nav_settings'), t('settingsLead')) + abas + '<div class="sv-fit mk-fit" id="mk-box"></div>'; return EBrand.render($('#mk-box', view), refCtx()); }
     if (abaP) { view.innerHTML = head(t('nav_settings'), t('settingsLead')) + abas + '<div class="sv-fit pf-fit" id="pf-box"></div>'; return EProfile.render($('#pf-box', view), refCtx()); }
     var doisEmails = !!(S.client && S.perms.owner && !PARTNER), e2 = doisEmails ? (S.client.email2 || '') : '';
     var contas = S.client && S.perms.owner && !PARTNER && S.books === 'pacote' && window.ETools && ETools.accounts && S.companies.some(function (c) { return c.books_provider === 'endeavor'; });

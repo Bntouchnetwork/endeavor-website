@@ -73,6 +73,11 @@
       pt: { name: 'AI Projects', lead: 'Plataformas e ferramentas sob medida para o seu negócio, com IA. Preço por proposta.', feats: ['Portais, ferramentas internas e automações', 'Funções de IA onde elas ajudam o seu trabalho', 'Você aprova o escopo, o preço e cada versão'] },
       es: { name: 'AI Projects', lead: 'Plataformas y herramientas a medida para su negocio, con IA. Precio por propuesta.', feats: ['Portales, herramientas internas y automatizaciones', 'Funciones de IA donde ayudan a su trabajo', 'Usted aprueba el alcance, el precio y cada versión'] }
     },
+    sitebuilder: {
+      en: { name: 'Site Builder', lead: 'Your business website, ready in minutes, connected to your CRM.', feats: ['10 templates for real estate, construction and cleaning', 'One-click color palettes and your logo', 'WhatsApp button, AI chat and contact form', 'Terms of Use and Privacy Policy pages included'] },
+      pt: { name: 'Site Builder', lead: 'O site do seu negócio, pronto em minutos, ligado ao seu CRM.', feats: ['10 modelos para imóveis, construção e limpeza', 'Paletas de cores em um clique e o seu logo', 'Botão do WhatsApp, chat com IA e formulário de contato', 'Páginas de Termos de Uso e Política de Privacidade incluídas'] },
+      es: { name: 'Site Builder', lead: 'El sitio de su negocio, listo en minutos, conectado a su CRM.', feats: ['10 plantillas para inmuebles, construcción y limpieza', 'Paletas de colores en un clic y su logo', 'Botón de WhatsApp, chat con IA y formulario de contacto', 'Páginas de Términos de Uso y Política de Privacidad incluidas'] }
+    },
     virtual_address: {
       en: { name: 'Virtual Address', lead: 'A professional business address in Orlando, Florida.', feats: ['Business mailing address in Orlando, FL', 'Mail scanned and notified in your portal', 'Forwarding on request'] },
       pt: { name: 'Endereço Virtual', lead: 'Um endereço comercial profissional em Orlando, na Flórida.', feats: ['Endereço comercial em Orlando, FL', 'Correspondência digitalizada e avisada no seu portal', 'Reenvio sob pedido'] },

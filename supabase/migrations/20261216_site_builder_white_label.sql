@@ -1,0 +1,11 @@
+-- CRM White Label + add-on Site Builder.
+-- O SQL completo está no histórico de migrações do Supabase (migração "site_builder_white_label"). Resumo:
+--   store_products: produto 'sitebuilder' (tool, escondido, preço 0: o preço ainda não foi definido).
+--   clients.brand jsonb + RPC client_set_brand(p_client, p): logo, cor (#rrggbb) e nome do cliente no portal (exige o serviço 'crm').
+--   client_sites (um site por empresa): slug único, template, palette, lang, data, status draft/published/suspended, published (cópia publicada).
+--     RLS: admin tudo; titular só leitura (grava pelas RPCs).
+--   site_events (lead/chat por site, com hash do IP) para os limites de uso.
+--   bucket 'sites' (público, imagens até 3 MB; o titular grava só na pasta do próprio cliente).
+--   RPCs: site_save(p_company, p) (titular + serviço 'sitebuilder'; publish copia para published), site_unpublish(p_company),
+--         site_get(p_slug) (pública: só a cópia publicada).
+select 1;
