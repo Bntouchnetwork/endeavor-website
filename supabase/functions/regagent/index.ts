@@ -250,7 +250,8 @@ Deno.serve(async (req) => {
     const a = String(body.action || "");
 
     /* ----- cliente ----- */
-    if (a === "overview" || a === "order_create" || a === "mail_url") {
+    // "mail_url" sem client_id é o pedido do admin (tratado mais abaixo, depois da checagem de admin)
+    if (a === "overview" || a === "order_create" || (a === "mail_url" && body.client_id)) {
       const cid = String(body.client_id || "");
       if (!UUID.test(cid)) return json({ error: "invalid" }, 400);
       const { data: role } = await user.rpc("my_client_role", { p_client: cid });
