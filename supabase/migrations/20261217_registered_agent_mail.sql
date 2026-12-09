@@ -16,3 +16,4 @@ select 1;
 --   ra_vendor_services.started_on, mail_items.hidden_at/shred_status/shred_requested_at; o cliente não lê o que foi escondido;
 --   RPC mail_request_shred (bloqueada para documento legal).
 -- 9 dez 2026, migração "registered_agent_company_hidden": ra_companies.hidden_at/hidden_by (empresa excluída da lista da Endeavor; nada muda no fornecedor).
+-- 9 dez 2026, migração "registered_agent_catalog_store_sync": Business Formation vira formation_essencial/formation_completo (pkg_essencial/pkg_completo); gatilhos ra_catalog_to_store e store_to_ra_catalog (Ativo = À venda na loja, desmarcado = Em breve).

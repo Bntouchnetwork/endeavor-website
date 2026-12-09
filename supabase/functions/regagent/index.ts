@@ -217,7 +217,7 @@ async function reconcile(clientId?: string) {
 
 /* ---------- catálogo visto pelo cliente (sem o custo wholesale) ---------- */
 async function catalogForClient() {
-  const cat: Row[] = (await db.from("ra_catalog").select("code, sort, store_code, retail_cents, billing, states, description, active").eq("active", true).order("sort")).data ?? [];
+  const cat: Row[] = (await db.from("ra_catalog").select("code, sort, store_code, retail_cents, billing, states, description, active").eq("active", true).not("code", "like", "formation_%").order("sort")).data ?? [];   // pacotes de abertura são vendidos só pelo site
   const sp: Row[] = (await db.from("store_products").select("code, price_cents, member_cents, interval, status")).data ?? [];
   return cat.map((c) => { const p = sp.find((x) => x.code === c.store_code); return { code: c.code, store_code: c.store_code, store_status: p?.status ?? null, price_cents: p ? p.price_cents : c.retail_cents, billing: p ? p.interval : c.billing, states: c.states, description: c.description }; });
 }

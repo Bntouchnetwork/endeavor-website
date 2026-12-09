@@ -3,7 +3,7 @@
    vão direto para o cofre (Vault) e nunca voltam para a tela. Testar e sincronizar só fazem consultas de leitura. */
 (function () {
   'use strict';
-  var SVC = { ra_service: 'Registered Agent Service', ra_renewal: 'Registered Agent Renewal', ra_change: 'Change of Registered Agent', formation: 'Business Formation', virtual_mailbox: 'Virtual Mailbox', business_address: 'Business Address', mail_forwarding: 'Mail Forwarding', doc_scanning: 'Document Scanning' };
+  var SVC = { ra_service: 'Registered Agent Service', ra_renewal: 'Registered Agent Renewal', ra_change: 'Change of Registered Agent', formation_essencial: 'Business Formation · Essencial', formation_completo: 'Business Formation · Completo', virtual_mailbox: 'Virtual Mailbox', business_address: 'Business Address', mail_forwarding: 'Mail Forwarding', doc_scanning: 'Document Scanning' };
   var CAT = { government: 'Governo', irs: 'IRS', state: 'Estado', legal: 'Documento legal', sop: 'Service of Process', business: 'Comercial', annual_report: 'Annual Report', other: 'Outros' };
   var OST = { requested: 'Pedido (aguarda pagamento)', awaiting_payment: 'Aguardando pagamento', paid: 'Pago (enviar ao fornecedor)', sent: 'Enviado ao fornecedor', active: 'Ativo', failed: 'Falhou', canceled: 'Cancelado' };
   var MST = { 'new': 'Na fila', ready: 'Liberada', unmatched: 'Sem empresa', error: 'Erro' };
@@ -161,23 +161,25 @@
 
     /* ---------- Serviços (catálogo) ---------- */
     if (aba === 'servicos') {
-      var rr = await Promise.all([sb.from('ra_catalog').select('*').order('sort'), sb.from('store_products').select('code, price_cents, interval, status').in('code', ['registered_agent', 'virtual_address'])]);
+      var rr = await Promise.all([sb.from('ra_catalog').select('*').order('sort'), sb.from('store_products').select('code, price_cents, setup_cents, interval, status').in('code', ['registered_agent', 'virtual_address', 'pkg_essencial', 'pkg_completo'])]);
       var cat = rr[0].data || [], sp = rr[1].data || [];
-      body.innerHTML = '<p class="portal-muted">O que a Endeavor vende e por quanto. O custo wholesale nunca aparece para o cliente. Os serviços ligados à loja (Registered Agent e Endereço Virtual) usam o preço e a cobrança da loja, em Cobrança › Loja.</p>' +
+      body.innerHTML = '<p class="portal-muted">O que a Endeavor vende e por quanto. O custo wholesale nunca aparece para o cliente. Os serviços ligados à loja (Registered Agent, Endereço Virtual e os pacotes Essencial e Completo) usam o preço e a cobrança da loja, em Cobrança › Loja. Neles, a caixa <strong>Ativo</strong> também controla a venda: marcada, o serviço fica À venda no site e no portal, com cobrança de verdade; desmarcada, fica Em breve. O pacote Operacional com Holding não entra aqui: continua por proposta.</p>' +
         '<div class="table-wrap"><table class="data" id="ra-cat"><thead><tr><th>Serviço</th><th class="num">Custo wholesale</th><th class="num">Preço de venda</th><th class="num">Margem</th><th>Cobrança</th><th>No fornecedor</th><th>Ativo</th><th></th></tr></thead><tbody>' + cat.map(function (c) {
-          var p = sp.filter(function (x) { return x.code === c.store_code; })[0], preco = p ? p.price_cents : c.retail_cents, mg = preco - c.wholesale_cents;
+          var p = sp.filter(function (x) { return x.code === c.store_code; })[0], pac = !!(p && p.setup_cents), preco = p ? (pac ? p.setup_cents : p.price_cents) : c.retail_cents, mg = preco - c.wholesale_cents;   // pacote: a margem é sobre a abertura
           return '<tr><td><strong>' + SVC[c.code] + '</strong>' + (p ? '<div class="portal-muted" style="font-size:.8rem">Loja: ' + ({ active: 'à venda', coming_soon: 'em breve', hidden: 'escondido' })[p.status] + '</div>' : '') + '</td>' +
             '<td class="num"><input type="number" min="0" step="0.01" style="width:6.5rem" data-w="' + c.code + '" value="' + (c.wholesale_cents / 100).toFixed(2) + '" aria-label="Custo wholesale"></td>' +
-            '<td class="num">' + (p ? money(preco) : '<input type="number" min="0" step="0.01" style="width:6.5rem" data-r="' + c.code + '" value="' + (c.retail_cents / 100).toFixed(2) + '" aria-label="Preço de venda">') + '</td>' +
+            '<td class="num">' + (p ? (pac ? money(p.setup_cents) + ' abertura<div class="portal-muted" style="font-size:.8rem">+ ' + money(p.price_cents) + '/mês</div>' : money(preco)) : '<input type="number" min="0" step="0.01" style="width:6.5rem" data-r="' + c.code + '" value="' + (c.retail_cents / 100).toFixed(2) + '" aria-label="Preço de venda">') + '</td>' +
             '<td class="num">' + (preco ? money(mg) + ' (' + Math.round(mg / preco * 100) + '%)' : '—') + '</td>' +
-            '<td>' + (p ? BIL[p.interval] : '<select data-b="' + c.code + '" aria-label="Cobrança">' + Object.keys(BIL).map(function (k) { return '<option value="' + k + '"' + (c.billing === k ? ' selected' : '') + '>' + BIL[k] + '</option>'; }).join('') + '</select>') + '</td>' +
+            '<td>' + (p ? (pac ? 'Abertura + mensal' : BIL[p.interval]) : '<select data-b="' + c.code + '" aria-label="Cobrança">' + Object.keys(BIL).map(function (k) { return '<option value="' + k + '"' + (c.billing === k ? ' selected' : '') + '>' + BIL[k] + '</option>'; }).join('') + '</select>') + '</td>' +
             '<td><select data-v="' + c.code + '" aria-label="No fornecedor">' + Object.keys(VM).map(function (k) { return '<option value="' + k + '"' + (c.vendor_mode === k ? ' selected' : '') + '>' + VM[k] + '</option>'; }).join('') + '</select></td>' +
-            '<td><input type="checkbox" data-a="' + c.code + '"' + (c.active ? ' checked' : '') + ' aria-label="Ativo"></td>' +
+            '<td><input type="checkbox" data-a="' + c.code + '"' + ((p ? p.status === 'active' : c.active) ? ' checked' : '') + ' aria-label="Ativo"' + (p ? ' data-loja="1"' : '') + '></td>' +
             '<td><div class="portal-btn-row" style="justify-content:flex-end"><button class="btn btn--ghost btn--xs" type="button" data-det="' + c.code + '">Estados e descrição</button><button class="btn btn--navy btn--xs" type="button" data-sv="' + c.code + '">Salvar</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
       var q = function (a, c) { return body.querySelector('[data-' + a + '="' + c + '"]'); };
       body.querySelectorAll('[data-sv]').forEach(function (b) { b.onclick = function () { var c = b.dataset.sv, u = { wholesale_cents: Math.round((+q('w', c).value || 0) * 100), vendor_mode: q('v', c).value, active: q('a', c).checked, updated_at: new Date().toISOString() };
         if (q('r', c)) u.retail_cents = Math.round((+q('r', c).value || 0) * 100); if (q('b', c)) u.billing = q('b', c).value;
-        faz(function () { return sb.from('ra_catalog').update(u).eq('code', c); }, SVC[c] + ': salvo.', b); }; });
+        var loja = q('a', c).dataset.loja === '1', era = cat.filter(function (x) { return x.code === c; })[0].active;
+        if (loja && u.active && !era && !window.confirm(SVC[c] + ': colocar À venda no site e no portal?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) return;
+        faz(function () { return sb.from('ra_catalog').update(u).eq('code', c); }, SVC[c] + ': salvo.' + (loja ? (u.active ? ' Está À venda no site e no portal.' : ' Está como Em breve no site e no portal.') : ''), b); }; });
       body.querySelectorAll('[data-det]').forEach(function (b) { b.onclick = function () { var c = cat.filter(function (x) { return x.code === b.dataset.det; })[0], d = c.description || {};
         var o = X.openOverlay('<div class="drawer__head"><h2 class="portal-h2" style="margin:0">' + SVC[c.code] + '</h2><button class="close-x" type="button" aria-label="Fechar">×</button></div><form class="portal-form" id="ra-det" novalidate>' +
           '<div class="field"><label for="rd-st">Estados onde é vendido (siglas separadas por vírgula; vazio = todos)</label><input id="rd-st" maxlength="300" value="' + esc((c.states || []).join(', ')) + '" placeholder="FL, DE, WY"></div>' +
