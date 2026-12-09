@@ -15,3 +15,4 @@ select 1;
 -- 9 dez 2026, migração "registered_agent_suite_shred": ra_companies.address/address_by (endereço no fornecedor com a suite),
 --   ra_vendor_services.started_on, mail_items.hidden_at/shred_status/shred_requested_at; o cliente não lê o que foi escondido;
 --   RPC mail_request_shred (bloqueada para documento legal).
+-- 9 dez 2026, migração "registered_agent_company_hidden": ra_companies.hidden_at/hidden_by (empresa excluída da lista da Endeavor; nada muda no fornecedor).
