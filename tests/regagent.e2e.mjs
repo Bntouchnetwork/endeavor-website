@@ -8,11 +8,14 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); i
 const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${BASE}/styles.css"><link rel="stylesheet" href="${BASE}/portal.css"></head><body><main class="console__content" id="v" style="padding:2rem"></main><div id="ov" hidden></div>
 <script src="${BASE}/admin-regagent.js"></script><script>
 var D = { ra_settings: [{ id: 1 }], companies: [{ id: "co1", legal_name: "ACME LLC", client_id: "c1", clients: { name: "Maria Silva" } }],
-  ra_companies: [{ id: "rc1", name: "ACME LLC", home_state: "Florida", entity_type: "LLC", company_id: null, matched_by: null }], ra_vendor_services: [{ ra_company_id: "rc1", kind: "Registered Agent", jurisdiction: "FL", status: "active", renewal_date: "2027-03-01" }],
+  ra_companies: [{ id: "00000000-0000-4000-8000-000000000001", name: "ACME LLC", home_state: "WY", entity_type: "LLC", company_id: "co1", address: "30 N Gould St, Ste 4521, Sheridan, WY 82801" }, { id: "00000000-0000-4000-8000-000000000002", name: "Beta Trading Inc", home_state: "FL", company_id: null, address: null }],
+  ra_vendor_services: [{ ra_company_id: "00000000-0000-4000-8000-000000000001", kind: "Registered Agent", jurisdiction: "WY", status: "active", renewal_date: "2027-03-01", started_on: "2026-03-01" }],
   ra_catalog: [{ code: "ra_service", sort: 1, store_code: "registered_agent", wholesale_cents: 4900, retail_cents: 14900, billing: "year", states: [], description: {}, active: true, vendor_mode: "api" }, { code: "ra_change", sort: 3, store_code: null, wholesale_cents: 0, retail_cents: 0, billing: "once", states: [], description: {}, active: false, vendor_mode: "unknown" }],
   store_products: [{ code: "registered_agent", price_cents: 14900, interval: "year", status: "coming_soon" }],
   ra_orders: [{ id: "o1", created_at: new Date().toISOString(), clients: { name: "Maria Silva" }, company_id: "co1", service_code: "ra_service", state: "FL", kind: "new", status: "paid", price_cents: 14900, details: {} }],
-  mail_items: [{ id: "m1", title: "Summons", sender: "Clerk of Courts", created_at: new Date().toISOString(), category: "sop", priority: "urgent", status: "unmatched", company_id: null, path: "mail/m1.pdf", ai: { no_text: true } }],
+  mail_items: [{ id: "00000000-0000-4000-8000-0000000000a1", title: "Annual Report Notice", created_at: new Date().toISOString(), category: "annual_report", priority: "high", status: "ready", ra_company_id: "00000000-0000-4000-8000-000000000001", company_id: "co1", path: "mail/a1.pdf", ai: { summary: { pt: "Aviso do relatório anual." } }, shred_status: "requested" },
+    { id: "00000000-0000-4000-8000-0000000000a2", title: "Business letter", created_at: new Date().toISOString(), category: "business", priority: "normal", status: "ready", ra_company_id: "00000000-0000-4000-8000-000000000001", company_id: "co1", path: "mail/a2.pdf", forward_status: "requested", forward_note: "100 S Orange Ave" },
+    { id: "00000000-0000-4000-8000-0000000000a3", title: "Summons", created_at: new Date().toISOString(), category: "sop", priority: "urgent", status: "unmatched", company_id: null, ra_company_id: null, path: "mail/a3.pdf" }],
   ra_api_log: [{ at: new Date().toISOString(), action: "test", method: "GET", path: "/account", status: 200, ms: 180, actor: "admin@x.com" }] };
 window.__rpc = []; window.__upd = []; window.__st = { configured: false, status: "not_configured", write_enabled: false, auto_sync: true, ai_enabled: true, base_url: "https://api.corporatetools.com" };
 function Q(t) { var o = { select: function () { return o; }, order: function () { return o; }, limit: function () { return o; }, eq: function () { return o; }, in: function () { return o; }, update: function (u) { window.__upd.push([t, u]); if (t === "ra_settings") Object.assign(window.__st, u); return o; }, then: function (r) { return Promise.resolve({ data: D[t] || [], error: null }).then(r); } }; return o; }
@@ -43,19 +46,29 @@ try {
   await p.click("#ra-test"); await p.waitForFunction(() => document.querySelector("#ra-pill").textContent.includes("Conectado"));
   ok((await p.textContent("#ra-m")).includes("Conexão confirmada") && chamadas.some((c) => c.action === "test"), "Testar conexão mostra o resultado e a situação passa a Conectado");
   await p.check("#ra-write"); await p.waitForFunction(() => window.__st.write_enabled === true); ok(true, "ligar o envio ao fornecedor pede confirmação e grava");
-  await p.evaluate(() => { window.__st.write_enabled = false; return window.go("empresas"); }); await p.waitForSelector("[data-lk]");
-  ok((await p.textContent("#ra-cos")).includes("Renova em 2027-03-01"), "Empresas: empresa do fornecedor com serviços e renovação"); await p.selectOption('[data-lk="rc1"]', "co1"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("Ligação salva"));
-  ok(chamadas.some((c) => c.action === "link" && c.id === "rc1" && c.company_id === "co1") && (await p.textContent("#ra-m")).includes("liberada"), "ligar à empresa da Endeavor libera as correspondências paradas");
+  await p.evaluate(() => { window.__st.write_enabled = false; return window.go("empresas"); }); await p.waitForSelector("#ra-cos");
+  const R1 = "00000000-0000-4000-8000-000000000001", R2 = "00000000-0000-4000-8000-000000000002";
+  const em = await p.evaluate(() => ({ th: [...document.querySelectorAll("#ra-cos th")].map((x) => x.textContent), l1: document.querySelector("#ra-cos tbody tr").textContent, sel1: !!document.querySelectorAll("#ra-cos tbody tr")[0].querySelector("select"), sel2: !!document.querySelectorAll("#ra-cos tbody tr")[1].querySelector("select"), soltas: document.querySelector("#ra-soltas").textContent, abas: document.querySelector(".subtabs").textContent }));
+  ok(em.th.join("|") === "Empresa|Estado|Endereço no fornecedor (suite)|Serviço|Abertura|Renovação|Correspondência" && !em.sel1 && em.sel2 && em.l1.includes("ACME LLC") && !em.l1.includes("No fornecedor:"), "Empresas: colunas separadas; nome igual aparece só como nome, a caixa de seleção só na empresa sem ligação");
+  ok(em.l1.includes("Ste 4521") && em.l1.includes("01/03/2026") && em.l1.includes("01/03/2027") && em.l1.includes("2 documentos") && em.l1.includes("2 pedido(s) do cliente"), "Empresas: suite, data de abertura, renovação, documentos e pedidos do cliente na linha");
+  ok(em.soltas.includes("Summons") && !em.abas.includes("Correspondências"), "a aba Correspondências do módulo saiu; o que chega sem empresa fica no aviso do topo");
+  await p.screenshot({ path: OUT + "/admin-regagent-empresas.png" });
+  await p.selectOption('[data-lk="' + R2 + '"]', "co1"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("Ligação salva"));
+  ok(chamadas.some((c) => c.action === "link" && c.id === R2 && c.company_id === "co1"), "ligar à empresa da Endeavor libera as correspondências paradas");
+  await p.click('[data-end="' + R2 + '"]'); await p.fill("#en-a", "30 N Gould St, Ste 7788, Sheridan, WY 82801"); await p.click('#ra-en button[type="submit"]'); await p.waitForFunction(() => window.__upd.some((x) => x[0] === "ra_companies" && x[1].address_by === "admin"));
+  ok(true, "Informar a suite grava o endereço digitado pelo admin");
+  await p.evaluate((id) => { location.hash = "#/regagent?aba=empresas&co=" + id; return EAdminRegAgent.view(document.getElementById("v"), X); }, R1); await p.waitForSelector("#ra-prev iframe");
+  const dt = await p.evaluate(() => ({ aba: document.querySelector(".ra-subtabs").textContent, docs: document.querySelectorAll("#ra-docs li").length, lista: document.querySelector("#ra-docs").textContent, btn: [...document.querySelectorAll("#ra-prev .ra-prev__top button")].map((b) => b.textContent), pag: window.length }));
+  ok(dt.aba.includes("Correspondências (2)") && dt.docs === 2 && dt.lista.includes("Marcada para shred") && dt.lista.includes("Encaminhar original") && dt.btn.join("|") === "Shred feito|Shred indisponível|Excluir", "empresa aberta: aba Correspondências, lista dos documentos e prévia na própria página com os botões (" + dt.btn.join(", ") + ")");
+  await p.screenshot({ path: OUT + "/admin-regagent-correio.png" });
+  await p.click("#ra-hide"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("guardado")); ok((await p.textContent("#ra-m")).includes("continua guardado"), "Excluir tira a correspondência da caixa do cliente e mantém o arquivo");
+  await p.click('[data-doc$="a2"]'); await p.waitForFunction(() => document.querySelector("#ra-prev").textContent.includes("Entrega pedida pelo cliente"));
+  ok((await p.textContent("#ra-prev")).includes("100 S Orange Ave") && await p.locator('[data-fw="done"]').count() === 1, "pedido de envio do original mostra o endereço pedido e os botões para concluir");
   await p.evaluate(() => window.go("servicos")); await p.waitForSelector("#ra-cat");
   const linha = await p.textContent("#ra-cat tbody tr"); ok(linha.includes("$149.00") && linha.includes("$100.00 (67%)") && await p.locator("#ra-cat tbody tr").count() === 2, "Serviços: custo wholesale, preço de venda e margem calculada (" + linha.replace(/\s+/g, " ").slice(0, 80) + ")");
   await p.fill('[data-w="ra_service"]', "59"); await p.click('[data-sv="ra_service"]'); await p.waitForFunction(() => window.__upd.some((x) => x[0] === "ra_catalog" && x[1].wholesale_cents === 5900)); ok(true, "salvar grava o custo wholesale");
   await p.evaluate(() => window.go("pedidos")); await p.waitForSelector("#ra-ord");
   ok(await p.locator("[data-send]").isDisabled(), "Pedidos: Enviar ao fornecedor fica desligado enquanto as operações no fornecedor estão bloqueadas");
-  await p.evaluate(() => window.go("correio")); await p.waitForSelector("#ra-mail");
-  const mm = await p.textContent("#ra-mail"); ok(mm.includes("URGENTE") && mm.includes("Sem empresa") && mm.includes("Sem texto no arquivo"), "Correspondências: documento legal marcado URGENTE, sem empresa, com o aviso de arquivo sem texto");
-  await p.screenshot({ path: OUT + "/admin-regagent-correio.png" });
-  await p.selectOption('[data-mk="m1"]', "co1"); await p.waitForFunction(() => document.querySelector("#ra-m").textContent.includes("ligada"));
-  ok(chamadas.some((c) => c.action === "mail_assign" && c.company_id === "co1"), "ligar a correspondência a uma empresa avisa o cliente");
   await p.evaluate(() => window.go("atividade")); await p.waitForSelector("#ra-log"); ok((await p.textContent("#ra-log")).includes("GET /account"), "Atividade da API: lista as chamadas");
 } catch (e) { console.log("erro:", e.message.slice(0, 400)); falhas++; }
 await b.close(); console.log(falhas ? falhas + " falha(s)" : "tudo certo"); process.exit(falhas ? 1 : 0);

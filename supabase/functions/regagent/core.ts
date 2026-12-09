@@ -45,7 +45,16 @@ export function parseService(s: Row) {
     kind: str(s.type, s.kind, s.service_type, s.product?.kind, s.product?.name, s.name).slice(0, 80) || null,
     jurisdiction: str(typeof j === "object" && j ? str(j.abbreviation, j.state_province_region, j.name) : j).slice(0, 60) || null,
     status: str(s.status, s.state_status).slice(0, 40) || null,
-    renewal_date: (iso(s.renewal_date, s.next_renewal_date, s.next_renewal, s.expires_at, s.expiration_date, s.stop_date) || "").slice(0, 10) || null };
+    renewal_date: (iso(s.renewal_date, s.next_renewal_date, s.next_renewal, s.expires_at, s.expiration_date, s.stop_date) || "").slice(0, 10) || null,
+    started_on: (iso(s.start_date, s.started_at, s.started_on, s.signup_date, s.created_at) || "").slice(0, 10) || null };
+}
+// endereço que o fornecedor dá à empresa (com a suite), quando a resposta traz esse dado
+export function parseAddress(o: Row): string | null {
+  const a = o?.registered_agent_address ?? o?.registered_office ?? o?.mailing_address ?? o?.address ?? o?.addresses?.[0];
+  if (!a) return null;
+  if (typeof a === "string") return a.trim().slice(0, 300) || null;
+  const l = [str(a.line1, a.address1, a.street, a.street_address), str(a.line2, a.address2, a.suite, a.unit), [str(a.city), str(a.state_province_region, a.state), str(a.postal_code, a.zip, a.zip_code)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return l.slice(0, 300) || null;
 }
 export function parseDocument(d: Row) {
   return { external_id: str(d.id, d.document_id, d.uuid), company_external_id: str(d.company_id, d.company?.id), company_name: str(d.company_name, d.company?.name, typeof d.company === "string" ? d.company : ""),

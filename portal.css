@@ -1764,3 +1764,35 @@ body.has-marca .console__nav a[aria-current="page"] { box-shadow: inset 3px 0 0 
 .mb-form .mb-desc { margin: -.3rem 0 .6rem; }
 .mb-form .mb-desc:empty { display: none; }
 @media (max-width: 560px) { .mb-2, .mb-2--igual { grid-template-columns: 1fr; } }
+
+/* Registered Agent: empresa com as correspondências e a prévia na página */
+.overlay--largo .drawer { width: min(62rem, 100%); max-width: 100%; }
+.mb-pv { display: flex; flex-direction: column; height: 100%; gap: .7rem; }
+.mb-pv__doc { flex: 1 1 auto; min-height: 50vh; border: 1px solid #d5dbe6; border-radius: 10px; overflow: hidden; background: #f4f6fa; display: grid; }
+.mb-pv__doc iframe, .ra-prev__doc iframe { width: 100%; height: 100%; border: 0; min-height: 50vh; }
+.mb-pv__doc img, .ra-prev__doc img { max-width: 100%; height: auto; margin: auto; }
+.mb-pv__doc p, .ra-prev__doc p { margin: auto; padding: 1rem; }
+.ra-cab { margin-bottom: .8rem; padding: .9rem 1.1rem; }
+.ra-subtabs { margin-bottom: .8rem; }
+.ra-mail2 { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.ra-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; align-content: start; max-height: 70vh; overflow-y: auto; }
+.ra-docs button { width: 100%; text-align: left; background: #fff; border: 1px solid #d5dbe6; border-radius: 10px; padding: .6rem .8rem; font: inherit; cursor: pointer; display: grid; gap: .15rem; }
+.ra-docs button span { font-size: .82rem; color: var(--muted); }
+.ra-docs button[aria-current="true"] { border-color: var(--navy-900); box-shadow: inset 3px 0 0 var(--navy-900); }
+.ra-prev { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.ra-prev__top { display: flex; gap: .8rem; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.ra-prev__barra { display: flex; gap: .6rem; align-items: center; font-size: .88rem; flex-wrap: wrap; }
+.ra-prev__barra select { min-height: 2.2rem; border: 1px solid #c9ced8; border-radius: 8px; padding: 0 .5rem; font: inherit; font-size: .88rem; background: #fff; }
+.ra-prev__doc { flex: 1 1 auto; min-height: 60vh; border: 1px solid #d5dbe6; border-radius: 10px; overflow: hidden; background: #f4f6fa; display: grid; }
+.ra-nota { margin: 0; font-size: .9rem; background: #f6f8fb; border-radius: 8px; padding: .5rem .7rem; }
+.ra-link { background: none; border: 0; padding: 0; font: inherit; font-size: .82rem; color: #1d4e89; text-decoration: underline; cursor: pointer; display: inline-block; }
+.ra-soltas { margin-bottom: 1rem; }
+.ra-solta { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .5rem 0; border-top: 1px solid #e9edf3; flex-wrap: wrap; }
+@media (min-width: 1000px) { .ra-mail2 { grid-template-columns: 20rem minmax(0, 1fr); align-items: start; } }
+@media (min-width: 1000px) and (max-height: 760px) {
+  .mb-svc .portal-card.mb-col { padding: .8rem 1rem; }
+  .mb-col .portal-h2 { margin-bottom: .4rem; }
+  .mb-co { padding: .55rem .8rem; }
+  .mb-h2 { margin-top: .6rem; }
+  .mb-ord { padding: .3rem 0; }
+}

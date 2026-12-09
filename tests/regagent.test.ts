@@ -1,6 +1,6 @@
 const assert = (c: unknown, m = "assert") => { if (!c) throw new Error(m); };
 const assertEquals = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error("esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a)); };
-import { classify, list, matchCompany, mergeAi, parseCompany, parseDocument, parseService, qs, scrub, sha256Hex, signToken, validDeadlines } from "../supabase/functions/regagent/core.ts";
+import { parseAddress, classify, list, matchCompany, mergeAi, parseCompany, parseDocument, parseService, qs, scrub, sha256Hex, signToken, validDeadlines } from "../supabase/functions/regagent/core.ts";
 
 const dec = (s: string) => JSON.parse(atob(s.replace(/-/g, "+").replace(/_/g, "/")));
 Deno.test("token: HS256, access_key no cabeçalho, path sem query e hash do corpo", async () => {
@@ -25,8 +25,10 @@ Deno.test("leitura tolerante das respostas", () => {
   assertEquals(list({ result: [{ id: 1 }, { id: 2 }] }).length, 2);
   assertEquals(list({ success: true, result: { companies: [{ id: 1 }] } }, "companies").length, 1);
   assertEquals(list(null).length, 0);
+  assertEquals(parseAddress({ address: { line1: "30 N Gould St", suite: "Ste 4521", city: "Sheridan", state: "WY", zip: "82801" } }), "30 N Gould St, Ste 4521, Sheridan WY 82801");
+  assertEquals(parseAddress({ name: "x" }), null);
   assertEquals(parseCompany({ id: "c1", name: "Acme LLC", home_state: "Florida", entity_type: "Limited Liability Company" }).external_id, "c1");
-  assertEquals(parseService({ id: "s1", company: { id: "c1", name: "Acme LLC" }, jurisdiction: { abbreviation: "FL" }, status: "active", renewal_date: "2027-03-01" }), { external_id: "s1", company_external_id: "c1", company_name: "Acme LLC", kind: null, jurisdiction: "FL", status: "active", renewal_date: "2027-03-01" });
+  assertEquals(parseService({ id: "s1", company: { id: "c1", name: "Acme LLC" }, jurisdiction: { abbreviation: "FL" }, status: "active", renewal_date: "2027-03-01" }), { external_id: "s1", company_external_id: "c1", company_name: "Acme LLC", kind: null, jurisdiction: "FL", status: "active", renewal_date: "2027-03-01", started_on: null });
   const d = parseDocument({ id: "d1", company_id: "c1", title: "Annual Report Notice", created_at: "2026-11-02T10:00:00Z", page_count: 3 });
   assertEquals([d.external_id, d.company_external_id, d.pages, d.received_at], ["d1", "c1", 3, "2026-11-02T10:00:00.000Z"]);
 });

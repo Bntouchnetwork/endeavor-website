@@ -175,6 +175,14 @@ export function store(d: StoreDeps) {
         if (eSv) throw new Error(eSv.message);
         // abertura: o questionário da empresa sai na hora (mesmo fluxo das propostas)
         if (d.ensureIntake) { try { await d.ensureIntake(clientId!, null, o.lang, false); } catch (e) { console.error("store intake", e); } }
+        // cartão de abertura no CRM do Admin: o comprador entra (ou é atualizado) como cliente, com o que comprou
+        try {
+          const quando = new Date().toISOString().slice(0, 10), addons = ((o.items || []) as string[]).map((c) => productName(c, "pt")).join(", ");
+          const nota = `[${quando}] Abertura de empresa pela loja: ${productName(o.product_code, "pt")}.${addons ? " Add-ons: " + addons + "." : ""} ${o.options?.socios === "multi" ? "LLC com sócio(s)." : "LLC single member."}${o.company ? " Nome pretendido: " + o.company + "." : ""}`;
+          const { data: ld } = await admin.from("leads").select("id, notes").ilike("email", o.email).order("created_at", { ascending: false }).limit(1).maybeSingle();
+          if (ld) await admin.from("leads").update({ kind: "client", status: "client", assistance: "Abertura de empresa", notes: ((ld.notes ? ld.notes + "\n\n" : "") + nota).slice(0, 20000), updated_at: new Date().toISOString() }).eq("id", ld.id);
+          else await admin.from("leads").insert({ name: String(o.name || o.company || o.email).slice(0, 200), email: o.email, phone: o.phone || null, company: o.company ? String(o.company).slice(0, 200) : null, language: o.lang, source: "manual", kind: "client", status: "client", assistance: "Abertura de empresa", notes: nota });
+        } catch (e) { console.error("store lead", e); }
         if (todos.includes("bookkeeping")) await admin.from("admin_events").insert({ kind: "store_purchase", title: `Ligar o bookkeeping: ${o.company || o.name}`, body: "Veio no pacote de abertura. Ligar na empresa assim que ela for aberta.", link: "#/clientes" });
         if (todos.includes("telefone")) await admin.from("admin_events").insert({ kind: "store_purchase", title: `Liberar a Telefonia: ${o.company || o.name}`, body: "Veio no pacote de abertura. Liberar na ficha do cliente › Telefonia e propor o número.", link: "#/telefonia?aba=numeros" });
       } else {

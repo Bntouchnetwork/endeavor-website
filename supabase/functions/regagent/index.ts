@@ -10,7 +10,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { hubJson, hubOn } from "../_shared/hub-ai.ts";
 import { btn, clientTo, esc, layout, sendMail } from "../payments/access-mail.ts";
-import { CATS, classify, list, matchCompany, mergeAi, parseCompany, parseDocument, parseService, qs, type Row, scrub, signToken, STATES, validDeadlines } from "./core.ts";
+import { CATS, classify, list, matchCompany, mergeAi, parseAddress, parseCompany, parseDocument, parseService, qs, type Row, scrub, signToken, STATES, validDeadlines } from "./core.ts";
 
 type Lang = "pt" | "en" | "es";
 const SB_URL = Deno.env.get("SUPABASE_URL")!, SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -154,13 +154,14 @@ async function sync(actor: string) {
     // 1. empresas
     const rc = list(await api("GET", "/companies", { action: "sync", actor }), "companies").map((c) => ({ p: parseCompany(c), raw: c })).filter((x) => x.p.external_id);
     sum.companies = rc.length;
-    const known: Row[] = (await db.from("ra_companies").select("id, external_id, company_id, client_id").eq("provider", "corptools")).data ?? [];
+    const known: Row[] = (await db.from("ra_companies").select("id, external_id, company_id, client_id, address_by").eq("provider", "corptools")).data ?? [];
     const byExt = new Map(known.map((k) => [k.external_id, k]));
     for (const { p, raw } of rc) {
       const k = byExt.get(p.external_id), now = new Date().toISOString();
-      if (k) { await db.from("ra_companies").update({ name: p.name, home_state: p.home_state, entity_type: p.entity_type, raw, gone: false, synced_at: now }).eq("id", k.id); continue; }
+      const end = parseAddress(raw);   // a suite digitada pelo admin nunca é trocada pela sincronização
+      if (k) { await db.from("ra_companies").update({ name: p.name, home_state: p.home_state, entity_type: p.entity_type, raw, gone: false, synced_at: now, ...(end && k.address_by !== "admin" ? { address: end, address_by: "api" } : {}) }).eq("id", k.id); continue; }
       const m = matchCompany(p.name, ours as { id: string; client_id: string; legal_name: string }[]);
-      const ins = await db.from("ra_companies").insert({ provider: "corptools", ...p, raw, company_id: m?.id ?? null, client_id: m?.client_id ?? null, matched_by: m ? "auto" : null }).select("id, external_id, company_id, client_id").single();
+      const ins = await db.from("ra_companies").insert({ provider: "corptools", ...p, raw, address: end, address_by: end ? "api" : null, company_id: m?.id ?? null, client_id: m?.client_id ?? null, matched_by: m ? "auto" : null }).select("id, external_id, company_id, client_id").single();
       if (ins.data) { byExt.set(p.external_id, ins.data); if (m) sum.linked++; }
     }
     if (rc.length) { const ids = new Set(rc.map((x) => x.p.external_id)); for (const k of known) if (!ids.has(k.external_id)) await db.from("ra_companies").update({ gone: true }).eq("id", k.id); }
@@ -170,7 +171,7 @@ async function sync(actor: string) {
       sum.services = rs.length;
       for (const { p, raw } of rs) {
         const co = byExt.get(p.company_external_id);
-        await db.from("ra_vendor_services").upsert({ provider: "corptools", external_id: p.external_id, ra_company_id: co?.id ?? null, kind: p.kind, jurisdiction: p.jurisdiction, status: p.status, renewal_date: p.renewal_date, raw, gone: false, synced_at: new Date().toISOString() }, { onConflict: "provider,external_id" });
+        await db.from("ra_vendor_services").upsert({ provider: "corptools", external_id: p.external_id, ra_company_id: co?.id ?? null, kind: p.kind, jurisdiction: p.jurisdiction, status: p.status, renewal_date: p.renewal_date, started_on: p.started_on, raw, gone: false, synced_at: new Date().toISOString() }, { onConflict: "provider,external_id" });
       }
       // pedido enviado que já aparece no fornecedor passa a ativo
       const sent: Row[] = (await db.from("ra_orders").select("id, external_id").eq("status", "sent").not("external_id", "is", null)).data ?? [];
@@ -251,7 +252,7 @@ Deno.serve(async (req) => {
 
     /* ----- cliente ----- */
     // "mail_url" sem client_id é o pedido do admin (tratado mais abaixo, depois da checagem de admin)
-    if (a === "overview" || a === "order_create" || (a === "mail_url" && body.client_id)) {
+    if (a === "overview" || a === "order_create" || a === "mail_request" || (a === "mail_url" && body.client_id)) {
       const cid = String(body.client_id || "");
       if (!UUID.test(cid)) return json({ error: "invalid" }, 400);
       const { data: role } = await user.rpc("my_client_role", { p_client: cid });
@@ -267,15 +268,26 @@ Deno.serve(async (req) => {
         return json({ url: s.data.signedUrl });
       }
       if (role !== "owner") return json({ error: "forbidden" }, 403);
+      // encaminhar o original ou shred: fica marcado na correspondência e a equipe recebe o alerta para resolver com o fornecedor
+      if (a === "mail_request") {
+        const shred = body.kind === "shred", id = String(body.id || "");
+        const r = shred ? await user.rpc("mail_request_shred", { p_id: id }) : await user.rpc("mail_request_forward", { p_id: id, p_note: String(body.note || "") });
+        if (r.error) return json({ error: /legal_document/.test(r.error.message) ? "legal_document" : /not_allowed/.test(r.error.message) ? "not_allowed" : "forbidden" }, 400);
+        const { data: it } = await db.from("mail_items").select("title, company_id, forward_note, companies(legal_name), clients(name)").eq("id", id).maybeSingle();
+        const oque = shred ? "Shred (destruir o original)" : "Encaminhar o original", emp = (it as Row)?.companies?.legal_name || "", cli = (it as Row)?.clients?.name || "";
+        await db.from("admin_events").insert({ kind: "mail_request", title: `${oque}: ${emp || cli}`.slice(0, 300), body: `Cliente: ${cli}. Documento: ${it?.title || ""}.${shred ? "" : " Entrega: " + (it?.forward_note || "")}`.slice(0, 2000), link: "#/regagent?aba=empresas" }).then(() => {}, () => {});
+        await sendMail(SUPPORT, `Pedido do cliente: ${oque}`, layout(`<p style="font:16px/1.6 Arial,sans-serif;color:#1f2937">Cliente: <strong>${esc(cli)}</strong><br>Empresa: ${esc(emp)}<br>Documento: ${esc(it?.title || "")}${shred ? "" : "<br>Entrega: " + esc(it?.forward_note || "")}</p><p style="font:14px/1.6 Arial,sans-serif;color:#6b7280">Este pedido não vai sozinho para o fornecedor. Resolva com a Registered Agents e marque o resultado no Admin.</p>${btn(`${SITE}/admin.html#/regagent?aba=empresas`, "Abrir no Admin")}`), `Pedido do cliente: ${oque}\nCliente: ${cli}\nEmpresa: ${emp}\nDocumento: ${it?.title || ""}`).catch(() => {});
+        return json({ ok: true });
+      }
       if (a === "overview") {
         await reconcile(cid);
         const cos: Row[] = (await db.from("companies").select("id, legal_name, state, registered_agent, address").eq("client_id", cid).order("legal_name")).data ?? [];
-        const rcs: Row[] = cos.length ? (await db.from("ra_companies").select("id, company_id").in("company_id", cos.map((c) => c.id)).eq("gone", false)).data ?? [] : [];
-        const vs: Row[] = rcs.length ? (await db.from("ra_vendor_services").select("ra_company_id, kind, jurisdiction, status, renewal_date").in("ra_company_id", rcs.map((r) => r.id)).eq("gone", false)).data ?? [] : [];
+        const rcs: Row[] = cos.length ? (await db.from("ra_companies").select("id, company_id, address").in("company_id", cos.map((c) => c.id)).eq("gone", false)).data ?? [] : [];
+        const vs: Row[] = rcs.length ? (await db.from("ra_vendor_services").select("ra_company_id, kind, jurisdiction, status, renewal_date, started_on").in("ra_company_id", rcs.map((r) => r.id)).eq("gone", false)).data ?? [] : [];
         const orders: Row[] = (await db.from("ra_orders").select("id, company_id, service_code, state, kind, status, price_cents, billing, created_at, details").eq("client_id", cid).order("created_at", { ascending: false }).limit(50)).data ?? [];
         const store: Row[] = (await db.from("client_services").select("product_code, status, included_in, started_at").eq("client_id", cid).in("product_code", ["registered_agent", "virtual_address"]).in("status", ["active", "past_due"])).data ?? [];
-        return json({ catalog: await catalogForClient(), companies: cos, states: STATES, store,
-          services: vs.map((v) => ({ company_id: rcs.find((r) => r.id === v.ra_company_id)?.company_id, kind: v.kind, jurisdiction: v.jurisdiction, status: v.status, renewal_date: v.renewal_date })),
+        return json({ catalog: await catalogForClient(), companies: cos.map((c) => ({ ...c, vendor_address: rcs.find((r) => r.company_id === c.id)?.address || null })), states: STATES, store,
+          services: vs.map((v) => ({ company_id: rcs.find((r) => r.id === v.ra_company_id)?.company_id, kind: v.kind, jurisdiction: v.jurisdiction, status: v.status, renewal_date: v.renewal_date, started_on: v.started_on })),
           orders: orders.map((o) => ({ ...o, details: { current_agent: o.details?.current_agent || "", covered_by: o.details?.covered_by || "" } })) });
       }
       // order_create: registra o pedido uma única vez; o pagamento segue pela loja e pela cobrança que já existem
@@ -307,7 +319,7 @@ Deno.serve(async (req) => {
       const S = await settings();
       const c = async (t: string, f?: (q: Row) => Row) => { let q: Row = db.from(t).select("id", { count: "exact", head: true }); if (f) q = f(q); return (await q).count ?? 0; };
       return json({ settings: { configured: S.configured, key_hint: S.key_hint, base_url: S.base_url, status: S.status, status_detail: S.status_detail, last_test_at: S.last_test_at, last_sync_at: S.last_sync_at, last_sync: S.last_sync, write_enabled: S.write_enabled, auto_sync: S.auto_sync, ai_enabled: S.ai_enabled, webhook_id: S.webhook_id, webhook_at: S.webhook_at, hook_hit_at: S.hook_hit_at },
-        ai: hubOn(), counts: { companies: await c("ra_companies", (q) => q.eq("gone", false)), unlinked: await c("ra_companies", (q) => q.eq("gone", false).is("company_id", null)), mail_unmatched: await c("mail_items", (q) => q.eq("status", "unmatched")), mail_urgent: await c("mail_items", (q) => q.eq("priority", "urgent").is("read_at", null)), orders_open: await c("ra_orders", (q) => q.in("status", ["requested", "awaiting_payment", "paid"])), forwards: await c("mail_items", (q) => q.eq("forward_status", "requested")) } });
+        ai: hubOn(), counts: { companies: await c("ra_companies", (q) => q.eq("gone", false)), unlinked: await c("ra_companies", (q) => q.eq("gone", false).is("company_id", null)), mail_unmatched: await c("mail_items", (q) => q.eq("status", "unmatched")), mail_urgent: await c("mail_items", (q) => q.eq("priority", "urgent").is("read_at", null)), orders_open: await c("ra_orders", (q) => q.in("status", ["requested", "awaiting_payment", "paid"])), forwards: await c("mail_items", (q) => q.eq("forward_status", "requested")), shreds: await c("mail_items", (q) => q.eq("shred_status", "requested")) } });
     }
     if (a === "test") { const r = await test(actor); await audit("regagent.test", { ok: r.ok }); return json(r); }
     if (a === "sync") { const r = await sync(actor); await audit("regagent.sync", r); return json(r); }

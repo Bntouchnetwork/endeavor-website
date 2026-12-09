@@ -12,3 +12,6 @@
 --   compliance_items: origin aceita 'mail' e ganha mail_item_id.
 --   ra_tick() + pg_cron 'ra-sync' (minuto 23 de cada hora): dispara a sincronização quando as chaves existem.
 select 1;
+-- 9 dez 2026, migração "registered_agent_suite_shred": ra_companies.address/address_by (endereço no fornecedor com a suite),
+--   ra_vendor_services.started_on, mail_items.hidden_at/shred_status/shred_requested_at; o cliente não lê o que foi escondido;
+--   RPC mail_request_shred (bloqueada para documento legal).

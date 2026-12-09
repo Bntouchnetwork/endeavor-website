@@ -48,6 +48,16 @@ async function maybeComplete(q: Any) {
     const a = q.answers || {};
     await db.from("admin_events").insert({ kind: "intake_complete", title: `Documentos de abertura completos: ${q.clients?.name || ""}`.slice(0, 300),
       body: `Nomes: ${(a.names || []).join(" / ")}. Sócios: ${(a.members || []).map((m: Any) => `${m.name} (${m.pct}%)`).join(", ")}.`.slice(0, 2000), link: "#/clientes?id=" + q.client_id + "&tab=abertura" });
+    // pacote de abertura inclui o Registered Agent: o pedido entra em Admin > Registered Agent > Pedidos já como pago (uma vez por questionário)
+    try {
+      const { data: sv } = await db.from("client_services").select("included_in").eq("client_id", q.client_id).eq("product_code", "registered_agent").in("status", ["active", "past_due"]).maybeSingle();
+      if (sv?.included_in) {
+        const { data: co } = q.company_id ? await db.from("companies").select("id, state").eq("id", q.company_id).maybeSingle() : { data: null };
+        const st = /^[A-Z]{2}$/.test(String(co?.state || "")) ? co!.state : null;
+        const { error } = await db.from("ra_orders").insert({ client_id: q.client_id, company_id: co?.id ?? null, service_code: "ra_service", state: st, kind: "new", status: "paid", price_cents: 0, billing: "year", idempotency_key: "intake-" + q.id, details: { covered_by: sv.included_in, origin: "intake" } });
+        if (!error) await db.from("admin_events").insert({ kind: "ra_order", title: `Pedido de Registered Agent: ${q.clients?.name || ""}`.slice(0, 300), body: "Coberto pelo pacote de abertura. Envie ao fornecedor quando a empresa estiver aberta.", link: "#/regagent?aba=pedidos" });
+      }
+    } catch (e) { console.error("intake ra order", e); }
   }
   return { progress: pr, files: fl };
 }
