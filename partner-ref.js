@@ -4,7 +4,7 @@
   'use strict';
   var STAGES = ['submitted', 'contacted', 'proposal', 'onboarding', 'in_process', 'completed'];
   var SERVICES = ['Start a U.S. Company', 'Registered Agent', 'EIN / ITIN', 'Annual Report / Compliance', 'Tax Services', 'Expand My Business to the U.S.',
-    'Start Operations in Paraguay', 'Business Financing', 'Real Estate Structure', 'Family Office', 'Other Business Services'];
+    'Start Operations in Paraguay', 'Business Financing', 'Real Estate Structure', 'Other Business Services'];
   var D = {
     en: {
       dl_title: "Closed package", dl_service: "Service contracted", dl_value: "Package value", dl_comm: "Your commission", dl_closed: "Closed on", dl_cs_wait: "Released when the client pays", dl_cs_due: "Client paid · commission to be sent", dl_cs_paid: "Commission paid", ev_closed: "Package closed: {t} · {v} · your commission {c}", 

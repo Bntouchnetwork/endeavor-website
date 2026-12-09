@@ -437,7 +437,7 @@ h1, h2 { overflow-wrap: anywhere; }
 .note .icon { color: var(--gold-ink); margin-top: 0.2rem; }
 .note strong { color: var(--ink); }
 
-/* Family office — deep navy variant */
+/* Deep navy variant */
 .section--navy-soft { background: linear-gradient(160deg, var(--navy-800), var(--navy-900)); color: var(--on-dark); }
 .section--navy-soft h2 { color: var(--white); }
 .section--navy-soft .lead { color: var(--on-dark); }

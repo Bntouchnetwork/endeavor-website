@@ -27,9 +27,9 @@
       book: 'Agendar una conversación', partner: 'Quiero ser socio', human: 'Hablar por WhatsApp', err: 'No pude responder ahora. Intente de nuevo o escríbanos por WhatsApp +1 (630) 689-8702.',
       eName: 'Escriba su nombre.', eEmail: 'Revise el correo.', ePhone: 'Revise el WhatsApp, con el código del país (ej.: +595 981 000 000).', eRate: 'Demasiadas solicitudes ahora. Intente más tarde.', foot: 'Asistente con IA. Puede cometer errores.', restart: 'Nueva conversación' }
   };
-  var SVCS = { pt: ['Abertura de empresa (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Impostos, EIN ou ITIN', 'Expansão Brasil-EUA', 'Operação no Paraguai', 'Financiamento', 'Estrutura para imóveis', 'Family Office', 'Outro'],
-    en: ['Company formation (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Taxes, EIN or ITIN', 'Brazil-U.S. expansion', 'Operations in Paraguay', 'Financing', 'Real estate structure', 'Family Office', 'Other'],
-    es: ['Apertura de empresa (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Impuestos, EIN o ITIN', 'Expansión a EE. UU.', 'Operación en Paraguay', 'Financiamiento', 'Estructura inmobiliaria', 'Family Office', 'Otro'] };
+  var SVCS = { pt: ['Abertura de empresa (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Impostos, EIN ou ITIN', 'Expansão Brasil-EUA', 'Operação no Paraguai', 'Financiamento', 'Estrutura para imóveis', 'Outro'],
+    en: ['Company formation (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Taxes, EIN or ITIN', 'Brazil-U.S. expansion', 'Operations in Paraguay', 'Financing', 'Real estate structure', 'Other'],
+    es: ['Apertura de empresa (LLC/Corp)', 'Registered Agent', 'Compliance / Annual Report', 'Impuestos, EIN o ITIN', 'Expansión a EE. UU.', 'Operación en Paraguay', 'Financiamiento', 'Estructura inmobiliaria', 'Otro'] };
   function L() { var l = (doc.lang || 'en').slice(0, 2).toLowerCase(); return T[l] ? l : 'en'; }
   function t(k, v) { var s = T[L()][k]; if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
   var ss = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } } };

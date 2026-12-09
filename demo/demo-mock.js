@@ -32,7 +32,7 @@
       L('b5000000-0000-4000-8000-000000000005', 'Pedro Alves', 'pedro@example.com', '+55 31 96666-1111', 'Brazil', 'Alves Imóveis', 'Real Estate', 'Quero comprar imóveis em Orlando pela empresa.', 'booking', 'contacted', 3, 'pt'),
       L('b6000000-0000-4000-8000-000000000006', 'Laura Gómez', 'laura@example.com', '+595 971 333 444', 'Paraguay', 'Gómez Agro', 'Business Financing', '¿Pueden ayudar con financiamiento para maquinaria?', 'contact_form', 'qualified', 6, 'es'),
       L('b7000000-0000-4000-8000-000000000007', 'David Chen', 'dchen@example.com', '+1 321 555 0110', 'United States', 'Chen Logistics', 'Compliance', 'Annual report and registered agent change.', 'contact_form', 'proposal', 9, 'en'),
-      L('b8000000-0000-4000-8000-000000000008', 'Renata Souza', 'renata@example.com', '+55 41 95555-2222', 'Brazil', '', 'Family Office', 'Planejamento patrimonial nos EUA.', 'manual', 'lost', 60, 'pt')
+      L('b8000000-0000-4000-8000-000000000008', 'Renata Souza', 'renata@example.com', '+55 41 95555-2222', 'Brazil', '', 'Real Estate Structure', 'Estrutura para imóveis nos EUA.', 'manual', 'lost', 60, 'pt')
     ],
     booking_settings: [{ id: 1, timezone: 'America/New_York', slot_minutes: 30, buffer_minutes: 0, min_notice_hours: 12, max_days_ahead: 30, meeting_note: 'Enviaremos o link da videochamada por e-mail.', reminder_offsets: [1440, 720, 120], notify_email: 'support@endeavorbiz.com', notify_whatsapp: null, server_email: true, whatsapp_connected: false }],
     booking_messages: [],
@@ -146,7 +146,7 @@
   REF(P1, 'b5000000-0000-4000-8000-000000000005', null, 'Pedro Alves', 'pedro@example.com', 'Alves Imóveis', 'Real Estate Structure', 'contacted', 3, [['contacted', 2], ['Reunião agendada por vídeo', 2, 'note']]);
   REF(P1, 'b6000000-0000-4000-8000-000000000006', null, 'Laura Gómez', 'laura@example.com', 'Gómez Agro', 'Business Financing', 'proposal', 6, [['contacted', 5], ['proposal', 4]], [['Demonstrativos financeiros', 'pending'], ['Passaporte do sócio', 'received']]);
   REF(P1, null, null, 'Fernanda Costa', 'fernanda@example.com', 'Costa Tech LLC', 'Registered Agent', 'completed', 80, [['contacted', 79], ['proposal', 78], ['onboarding', 76], ['in_process', 74], ['completed', 70]], [['Passaporte do sócio', 'approved'], ['Contrato de serviços assinado', 'approved']]);
-  REF(P1, 'b8000000-0000-4000-8000-000000000008', null, 'Renata Souza', 'renata@example.com', '', 'Family Office', 'lost', 61, [['contacted', 60], ['lost', 55]]);
+  REF(P1, 'b8000000-0000-4000-8000-000000000008', null, 'Renata Souza', 'renata@example.com', '', 'Real Estate Structure', 'lost', 61, [['contacted', 60], ['lost', 55]]);
   var R7 = REF(P2, 'b3000000-0000-4000-8000-000000000003', C3, 'Michael Turner', 'mturner@example.com', 'Sunshine Ventures', 'Tax Services', 'onboarding', 22, [['contacted', 21], ['proposal', 21], ['onboarding', 20]], [['Form 1120 do ano anterior', 'received'], ['Contrato de serviços assinado', 'approved']]);
   REF(P2, 'b7000000-0000-4000-8000-000000000007', null, 'David Chen', 'dchen@example.com', 'Chen Logistics', 'Annual Report / Compliance', 'proposal', 9, [['contacted', 8], ['proposal', 7]]);
   var INV = function (client, ref, pid, pct, items, status, transfer, d, desc) {
