@@ -50,7 +50,7 @@ export function parseService(s: Row) {
 export function parseDocument(d: Row) {
   return { external_id: str(d.id, d.document_id, d.uuid), company_external_id: str(d.company_id, d.company?.id), company_name: str(d.company_name, d.company?.name, typeof d.company === "string" ? d.company : ""),
     title: str(d.title, d.name, d.document_type, d.type, d.category, d.description).slice(0, 200) || "Document",
-    type: str(d.type, d.document_type, d.category, d.kind).slice(0, 80), sender: str(d.sender, d.from, d.agency?.name, d.agency_name, d.source).slice(0, 200) || null,
+    type: str(d.type, d.document_type, d.category, d.kind).slice(0, 80), sender: str(d.sender, d.from, d.agency?.name, d.agency_name).slice(0, 200) || null,   // "source" é como o arquivo entrou (ex.: manual), não o remetente
     received_at: iso(d.received_at, d.received_on, d.date_received, d.created_at, d.created, d.date, d.uploaded_at), pages: Number(d.page_count ?? d.pages ?? d.num_pages) || null, status: str(d.status) };
 }
 
