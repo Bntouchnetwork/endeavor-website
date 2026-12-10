@@ -38,6 +38,22 @@ export function numerosDemo(tipo: "local" | "tollfree", prefixo: string, qtd = 6
 }
 export function ehDemo(n: string) { return /^\+1[2-9]\d{2}55501\d{2}$/.test(n); }
 
+/* ---------------- saudações gravadas pelo dono (voicemail e ausência) ---------------- */
+export const SAUDACAO_MAX_S = 45, SAUDACAO_MAX_BYTES = 1_500_000;
+const AUDIO_EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/wav": "wav" };
+/** Confere a gravação antes de guardar: tipo de áudio conhecido, tamanho e duração dentro do limite. */
+export function conferirSaudacao(mime: unknown, bytes: number, duracao: unknown): { ok: true; mime: string; ext: string; dur: number } | { ok: false; erro: string } {
+  const m = String(mime || "").toLowerCase().split(";")[0].trim(), ext = AUDIO_EXT[m];
+  if (!ext) return { ok: false, erro: "Formato de áudio não aceito." };
+  if (!(bytes > 200)) return { ok: false, erro: "A gravação está vazia." };
+  if (bytes > SAUDACAO_MAX_BYTES) return { ok: false, erro: "A gravação ficou grande demais. Grave uma mensagem mais curta." };
+  const d = Math.round(Number(duracao) || 0);
+  if (d < 1) return { ok: false, erro: "A gravação está curta demais." };
+  if (d > SAUDACAO_MAX_S + 2) return { ok: false, erro: `A gravação passa de ${SAUDACAO_MAX_S} segundos.` };
+  return { ok: true, mime: m, ext, dur: Math.min(d, SAUDACAO_MAX_S) };
+}
+export const tipoSaudacao = (t: unknown) => (t === "away" ? "away" : t === "greeting" ? "greeting" : null);
+
 /* ---------------- atendimento: horário, ausência, destino ---------------- */
 export const DIAS = [0, 1, 2, 3, 4, 5, 6];
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;

@@ -76,3 +76,15 @@ Deno.test("provedor: demonstração identificada; Telnyx nunca compra na fase 1"
   let erro = ""; try { await comChave.comprarNumero("+14075550100"); } catch (e) { erro = (e as Error).message; }
   sim(/bloqueada/.test(erro), "compra real bloqueada");
 });
+
+Deno.test("saudação gravada pelo celular: tipo, tamanho e duração conferidos", async () => {
+  const { conferirSaudacao, tipoSaudacao } = await import("../supabase/functions/telephony/regras.ts");
+  eq(conferirSaudacao("audio/webm;codecs=opus", 80_000, 12.4), { ok: true, mime: "audio/webm", ext: "webm", dur: 12 });
+  eq(conferirSaudacao("audio/mp4", 300_000, 46), { ok: true, mime: "audio/mp4", ext: "m4a", dur: 45 });
+  eq(conferirSaudacao("video/mp4", 80_000, 10).ok, false);
+  eq(conferirSaudacao("audio/webm", 50, 10).ok, false);
+  eq(conferirSaudacao("audio/webm", 2_000_000, 10).ok, false);
+  eq(conferirSaudacao("audio/webm", 80_000, 0).ok, false);
+  eq(conferirSaudacao("audio/webm", 80_000, 90).ok, false);
+  eq([tipoSaudacao("greeting"), tipoSaudacao("away"), tipoSaudacao("outro")], ["greeting", "away", null]);
+});

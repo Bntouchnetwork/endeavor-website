@@ -58,20 +58,22 @@
 
 /* tela inicial */
 .tp-home-tela { flex: 1; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 20% 10%, #2c5c9e 0%, #13284d 55%, #0b1f3a 100%); margin-top: -60px; padding: 64px 18px 18px; color: #fff; }
-.tp-saudacao { text-align: center; margin: 22px 0 26px; font-size: 13px; opacity: .85; font-variant-numeric: tabular-nums; }
-.tp-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 10px; }
+.tp-saudacao { text-align: center; margin: 18px 0 24px; font-size: 20px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.tp-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; }
 .tp-app { background: none; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 0; font: inherit; }
 .tp-app:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; border-radius: 16px; }
-.tp-ico { position: relative; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
-.tp-ico svg { width: 32px; height: 32px; }
-.tp-rot { font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.tp-ico { position: relative; width: 68px; height: 68px; border-radius: 18px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
+.tp-ico svg { width: 38px; height: 38px; }
+.tp-rot { font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
 .tp-app--telefone .tp-ico { background: linear-gradient(#5fe17a, #28b847); }
 .tp-app--recentes .tp-ico { background: linear-gradient(#8e9bb3, #5f6b84); }
 .tp-app--contatos .tp-ico { background: linear-gradient(#c7c7cc, #8e8e93); }
 .tp-app--mensagens .tp-ico { background: linear-gradient(#67e383, #2fbf52); }
 .tp-app--voicemail .tp-ico { background: linear-gradient(#7a7cf0, #4b4dd8); }
 .tp-app--whatsapp .tp-ico, .tp-ico.tp-app--whatsapp { background: linear-gradient(#44e07c, #1fa855); }
-.tp-dock { margin-top: auto; display: flex; justify-content: space-around; padding: 12px 10px; border-radius: 28px; background: rgba(255, 255, 255, .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.tp-dock .tp-ico { width: 58px; height: 58px; border-radius: 15px; } .tp-dock .tp-ico svg { width: 32px; height: 32px; }
+.tp-app--saudacoes .tp-ico { background: linear-gradient(#ff8a5c, #e8502a); }
+.tp-dock { margin-top: auto; display: flex; justify-content: space-around; padding: 10px 10px; border-radius: 28px; background: rgba(255, 255, 255, .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .tp-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font: 700 12px/22px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px rgba(0, 0, 0, .15); }
 .tp-badge--lista { position: static; margin-left: auto; }
 
@@ -178,6 +180,20 @@
 .tp-ico--grande svg { width: 44px; height: 44px; }
 .tp-toast { position: absolute; left: 22px; right: 22px; bottom: 44px; margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(28, 28, 30, .92); color: #fff; font-size: 13px; z-index: 5; }
 
+/* saudações gravadas (voicemail e ausência) */
+.tp-sd { flex: 1; overflow-y: auto; padding: 10px 14px 40px; background: #f2f2f7; display: flex; flex-direction: column; gap: 10px; }
+.tp-sd-card { background: #fff; border-radius: 14px; padding: 12px 14px; }
+.tp-sd-card h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.tp-sd-d { margin: 2px 0 6px; font-size: 13px; color: #6b6b72; }
+.tp-sd-st { margin: 0 0 10px; font-size: 13.5px; color: #3a3a3c; font-variant-numeric: tabular-nums; }
+.tp-sd-rec { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; margin-right: 6px; animation: tp-pulsa 1s infinite; }
+@keyframes tp-pulsa { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .tp-sd-rec { animation: none; } }
+.tp-sd-bts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-sd-bts .tp-bt { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.tp-bt--leve { background: #e5e5ea; color: #111; }
+.tp-sd .tp-aviso { border-radius: 10px; }
+
 /* minimizado */
 .tp-pilula { position: fixed; right: 24px; bottom: 24px; z-index: 2147483000; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 24px; background: #0b1f3a; color: #fff; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(11, 31, 58, .35); }
 .tp-pilula svg { width: 22px; height: 22px; color: #34c759; }
@@ -189,13 +205,15 @@
 /* app (phone.html) e celular pequeno: tela cheia */
 /* app no celular: ocupa a tela inteira, fixo, sem rolagem (100dvh acompanha a barra do navegador que aparece e some) */
 .tp--app { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 5; overflow: hidden; }
-.tp--app .tp-aparelho { height: 100%; max-height: none; border-radius: 0; padding: 0; box-shadow: none; background: #f2f2f7; }
+/* o aparelho é desenhado em 330 x 640 e ampliado pela escala --tp-k (calculada em tel-phone.js) até encher a tela */
+.tp--app .tp-aparelho { zoom: 1; flex: none; width: var(--tp-w, 100vw); height: var(--tp-h, 100vh); max-height: none; transform: scale(var(--tp-k, 1)); transform-origin: 0 0; border-radius: 0; padding: 0; box-shadow: none; background: #f2f2f7; }
 .tp--app .tp-tela { border-radius: 0; }
 .tp--app .tp-ilha { display: none; }
-.tp--app .tp-status { top: 0; left: 0; right: 0; padding-top: env(safe-area-inset-top); border-radius: 0; height: calc(44px + env(safe-area-inset-top)); color: #fff; mix-blend-mode: difference; }
-.tp--app .tp-tela { padding-top: calc(44px + env(safe-area-inset-top)); }
-.tp--app .tp-home-tela, .tp--app .tp-chamada { margin-top: calc(-44px - env(safe-area-inset-top)); padding-top: calc(60px + env(safe-area-inset-top)); }
-.tp--app .tp-home { bottom: calc(8px + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .35); }
+.tp--app { --tp-topo: calc(env(safe-area-inset-top, 0px) / var(--tp-k, 1)); --tp-pe: calc(env(safe-area-inset-bottom, 0px) / var(--tp-k, 1)); }
+.tp--app .tp-status { top: 0; left: 0; right: 0; padding-top: var(--tp-topo); border-radius: 0; height: calc(44px + var(--tp-topo)); color: #fff; mix-blend-mode: difference; }
+.tp--app .tp-tela { padding-top: calc(44px + var(--tp-topo)); }
+.tp--app .tp-home-tela, .tp--app .tp-chamada { margin-top: calc(-44px - var(--tp-topo)); padding-top: calc(60px + var(--tp-topo)); }
+.tp--app .tp-home { bottom: calc(8px + var(--tp-pe)); background: rgba(0, 0, 0, .35); }
 @media (max-width: 640px) {
   .tp:not(.tp--app) { inset: 0 !important; width: auto; background: #0d0d0f; }
   .tp:not(.tp--app) .tp-barra { background: #0b1f3a; height: 40px; cursor: default; }

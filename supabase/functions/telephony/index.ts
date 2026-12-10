@@ -10,7 +10,7 @@
 // bloqueada para números reais; isolamento por empresa em todas as ações (company_id conferido contra o cliente e a liberação).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { decidirChamada, e164, estimarEncaminhamento, ehDemo, limparRouting, numerosDemo, palavraChave, partesSms, podeEnviarSms, situacaoConsumo, tarifa, tipoDoNumero, TOLLFREE } from "./regras.ts";
+import { conferirSaudacao, tipoSaudacao, decidirChamada, e164, estimarEncaminhamento, ehDemo, limparRouting, numerosDemo, palavraChave, partesSms, podeEnviarSms, situacaoConsumo, tarifa, tipoDoNumero, TOLLFREE } from "./regras.ts";
 import { demo, telnyx, type Provedor } from "./provedor.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -469,6 +469,64 @@ async function acao(q: Quem, b: Any) {
       const est = estimarEncaminhamento(await rates(), n.tipo, destino, Number(cfg.margem_encaminhamento_pct));
       return { estimativa: est, permitido: cfg.paises_encaminhamento.includes(est.pais) };
     }
+    /* Saudações gravadas pelo celular: mensagem do voicemail (greeting) e mensagem de ausência (away), uma de cada por número.
+       O áudio fica num bucket privado; só o admin da empresa grava e apaga. Com a linha real, é esta gravação que toca para quem liga. */
+    case "p_saudacoes": {
+      const e = await empresa(q, b.company_id);
+      const ns = (await numerosDa(e.acesso.company_id)).filter((x: Any) => x.status === "ativo");
+      const n = ns.find((x: Any) => x.e164 === b.numero) || ns[0];
+      if (!n) throw new Erro("A empresa ainda não tem número ativo.", 409);
+      const { data: rt } = await db.from("tel_routing").select("greeting, away").eq("number_id", n.id).maybeSingle();
+      const info = (a: Any) => (a?.path ? { dur: a.dur, em: a.em, por: a.por } : null);
+      return { number_id: n.id, numero: n.e164, pode: e.pode.admin, max_s: 45, greeting: info(rt?.greeting?.audio), away: info(rt?.away?.audio) };
+    }
+    case "p_saudacao_salvar": {
+      const e = await empresa(q, b.company_id);
+      if (!e.pode.admin) throw new Erro("Só o admin da empresa grava as saudações.", 403);
+      const n = await numeroDa(e.acesso.company_id, b.number_id, false);
+      const tipo = tipoSaudacao(b.tipo); if (!tipo) throw new Erro("Tipo de saudação inválido.");
+      const b64 = String(b.audio || "").replace(/^data:[^,]*,/, "");
+      if (b64.length > 2_100_000 || !/^[A-Za-z0-9+/=\s]+$/.test(b64)) throw new Erro("A gravação ficou grande demais. Grave uma mensagem mais curta.");
+      let bytes: Uint8Array; try { bytes = Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)); } catch { throw new Erro("Não foi possível ler a gravação."); }
+      const c = conferirSaudacao(b.mime, bytes.length, b.dur); if (!c.ok) throw new Erro(c.erro);
+      const { data: rt } = await db.from("tel_routing").select("*").eq("number_id", n.id).maybeSingle();
+      const path = `${n.company_id}/${n.id}-${tipo}-${Date.now()}.${c.ext}`;
+      const up = await db.storage.from("tel-greetings").upload(path, bytes, { contentType: c.mime, upsert: false });
+      if (up.error) { console.error("saudacao upload", up.error); throw new Erro("Não foi possível guardar a gravação.", 500); }
+      const velho = rt?.[tipo]?.audio?.path;
+      const novo = { ...(rt?.[tipo] || {}), audio: { path, mime: c.mime, dur: c.dur, em: agora(), por: q.email } };
+      const { error } = rt ? await db.from("tel_routing").update({ [tipo]: novo, updated_at: agora(), updated_by: q.email }).eq("number_id", n.id)
+        : await db.from("tel_routing").insert({ number_id: n.id, company_id: n.company_id, greeting: {}, away: {}, horario: { ativo: false, tz: "America/New_York", dias: {} }, destino: "app", [tipo]: novo, updated_by: q.email });
+      if (error) { await db.storage.from("tel-greetings").remove([path]); throw new Erro("Não foi possível salvar a saudação.", 500); }
+      if (velho) await db.storage.from("tel-greetings").remove([velho]);
+      await auditar(q, "saudacao.gravada", "tel_routing", n.id, e.acesso.client_id, n.company_id, { tipo, dur: c.dur });
+      return { ok: true, tipo, dur: c.dur, em: novo.audio.em };
+    }
+    case "p_saudacao_url": {
+      const e = await empresa(q, b.company_id);
+      const n = await numeroDa(e.acesso.company_id, b.number_id, false);
+      const tipo = tipoSaudacao(b.tipo); if (!tipo) throw new Erro("Tipo de saudação inválido.");
+      const { data: rt } = await db.from("tel_routing").select("greeting, away").eq("number_id", n.id).maybeSingle();
+      const a = (rt as Any)?.[tipo]?.audio; if (!a?.path) throw new Erro("Ainda não há gravação.", 404);
+      const s = await db.storage.from("tel-greetings").createSignedUrl(a.path, 300);
+      if (s.error || !s.data?.signedUrl) throw new Erro("Não foi possível abrir a gravação.", 500);
+      return { url: s.data.signedUrl, dur: a.dur };
+    }
+    case "p_saudacao_apagar": {
+      const e = await empresa(q, b.company_id);
+      if (!e.pode.admin) throw new Erro("Só o admin da empresa apaga as saudações.", 403);
+      const n = await numeroDa(e.acesso.company_id, b.number_id, false);
+      const tipo = tipoSaudacao(b.tipo); if (!tipo) throw new Erro("Tipo de saudação inválido.");
+      const { data: rt } = await db.from("tel_routing").select("greeting, away").eq("number_id", n.id).maybeSingle();
+      const atual = (rt as Any)?.[tipo] || {}; const path = atual.audio?.path;
+      if (path) {
+        const semAudio = { ...atual }; delete semAudio.audio;
+        await db.from("tel_routing").update({ [tipo]: semAudio, updated_at: agora(), updated_by: q.email }).eq("number_id", n.id);
+        await db.storage.from("tel-greetings").remove([path]);
+        await auditar(q, "saudacao.apagada", "tel_routing", n.id, e.acesso.client_id, n.company_id, { tipo });
+      }
+      return { ok: true };
+    }
     case "p_routing_salvar": {
       const e = await empresa(q, b.company_id);
       if (!e.pode.admin) throw new Erro("Só o admin da empresa muda o atendimento.", 403);
@@ -482,6 +540,10 @@ async function acao(q: Quem, b: Any) {
         if (b.aceite !== true) throw new Erro("Confirme o custo estimado do encaminhamento antes de salvar.", 409);
         aceite = { por: q.email, em: agora(), preco_minuto: est.preco_minuto, pais: est.pais, para: r.encaminhar_para };
       }
+      // a saudação gravada pelo celular (Endeavor Phone › Saudações) não se perde quando o texto do atendimento é salvo
+      const { data: antes } = await db.from("tel_routing").select("greeting, away").eq("number_id", n.id).maybeSingle();
+      if (antes?.greeting?.audio) (r.greeting as Any).audio = antes.greeting.audio;
+      if (antes?.away?.audio) (r.away as Any).audio = antes.away.audio;
       const row = { number_id: n.id, company_id: n.company_id, ...r, encaminhamento_aceite: aceite, updated_at: agora(), updated_by: q.email };
       const { error } = await db.from("tel_routing").upsert(row, { onConflict: "number_id" });
       if (error) throw new Erro("Não foi possível salvar o atendimento.", 500);

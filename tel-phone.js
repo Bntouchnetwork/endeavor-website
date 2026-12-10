@@ -11,21 +11,33 @@
       editar: 'Editar', buscar: 'Buscar', crm: 'Puxar do CRM', importar: 'Importar selecionados', nada: 'Nada por aqui ainda.', enviar: 'Enviar', escreva: 'Mensagem', novaMsg: 'Nova mensagem', para: 'Para',
       ouvido: 'Marcar como ouvido', transcricao: 'Transcrição', perdida: 'Perdida', recebida: 'Recebida', feita: 'Feita', recusada: 'Recusada', vmail: 'Voicemail', abrirTel: 'Abrir telefone', voltar: 'Voltar',
       waTexto: 'Por enquanto o WhatsApp abre numa janela ao lado. Com o adicional “Conectar WhatsApp” (API oficial), as conversas aparecem aqui dentro.', waAbrir: 'Abrir WhatsApp Web', optout: 'Esta pessoa pediu para não receber SMS (STOP).',
-      redim: 'Arraste o canto para mudar o tamanho (setas também; duplo clique volta ao normal)', arraste: 'Arraste para mover', semNumero: 'A empresa ainda não tem número ativo.', partes: 'partes', entregue: 'Entregue', falhou: 'Falhou', naFila: 'Enviando' },
+      redim: 'Arraste o canto para mudar o tamanho (setas também; duplo clique volta ao normal)', arraste: 'Arraste para mover', semNumero: 'A empresa ainda não tem número ativo.', partes: 'partes', entregue: 'Entregue', falhou: 'Falhou', naFila: 'Enviando',
+      saudacoes: 'Saudações', sdVm: 'Mensagem do voicemail', sdVmD: 'Toca para quem liga antes de deixar recado.', sdAway: 'Mensagem de ausência', sdAwayD: 'Toca fora do horário de atendimento ou com o Não perturbe ligado.',
+      sdGravar: 'Gravar', sdParar: 'Parar', sdOuvir: 'Ouvir', sdRegravar: 'Regravar', sdSalvar: 'Salvar', sdDescartar: 'Descartar', sdNenhuma: 'Ainda não gravada.', sdGravada: 'Gravada em', sdGravando: 'Gravando…', sdMax: 'Até 45 segundos.',
+      sdMic: 'Permita o uso do microfone para gravar.', sdSemSuporte: 'Este navegador não grava áudio. Use o Safari ou o Chrome atualizados.', sdSalva: 'Gravação salva.', sdApagada: 'Gravação apagada.', sdApagarQ: 'Apagar esta gravação?', sdSoAdmin: 'Só o admin da empresa grava as saudações.',
+      sdDemo: 'Demonstração: a gravação fica guardada e passa a tocar para quem liga quando a linha real for ligada.', sdNova: 'Gravação nova (ainda não salva)' },
     en: { telefone: 'Phone', teclado: 'Keypad', recentes: 'Recents', contatos: 'Contacts', mensagens: 'Messages', voicemail: 'Voicemail', whatsapp: 'WhatsApp', inicio: 'Home', ligar: 'Call', apagar: 'Delete',
       minimizar: 'Minimize', fechar: 'Close', demo: 'Demo', demoChamada: 'Demo: no real call', mudo: 'Mute', teclas: 'Keypad', desligar: 'End', atender: 'Answer', recusar: 'Decline',
       chamando: 'Calling…', emChamada: 'On call', recebendo: 'Incoming call', novo: 'New contact', salvar: 'Save', cancelar: 'Cancel', nome: 'Name', tel: 'Phone', email: 'Email', emp: 'Company', notas: 'Notes',
       editar: 'Edit', buscar: 'Search', crm: 'Import from CRM', importar: 'Import selected', nada: 'Nothing here yet.', enviar: 'Send', escreva: 'Message', novaMsg: 'New message', para: 'To',
       ouvido: 'Mark as heard', transcricao: 'Transcript', perdida: 'Missed', recebida: 'Incoming', feita: 'Outgoing', recusada: 'Declined', vmail: 'Voicemail', abrirTel: 'Open phone', voltar: 'Back',
       waTexto: 'For now WhatsApp opens in a window next to this one. With the “Connect WhatsApp” add-on (official API), chats show up right here.', waAbrir: 'Open WhatsApp Web', optout: 'This person opted out of SMS (STOP).',
-      redim: 'Drag the corner to resize (arrow keys work too; double-click resets)', arraste: 'Drag to move', semNumero: 'The company has no active number yet.', partes: 'parts', entregue: 'Delivered', falhou: 'Failed', naFila: 'Sending' },
+      redim: 'Drag the corner to resize (arrow keys work too; double-click resets)', arraste: 'Drag to move', semNumero: 'The company has no active number yet.', partes: 'parts', entregue: 'Delivered', falhou: 'Failed', naFila: 'Sending',
+      saudacoes: 'Greetings', sdVm: 'Voicemail greeting', sdVmD: 'Plays to callers before they leave a message.', sdAway: 'Away message', sdAwayD: 'Plays outside business hours or with Do not disturb on.',
+      sdGravar: 'Record', sdParar: 'Stop', sdOuvir: 'Listen', sdRegravar: 'Record again', sdSalvar: 'Save', sdDescartar: 'Discard', sdNenhuma: 'Not recorded yet.', sdGravada: 'Recorded on', sdGravando: 'Recording…', sdMax: 'Up to 45 seconds.',
+      sdMic: 'Allow microphone access to record.', sdSemSuporte: 'This browser cannot record audio. Use an up-to-date Safari or Chrome.', sdSalva: 'Recording saved.', sdApagada: 'Recording deleted.', sdApagarQ: 'Delete this recording?', sdSoAdmin: 'Only the company admin records greetings.',
+      sdDemo: 'Demo: the recording is stored and will play to callers once the real line is connected.', sdNova: 'New recording (not saved yet)' },
     es: { telefone: 'Teléfono', teclado: 'Teclado', recentes: 'Recientes', contatos: 'Contactos', mensagens: 'Mensajes', voicemail: 'Buzón de voz', whatsapp: 'WhatsApp', inicio: 'Inicio', ligar: 'Llamar', apagar: 'Borrar',
       minimizar: 'Minimizar', fechar: 'Cerrar', demo: 'Demostración', demoChamada: 'Demostración: ninguna llamada real', mudo: 'Silencio', teclas: 'Teclado', desligar: 'Colgar', atender: 'Contestar', recusar: 'Rechazar',
       chamando: 'Llamando…', emChamada: 'En llamada', recebendo: 'Llamada entrante', novo: 'Nuevo contacto', salvar: 'Guardar', cancelar: 'Cancelar', nome: 'Nombre', tel: 'Teléfono', email: 'Correo', emp: 'Empresa', notas: 'Notas',
       editar: 'Editar', buscar: 'Buscar', crm: 'Traer del CRM', importar: 'Importar seleccionados', nada: 'Nada por aquí todavía.', enviar: 'Enviar', escreva: 'Mensaje', novaMsg: 'Nuevo mensaje', para: 'Para',
       ouvido: 'Marcar como escuchado', transcricao: 'Transcripción', perdida: 'Perdida', recebida: 'Recibida', feita: 'Realizada', recusada: 'Rechazada', vmail: 'Buzón', abrirTel: 'Abrir teléfono', voltar: 'Volver',
       waTexto: 'Por ahora WhatsApp se abre en una ventana al lado. Con el adicional “Conectar WhatsApp” (API oficial), los chats aparecen aquí dentro.', waAbrir: 'Abrir WhatsApp Web', optout: 'Esta persona pidió no recibir SMS (STOP).',
-      redim: 'Arrastre la esquina para cambiar el tamaño (también con flechas; doble clic restablece)', arraste: 'Arrastre para mover', semNumero: 'La empresa aún no tiene número activo.', partes: 'partes', entregue: 'Entregado', falhou: 'Falló', naFila: 'Enviando' }
+      redim: 'Arrastre la esquina para cambiar el tamaño (también con flechas; doble clic restablece)', arraste: 'Arrastre para mover', semNumero: 'La empresa aún no tiene número activo.', partes: 'partes', entregue: 'Entregado', falhou: 'Falló', naFila: 'Enviando',
+      saudacoes: 'Saludos', sdVm: 'Mensaje del buzón de voz', sdVmD: 'Suena para quien llama antes de dejar un mensaje.', sdAway: 'Mensaje de ausencia', sdAwayD: 'Suena fuera del horario de atención o con No molestar activado.',
+      sdGravar: 'Grabar', sdParar: 'Detener', sdOuvir: 'Escuchar', sdRegravar: 'Grabar de nuevo', sdSalvar: 'Guardar', sdDescartar: 'Descartar', sdNenhuma: 'Aún no grabado.', sdGravada: 'Grabado el', sdGravando: 'Grabando…', sdMax: 'Hasta 45 segundos.',
+      sdMic: 'Permita el uso del micrófono para grabar.', sdSemSuporte: 'Este navegador no graba audio. Use Safari o Chrome actualizados.', sdSalva: 'Grabación guardada.', sdApagada: 'Grabación borrada.', sdApagarQ: '¿Borrar esta grabación?', sdSoAdmin: 'Solo el admin de la empresa graba los saludos.',
+      sdDemo: 'Demostración: la grabación queda guardada y sonará para quien llama cuando la línea real esté conectada.', sdNova: 'Grabación nueva (aún no guardada)' }
   };
   var ICONES = {
     telefone: '<path d="M7.5 3.5h2.6l1.4 4-2 1.6a12 12 0 0 0 5.4 5.4l1.6-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 5.5 5.7a2 2 0 0 1 2-2.2z" fill="currentColor"/>',
@@ -36,9 +48,10 @@
     whatsapp: '<path d="M12 3.4a8.6 8.6 0 0 0-7.4 13l-1.1 4.2 4.3-1.1A8.6 8.6 0 1 0 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8.6c.3-.6.6-.6.9-.6h.4c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.4.5c.4.8 1.3 1.7 2.2 2.1l.5-.5c.2-.2.4-.2.6-.1l1.5.7c.2.1.3.3.3.5 0 .6-.4 1.4-1.1 1.6-1.6.4-5.6-2.6-5.9-5-.1-.6.1-1.2.4-1.7z" fill="currentColor"/>',
     teclado: '<g fill="currentColor"><circle cx="7" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="7" cy="11" r="1.6"/><circle cx="12" cy="11" r="1.6"/><circle cx="17" cy="11" r="1.6"/><circle cx="7" cy="16" r="1.6"/><circle cx="12" cy="16" r="1.6"/><circle cx="17" cy="16" r="1.6"/><circle cx="12" cy="21" r="1.6"/></g>',
     mudo: '<path d="M9 9v3a3 3 0 0 0 5 2.2M15 11V6a3 3 0 0 0-6 0M6 11a6 6 0 0 0 10 4.4M18 11a6 6 0 0 1-.4 2M12 17v3M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    saudacoes: '<rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     desligar: '<path d="M3.5 13.5c4.8-4.3 12.2-4.3 17 0l-1.8 2.6-3.3-1.2-.4-2.3a9.4 9.4 0 0 0-6 0l-.4 2.3-3.3 1.2z" fill="currentColor"/>'
   };
-  var APPS = ['telefone', 'recentes', 'contatos', 'mensagens', 'voicemail', 'whatsapp'];
+  var APPS = ['telefone', 'recentes', 'contatos', 'mensagens', 'voicemail', 'whatsapp', 'saudacoes'];
   var S = null; // estado do telefone aberto
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -66,6 +79,15 @@
       (S.modo === 'janela' ? '<button type="button" class="tp-redim" aria-label="' + t('redim') + '" title="' + t('redim') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6v8H6M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' : '');
     document.body.appendChild(el);
     S.el = el; S.tela_el = el.querySelector('.tp-tela');
+    if (S.modo === 'app') {
+      // app no celular: o telefone é desenhado em 330 x 640 e ampliado para a tela do aparelho (tamanho real, sem rolagem)
+      var encaixa = function () {
+        if (!document.body.contains(el)) return window.removeEventListener('resize', encaixa);
+        var w = window.innerWidth, h = window.innerHeight, k = Math.max(0.8, Math.min(1.35, w / 330, h / 640));
+        el.style.setProperty('--tp-k', k); el.style.setProperty('--tp-w', (w / k) + 'px'); el.style.setProperty('--tp-h', (h / k) + 'px');
+      };
+      encaixa(); window.addEventListener('resize', encaixa); window.addEventListener('orientationchange', function () { setTimeout(encaixa, 250); });
+    }
     if (S.modo === 'janela') {
       var pos = ler('pos');
       if (pos && window.innerWidth > 640) { el.style.left = Math.min(Math.max(0, pos.x), window.innerWidth - 300) + 'px'; el.style.top = Math.min(Math.max(0, pos.y), window.innerHeight - 200) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; }
@@ -182,7 +204,8 @@
     if (!semPilha && tela !== S.tela && tela !== 'home') S.pilha.push([S.tela, S.arg]);
     if (tela === 'home') S.pilha = [];
     S.tela = tela; S.arg = arg;
-    var f = { home: home, telefone: teclado, recentes: recentes, contatos: contatos, contato: contatoForm, crm: crm, mensagens: mensagens, conversa: conversa, voicemail: voicemail, whatsapp: whatsapp, chamada: chamada }[tela];
+    if (S.gravacao && tela !== 'saudacoes') pararGravacao(true);
+    var f = { saudacoes: saudacoes, home: home, telefone: teclado, recentes: recentes, contatos: contatos, contato: contatoForm, crm: crm, mensagens: mensagens, conversa: conversa, voicemail: voicemail, whatsapp: whatsapp, chamada: chamada }[tela];
     f(arg);
   }
   function topo(titulo, extra) { return '<div class="tp-topo"><button type="button" class="tp-voltar">‹ ' + t('voltar') + '</button><h2>' + esc(titulo) + '</h2>' + (extra || '<span></span>') + '</div>'; }
@@ -392,6 +415,73 @@
     S.tela_el.innerHTML = topo(t('whatsapp')) + '<div class="tp-wa"><span class="tp-ico tp-ico--grande tp-app--whatsapp">' + svg('whatsapp') + '</span><p>' + t('waTexto') + '</p><button type="button" class="tp-bt" id="tp-wa-ab">' + t('waAbrir') + '</button></div>';
     ligarVoltar();
     S.tela_el.querySelector('#tp-wa-ab').onclick = function () { window.open('https://web.whatsapp.com/', 'endeavor-whatsapp', 'noopener,width=1100,height=800'); };
+  }
+
+  /* Saudações: o dono grava pelo celular a mensagem do voicemail e a de ausência (até 45 s), ouve, regrava e só então salva */
+  function pararGravacao(descarta) {
+    var g = S && S.gravacao; if (!g) return;
+    clearInterval(g.relogio); clearTimeout(g.limite);
+    if (descarta) g.descartada = true;
+    try { if (g.rec && g.rec.state !== 'inactive') g.rec.stop(); } catch (e) { /* ok */ }
+    try { g.stream.getTracks().forEach(function (x) { x.stop(); }); } catch (e) { /* ok */ }
+    if (descarta) S.gravacao = null;
+  }
+  function saudacoes() {
+    var TIPOS = [['greeting', 'sdVm', 'sdVmD'], ['away', 'sdAway', 'sdAwayD']], novas = {}, info = null, tocando = null;
+    S.tela_el.innerHTML = topo(t('saudacoes')) + '<div class="tp-sd" id="tp-sd"><p class="tp-vazio">…</p></div>';
+    ligarVoltar();
+    var mmss = function (s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    function tocar(url) { if (tocando) { try { tocando.pause(); } catch (e) { /* ok */ } } tocando = new Audio(url); tocando.play().catch(function () { alertar(t('sdSemSuporte')); }); }
+    function desenha() {
+      var box = S && S.tela_el.querySelector('#tp-sd'); if (!box || !info) return;
+      box.innerHTML = (S.demo ? '<p class="tp-aviso">' + t('sdDemo') + '</p>' : '') + (info.pode ? '' : '<p class="tp-aviso">' + t('sdSoAdmin') + '</p>') + TIPOS.map(function (x) {
+        var k = x[0], salva = info[k], nova = novas[k], grav = S.gravacao && S.gravacao.tipo === k;
+        return '<section class="tp-sd-card" data-tipo="' + k + '"><h3>' + t(x[1]) + '</h3><p class="tp-sd-d">' + t(x[2]) + '</p>' +
+          '<p class="tp-sd-st" aria-live="polite">' + (grav ? '<span class="tp-sd-rec" aria-hidden="true"></span>' + t('sdGravando') + ' <b data-relogio>0:00</b> / ' + mmss(info.max_s) : nova ? t('sdNova') + ' · ' + mmss(nova.dur) : salva ? t('sdGravada') + ' ' + esc(dia(salva.em)) + ' · ' + mmss(salva.dur) : t('sdNenhuma') + ' ' + t('sdMax')) + '</p>' +
+          '<div class="tp-sd-bts">' + (grav ? '<button type="button" class="tp-bt tp-bt--perigo" data-a="parar">' + t('sdParar') + '</button>'
+            : nova ? '<button type="button" class="tp-bt tp-bt--leve" data-a="ouvir-nova">' + t('sdOuvir') + '</button><button type="button" class="tp-bt" data-a="salvar">' + t('sdSalvar') + '</button><button type="button" class="tp-bt tp-bt--leve" data-a="gravar">' + t('sdRegravar') + '</button><button type="button" class="tp-bt tp-bt--perigo" data-a="descartar">' + t('sdDescartar') + '</button>'
+            : (salva ? '<button type="button" class="tp-bt tp-bt--leve" data-a="ouvir">' + t('sdOuvir') + '</button>' : '') + (info.pode ? '<button type="button" class="tp-bt" data-a="gravar">' + (salva ? t('sdRegravar') : t('sdGravar')) + '</button>' + (salva ? '<button type="button" class="tp-bt tp-bt--perigo" data-a="apagar">' + t('apagar') + '</button>' : '') : '')) + '</div></section>';
+      }).join('');
+      box.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { acao(b.closest('[data-tipo]').dataset.tipo, b.dataset.a, b); }; });
+    }
+    async function gravar(tipo) {
+      if (!navigator.mediaDevices || !window.MediaRecorder) return alertar(t('sdSemSuporte'));
+      pararGravacao(true);
+      var stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return alertar(t('sdMic')); }
+      if (!S || S.tela !== 'saudacoes') { stream.getTracks().forEach(function (x) { x.stop(); }); return; }
+      var mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0] || '';
+      var rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined), partes = [], ini = Date.now();
+      var g = S.gravacao = { tipo: tipo, rec: rec, stream: stream };
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) partes.push(e.data); };
+      rec.onstop = function () {
+        if (g.descartada || !S) return;
+        S.gravacao = null;
+        var blob = new Blob(partes, { type: (rec.mimeType || mime || 'audio/webm').split(';')[0] });
+        novas[tipo] = { blob: blob, url: URL.createObjectURL(blob), dur: Math.max(1, Math.round((Date.now() - ini) / 1000)) };
+        desenha();
+      };
+      rec.start();
+      g.relogio = setInterval(function () { var r = S && S.tela_el.querySelector('[data-tipo="' + tipo + '"] [data-relogio]'); if (r) r.textContent = mmss((Date.now() - ini) / 1000); }, 500);
+      g.limite = setTimeout(function () { pararGravacao(false); }, info.max_s * 1000);
+      desenha();
+    }
+    async function acao(tipo, a, b) {
+      try {
+        if (a === 'gravar') { delete novas[tipo]; return gravar(tipo); }
+        if (a === 'parar') return pararGravacao(false);
+        if (a === 'ouvir-nova') return tocar(novas[tipo].url);
+        if (a === 'descartar') { delete novas[tipo]; return desenha(); }
+        if (a === 'ouvir') { b.disabled = true; var u = await api({ acao: 'p_saudacao_url', number_id: info.number_id, tipo: tipo }); b.disabled = false; return tocar(u.url); }
+        if (a === 'apagar') { if (!window.confirm(t('sdApagarQ'))) return; await api({ acao: 'p_saudacao_apagar', number_id: info.number_id, tipo: tipo }); info[tipo] = null; desenha(); return alertar(t('sdApagada')); }
+        if (a === 'salvar') {
+          b.disabled = true; var n = novas[tipo];
+          var b64 = await new Promise(function (ok, erro) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); }; fr.onerror = erro; fr.readAsDataURL(n.blob); });
+          var r = await api({ acao: 'p_saudacao_salvar', number_id: info.number_id, tipo: tipo, mime: n.blob.type, dur: n.dur, audio: b64 });
+          info[tipo] = { dur: r.dur, em: r.em }; delete novas[tipo]; desenha(); return alertar(t('sdSalva'));
+        }
+      } catch (e) { if (b) b.disabled = false; alertar(e.message); }
+    }
+    api({ acao: 'p_saudacoes', numero: S.numero }).then(function (r) { info = r; desenha(); }).catch(function (e) { var box = S && S.tela_el.querySelector('#tp-sd'); if (box) box.innerHTML = '<p class="tp-vazio">' + esc(e.message) + '</p>'; });
   }
 
   function alertar(m) {
