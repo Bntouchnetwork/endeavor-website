@@ -157,7 +157,7 @@
   /* row actions: Abrir, Editar, Reenviar convite, Suspender/Reativar, Excluir */
   function rowActions(esc, p) {
     var b = function (act, label, cls) { return '<button type="button" class="btn ' + (cls || 'btn--ghost') + ' btn--xs" data-act="' + act + '" data-pid="' + p.id + '">' + label + '</button>'; };
-    return (p.program_status === 'pending' ? b('approve', 'Aprovar', 'btn--navy') : '') + b('open', 'Abrir') + b('edit', 'Editar') + (p.status !== 'active' || !p.user_id ? b('resend', 'Reenviar convite') : '') +
+    return (p.program_status === 'pending' ? b('approve', 'Aprovar', 'btn--navy') : '') + b('open', 'Abrir') + b('edit', 'Editar') + b('como', 'Entrar como parceiro') + (p.status !== 'active' || !p.user_id ? b('resend', 'Reenviar convite') : '') +
       (p.status === 'suspended' ? b('reactivate', 'Reativar') : b('suspend', 'Suspender')) + b('delete', 'Excluir', 'btn--danger');
   }
   function confirmBox(ctx, title, text, okLabel, danger, run) {
@@ -174,6 +174,7 @@
   function partnerActions(ctx, p, act, counts, btn) {
     var esc = ctx.esc;
     if (act === 'open') return ERoute.go('#/parceiros?id=' + p.id);
+    if (act === 'como') return void window.open('partner.html?asp=' + p.id, '_blank', 'noopener');   // portal do parceiro, somente leitura
     if (act === 'edit') return partnerForm(ctx, p);
     if (act === 'approve') return approveForm(ctx, p);
     if (act === 'resend') {

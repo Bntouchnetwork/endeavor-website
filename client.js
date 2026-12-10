@@ -6,7 +6,25 @@
   var AUTH_HASH = String(location.hash || '');
   var AUTH_TYPE = (AUTH_HASH.match(/[#&]type=(invite|recovery|signup|magiclink)/) || [])[1] || null;
   var AUTH_ERR = /[#&]error_code=/.test(AUTH_HASH) ? ((AUTH_HASH.match(/[#&]error_code=([^&]+)/) || [])[1] || 'link') : null;
-  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'endeavor-client-auth' } });
+  /* Admin › "Entrar como cliente / parceiro": o portal abre com a sessão do próprio admin (a mesma do Admin, com o autenticador dele),
+     só para ver. Nada é gravado: toda escrita no banco, no armazenamento e nas funções é recusada aqui, antes de sair do navegador. */
+  var AS = new URLSearchParams(location.search).get(window.PORTAL_MODE === 'partner' ? 'asp' : 'as'); if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(AS || '')) AS = null;
+  var LER_RPC = ['is_admin', 'my_doc_views', 'client_is_member', 'client_bk_status', 'portal_mfa_policy', 'project_connectors', 'community_on', 'audit_event'];
+  var LER_ACAO = ['billing_summary', 'overview', 'config', 'get', 'ai_status', 'file_url', 'pdf', 'contract_url', 'invoice_archive'];
+  var fetchReal = window.fetch.bind(window);
+  function soLeitura(input, init) {
+    var url = String(typeof input === 'string' ? input : (input && input.url) || ''), m = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if (url.indexOf(CFG.supabaseUrl) !== 0 && url.indexOf(CFG.functionsUrl) !== 0) return fetchReal(input, init);
+    var ok = m === 'GET' || m === 'HEAD' || /\/auth\/v1\/token/.test(url) || /\/storage\/v1\/object\/sign\//.test(url);
+    var rpc = (url.match(/\/rest\/v1\/rpc\/([a-z0-9_]+)/) || [])[1]; if (rpc && LER_RPC.indexOf(rpc) > -1) ok = true;
+    if (!ok && url.indexOf('/functions/v1/') > -1) { try { var b = JSON.parse((init && init.body) || '{}'); ok = LER_ACAO.indexOf(b.action) > -1; } catch (e) { ok = false; } }
+    if (ok) return fetchReal(input, init);
+    var f = document.getElementById('as-faixa'); if (f) { f.classList.remove('as-pisca'); void f.offsetWidth; f.classList.add('as-pisca'); }
+    return Promise.resolve(new Response(JSON.stringify({ error: 'read_only', code: 'read_only', message: 'Somente leitura: nada é alterado no modo de visualização.' }), { status: 403, headers: { 'Content-Type': 'application/json' } }));
+  }
+  if (AS) window.fetch = soLeitura;
+  var sb = AS ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch: soLeitura } })
+    : window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'endeavor-client-auth' } });
   var app = document.getElementById('app');
 
   /* ---------------- i18n ---------------- */
@@ -228,7 +246,7 @@
     if (ev === 'PASSWORD_RECOVERY' || (recovery && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION'))) { recovery = true; pwShown = true; renderNewPassword(AUTH_TYPE === 'invite' ? 'invite' : 'reset'); }
   });
   if (recovery) setTimeout(async function () { if (pwShown) return; var s = (await sb.auth.getSession()).data.session; pwShown = true; if (!s) { recovery = false; renderForgot(true); } else renderNewPassword(AUTH_TYPE === 'invite' ? 'invite' : 'reset'); }, 2500);
-  $('#btn-signout').onclick = async function () { await sb.auth.signOut(); ERoute.set('', true); location.reload(); };
+  $('#btn-signout').onclick = async function () { if (AS) { window.close(); location.href = 'admin.html'; return; } await sb.auth.signOut(); ERoute.set('', true); location.reload(); };   // no modo de visualização, Sair fecha a aba e nunca encerra a sessão do admin
 
   function authShell(html) {
     document.body.classList.remove('app-shell'); $('#topbar-user').hidden = true; $('#nav-toggle').hidden = true;
@@ -240,6 +258,7 @@
     if (!s) return renderLogin();
     S.user = s.user;
     $('#topbar-user').hidden = false; $('#topbar-email').textContent = s.user.email;
+    if (AS) return bootComo();
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;
     S.aal1 = false;
     if (!aal || aal.currentLevel !== 'aal2') {
@@ -270,6 +289,29 @@
     // (o pedido passa pela tela de login única, que perde o "?next=phone": por isso ele também fica guardado na aba)
     var voltaFone = /[?&]next=phone(&|$)/.test(location.search); try { voltaFone = voltaFone || sessionStorage.getItem('endeavor-next') === 'phone'; sessionStorage.removeItem('endeavor-next'); } catch (eN) { /* ignore */ }
     if (voltaFone && S.telOn && !PARTNER) { location.replace('phone.html'); return; }
+    startShell();
+  }
+  // Admin vendo o portal como o cliente (ou o parceiro): só leitura, com registro na auditoria e a faixa "Você está vendo como"
+  async function bootComo() {
+    var semAcesso = function () { $('#topbar-user').hidden = true; authShell('<h1 class="portal-h1">Somente para o Admin</h1><p>Entre no Admin com o seu autenticador e abra esta visualização pela ficha do cliente ou do parceiro.</p><a class="btn btn--navy" href="admin.html">Abrir o Admin</a>'); };
+    var adm = await sb.rpc('is_admin'); if (adm.error || adm.data !== true) return semAcesso();
+    var nome = '';
+    if (PARTNER) {
+      var pr = await sb.from('partners').select('*').eq('id', AS).maybeSingle(); if (!pr.data) return semAcesso();
+      S.partner = pr.data; S.memberships = []; nome = S.partner.company || S.partner.name;
+      if (window.EPartnerRef) S.ref = EPartnerRef.init(refCtx());
+      S.client = null; S.perms = {}; S.companies = []; S.me = {};
+    } else {
+      var cl = await sb.from('clients').select('id, name').eq('id', AS).maybeSingle(); if (!cl.data) return semAcesso();
+      S.memberships = [{ client_id: AS, client_name: cl.data.name, role: 'owner' }]; nome = cl.data.name;
+      await selectClient(AS); await checkOpenInvoices(); await checkNewDocs();
+    }
+    S.landed = true; S.como = nome;
+    var u = $('#topbar-user'); u.id = 'topbar-user'; u.classList.add('as-topo');
+    $('#topbar-email').outerHTML = '<span id="as-faixa" class="as-faixa" role="status">Você está vendo como <strong>' + esc(nome) + '</strong> · somente leitura</span>';
+    $('#btn-signout').textContent = 'Sair da visualização'; $('#btn-signout').className = 'btn btn--gold btn--xs';
+    sb.rpc('audit_event', { p_action: 'portal.access', p_entity_type: 'portal', p_entity_id: PARTNER ? 'partner' : 'client', p_company: null, p_details: PARTNER ? { view_as: true, partner_id: AS, name: nome } : { view_as: true, client_id: AS, name: nome } }).then(function () {}, function () {});
+    S.accessLogged = true;
     startShell();
   }
   function refCtx() {
@@ -307,9 +349,12 @@
   }
   async function selectClient(id) {
     S.client = (await q(sb.from('clients').select('*').eq('id', id).single()));
-    var me = (await q(sb.from('client_users').select('*').eq('client_id', id).eq('user_id', S.user.id).eq('status', 'active')))[0] || {};
+    // no modo de visualização do admin, vale o cadastro do titular da conta (o que o dono vê)
+    var me = AS ? ((await q(sb.from('client_users').select('*').eq('client_id', id).eq('role', 'owner').order('created_at').limit(1)))[0] || { role: 'owner' })
+      : ((await q(sb.from('client_users').select('*').eq('client_id', id).eq('user_id', S.user.id).eq('status', 'active')))[0] || {});
+    if (AS) me.role = 'owner';
     // o e-mail de login foi trocado (confirmado pelo link): o cadastro acompanha
-    if (me.email && S.user.email && String(me.email).toLowerCase() !== String(S.user.email).toLowerCase()) {
+    if (!AS && me.email && S.user.email && String(me.email).toLowerCase() !== String(S.user.email).toLowerCase()) {
       var sy = await sb.rpc('client_email_sync');
       if (!sy.error) { me.email = S.user.email; S.client = (await q(sb.from('clients').select('*').eq('id', id).single())); }
     }
@@ -338,7 +383,7 @@
     // Telefonia liberada pela Endeavor em alguma empresa do cliente (RLS: só as que a pessoa pode ver)
     var tl = await sb.from('tel_access').select('company_id').eq('client_id', id).eq('enabled', true).limit(1);
     S.telOn = !!(tl.data && tl.data.length);
-    try { localStorage.setItem('endeavor-client-id', id); } catch (e) { /* ignore */ }
+    if (!AS) try { localStorage.setItem('endeavor-client-id', id); } catch (e) { /* ignore */ }
   }
 
   function pwField(id, label, auto) {

@@ -1873,3 +1873,15 @@ table.data.ad-compacta .ad-linha-pk td:first-child { white-space: nowrap; }
 fieldset.send-opts { border: 0; padding: 0; margin: 0 0 .9rem; }
 .sv-co { margin: 0; font-weight: 600; }
 .mb-mais { margin: .8rem 0 0; font-size: .88rem; }
+
+/* Admin › Entrar como cliente / parceiro (portal em modo de visualização, somente leitura) */
+.cc-acesso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.cc-acesso .cc-como { border-left: 1px solid #e3e7ee; padding-left: 1rem; }
+.cc-acoes { flex-wrap: nowrap; gap: .35rem; }
+.cc-acoes .btn { white-space: nowrap; padding-left: .55rem; padding-right: .55rem; flex: 0 1 auto; }
+@media (max-width: 520px) { .cc-acesso { grid-template-columns: 1fr; } .cc-acesso .cc-como { border-left: 0; padding-left: 0; } .cc-acoes { flex-wrap: wrap; } }
+.as-topo { display: inline-flex; align-items: center; gap: .6rem; }
+.as-faixa { background: #fff4d6; color: #5a4200; border: 1px solid #e2c26a; border-radius: 999px; padding: .25rem .75rem; font-size: .85rem; white-space: nowrap; }
+.as-pisca { animation: as-pisca .9s ease-out; }
+@keyframes as-pisca { 0% { background: #c0392b; color: #fff; } 100% { background: #fff4d6; color: #5a4200; } }
+@media (prefers-reduced-motion: reduce) { .as-pisca { animation: none; outline: 2px solid #c0392b; } }

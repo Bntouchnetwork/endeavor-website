@@ -263,7 +263,9 @@ Deno.serve(async (req) => {
     if (a === "overview" || a === "order_create" || a === "mail_request" || (a === "mail_url" && body.client_id)) {
       const cid = String(body.client_id || "");
       if (!UUID.test(cid)) return json({ error: "invalid" }, 400);
-      const { data: role } = await user.rpc("my_client_role", { p_client: cid });
+      // o admin pode ver o resumo (Admin › Entrar como cliente, somente leitura); pedidos e ações continuam só para quem é da conta
+      let { data: role } = await user.rpc("my_client_role", { p_client: cid });
+      if (!role && a === "overview" && (await user.rpc("is_admin")).data === true) role = "owner";
       if (!role) return json({ error: "forbidden" }, 403);
       if (a === "mail_url") {
         // a leitura passa pela RLS do próprio usuário: só abre o que é da conta dele e já está liberado

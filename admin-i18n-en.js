@@ -53,6 +53,7 @@ window.ADMIN_EN = {
   'Aceitou marketing': 'Accepted marketing',
   // client card
   'Acesso ao portal': 'Portal access', 'Ativo no portal': 'Active in the portal', 'Sem usuário titular': 'No account owner', 'Acesso revogado': 'Access revoked', 'Reenviar convite': 'Resend invitation', 'Enviar link de acesso': 'Send access link',
+  'Entrar como cliente': 'Sign in as a client', 'Abre o portal como o cliente vê. Somente leitura.': 'Opens the portal as the client sees it. Read-only.', 'Entrar como parceiro': 'Sign in as a partner',
   'Ações': 'Actions', 'Enviar proposta': 'Send proposal', 'Nova fatura': 'New invoice', 'Empresas': 'Companies', 'Nenhuma empresa ainda. Adicione quando a empresa for registrada.': 'No company yet. Add it once the company is registered.',
   'Adicionar empresa': 'Add company', 'Gerenciar empresas': 'Manage companies', 'Arquivado (bloqueia o portal)': 'Archived (blocks the portal)', 'Idioma do portal': 'Portal language', 'Abrir página completa': 'Open full page',
   'Conta criada.': 'Account created.', 'Conta criada, mas o convite não saiu.': 'Account created, but the invitation did not go out.', 'O convite ainda não foi enviado.': 'The invitation has not been sent yet.', 'O convite foi enviado para': 'The invitation was sent to',
