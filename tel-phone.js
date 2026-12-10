@@ -230,6 +230,7 @@
     if (!semPilha && tela !== S.tela && tela !== 'home') S.pilha.push([S.tela, S.arg]);
     if (tela === 'home') S.pilha = [];
     S.tela = tela; S.arg = arg;
+    S.el.classList.toggle('tp--em-home', tela === 'home');   // na tela inicial do app o traço de baixo some (ele ficava por cima dos ícones)
     if (S.gravacao && tela !== 'saudacoes') pararGravacao(true);
     var f = { saudacoes: saudacoes, home: home, telefone: teclado, recentes: recentes, contatos: contatos, contato: contatoForm, crm: crm, mensagens: mensagens, conversa: conversa, voicemail: voicemail, whatsapp: whatsapp, chamada: chamada }[tela];
     f(arg);

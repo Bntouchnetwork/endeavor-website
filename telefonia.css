@@ -254,3 +254,6 @@
 .tp--app input, .tp--app textarea, .tp--app select { font-size: 16px; }
 .tp--app .tp-visor { font-size: 30px; }
 .tp--app button { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+/* app: na tela inicial não há o traço de baixo (o iPhone já tem o dele) e a fileira de ícones fica acima da área do gesto do aparelho */
+.tp--app.tp--em-home .tp-home { display: none; }
+.tp--app .tp-home-tela { padding-bottom: calc(14px + var(--tp-pe)); }
