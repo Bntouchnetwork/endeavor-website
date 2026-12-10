@@ -23,7 +23,7 @@ for (const nome of ["iPhone SE", "iPhone 13", "iPhone 14 Pro Max", "Pixel 7", "G
   const disc = await med(); const tecla = await p.evaluate(() => Math.round(document.querySelector(".tp-tecla").getBoundingClientRect().width)); const arq = OUT + "/phone-" + nome.replace(/[^a-z0-9]+/gi, "-") + ".png"; await p.screenshot({ path: arq });
   await p.locator(".tp-voltar").click(); await p.waitForSelector(".tp-grade"); await p.screenshot({ path: arq.replace(".png", "-inicio.png") });
   const larga = innerW(casa.tela) >= 375;
-  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 7 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
+  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 6 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
   console.log((certo ? "✓ " : "✗ ") + nome + " (" + casa.tela + "): início, Saudações e discador na tela inteira, sem rolagem; ícone " + tam.icone + "px, número " + tam.numero + "px, tecla " + tecla + "px", certo ? "" : JSON.stringify({ casa, sd, disc, tam, erros }));
   await ctx.close();
 }

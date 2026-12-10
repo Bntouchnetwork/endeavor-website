@@ -243,3 +243,8 @@
 .tp:not(.tp--app) .tp-grip { background: rgba(255, 255, 255, .6); }
 .tp:not(.tp--app) .tp-bt-min, .tp:not(.tp--app) .tp-bt-x { box-shadow: none; background: rgba(255, 255, 255, .14); width: 24px; height: 24px; font-size: 14px; }
 @media (max-width: 640px) { .tp:not(.tp--app) .tp-barra { margin: 0; border-radius: 0; } }
+/* contatos: marca dos que vêm do CRM e a nota do rodapé */
+.tp-tag { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #0a64d8; background: #e7f0fd; border-radius: 5px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; }
+.tp-nota { margin: 0 0 4px; font-size: 12px; color: #6b6b72; }
+.tp-rodape label.tp-link { display: inline-block; }
+.tp-rodape label.tp-link:has(+ input:focus-visible) { outline: 2px solid #0a64d8; outline-offset: 2px; border-radius: 6px; }

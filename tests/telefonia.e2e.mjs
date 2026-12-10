@@ -19,6 +19,7 @@ function servidor(b) {
       numeros: [numero], routing: [], pode: { ligar: true, sms: true, gravacoes: true, admin: true }, permissoes: { sms: true, encaminhamento: true, gravacao: false },
       consumo: { minutos: 410, sms: 20, pct_minutos: 82, pct_sms: 8, alerta: 80, bloqueado: false, estimado: true } }] } };
     case "p_contatos": return { j: { contatos: st.contatos } };
+    case "p_importar_vcard": return { j: { importados: 1, repetidos: 0 } };
     case "p_contato_salvar": st.contatos.push({ id: "k" + (st.contatos.length + 1), nome: b.nome, telefone: b.telefone }); return { j: { ok: true } };
     case "p_novidades": return { j: st.novidades };
     case "p_ligar": return { j: { chamada: { id: "call1", status: "em_andamento" }, demo: true } };
@@ -65,7 +66,7 @@ try {
 
   await page.click("#tl-abrir");
   await page.waitForSelector(".tp .tp-grade");
-  ok(await page.locator(".tp-grade .tp-app").count() === 7, "telefone: 7 ícones (Telefone, Recentes, Contatos, Mensagens, Voicemail, WhatsApp, Saudações)");
+  ok(await page.locator(".tp-grade .tp-app").count() === 6, "telefone: 6 ícones, só funções de telefone (Telefone, Recentes, Contatos, Mensagens, Voicemail, Saudações), sem WhatsApp");
   ok((await page.textContent(".tp-status")).includes("Demonstração"), "telefone: marcado como demonstração");
   ok((await page.textContent(".tp-saudacao")).includes("(407) 555-0100"), "telefone: mostra o número da empresa");
   await page.screenshot({ path: OUT + "/tel-portal-telefone.png" });
@@ -155,10 +156,17 @@ try {
   ok(chamadas.some((c) => c.acao === "p_atender" && c.call_id === "call2"), "atender");
   await page.click("#tp-desl");
 
-  // WhatsApp
+  // sem WhatsApp no telefone; os contatos do CRM aparecem sozinhos e dá para importar um arquivo de contatos
   await page.click(".tp-home");
-  await page.click(".tp-grade [data-app=whatsapp]");
-  ok((await page.textContent(".tp-wa")).length > 10, "WhatsApp: tela do ícone");
+  ok(await page.locator(".tp-grade [data-app=whatsapp]").count() === 0 && await page.locator(".tp-grade [data-app=saudacoes]").count() === 1, "telefone: o ícone do WhatsApp saiu; Saudações no lugar");
+  st.contatos.push({ id: "crm:x1", nome: "Cliente do CRM", telefone: "+14075550177", origem: "crm", crm: true });
+  await page.click(".tp-grade [data-app=contatos]"); await page.waitForFunction(() => document.querySelector("#tp-cl").textContent.includes("Cliente do CRM"));
+  const ct = await page.evaluate(() => ({ tag: [...document.querySelectorAll("#tp-cl li")].find((l) => l.textContent.includes("Cliente do CRM")).querySelector(".tp-tag").textContent, puxar: !!document.querySelector("#tp-crm"), vcf: !!document.querySelector("#tp-vcf"), mais: !!document.querySelector(".tp-mais"), nota: document.querySelector(".tp-rodape").textContent }));
+  ok(ct.tag === "CRM" && !ct.puxar && ct.vcf && ct.mais && /CRM/.test(ct.nota), "Contatos: os do CRM aparecem sozinhos (marcados CRM), sem botão de puxar; continua o botão de adicionar e há importar arquivo");
+  await page.setInputFiles("#tp-vcf", { name: "agenda.vcf", mimeType: "text/vcard", buffer: Buffer.from("BEGIN:VCARD\nFN:Maria Silva\nTEL:+1 407 555 0188\nEND:VCARD\n") });
+  await page.waitForFunction(() => /importad|imported/.test((document.querySelector(".tp-toast") || {}).textContent || ""));
+  ok(chamadas.some((c) => c.acao === "p_importar_vcard" && /Maria Silva/.test(c.vcard)), "Contatos: o arquivo .vcf escolhido é enviado para importar");
+  await page.click(".tp-home");
 
   // atendimento: encaminhamento precisa do custo + aceite
   await page.click(".tp-bt-x");

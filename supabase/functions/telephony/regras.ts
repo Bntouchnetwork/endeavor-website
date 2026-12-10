@@ -38,6 +38,47 @@ export function numerosDemo(tipo: "local" | "tollfree", prefixo: string, qtd = 6
 }
 export function ehDemo(n: string) { return /^\+1[2-9]\d{2}55501\d{2}$/.test(n); }
 
+/* ---------------- contatos: os do CRM da empresa aparecem sozinhos; os adicionados à mão ficam junto ---------------- */
+/** Junta os contatos do telefone (adicionados à mão ou importados) com os do CRM. O mesmo telefone aparece uma vez só: vale o do telefone, que o dono editou. */
+export function juntarContatos(doTelefone: Any[], doCrm: Any[]) {
+  const vistos = new Set((doTelefone || []).map((c) => c.telefone));
+  const crm: Any[] = [];
+  for (const c of doCrm || []) {
+    const tel = e164(c.phone);
+    if (!tel || vistos.has(tel)) continue;
+    vistos.add(tel);
+    crm.push({ id: "crm:" + c.id, nome: txt(c.name, 120) || "Contato", telefone: tel, email: c.email || null, empresa: null, notas: null, origem: "crm", crm: true });
+  }
+  return [...(doTelefone || []), ...crm].sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt", { sensitivity: "base" }));
+}
+/** Lê um arquivo de contatos (vCard, .vcf) exportado da agenda. Devolve nome, telefone (formato internacional), e-mail e empresa; um contato por telefone. */
+export function lerVcard(texto: unknown, max = 1000) {
+  const s = String(texto ?? "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, ""); // linhas dobradas voltam a ser uma só
+  const solto = (v: string) => v.replace(/\\n/gi, " ").replace(/\\([,;:\\])/g, "$1");
+  const out: Any[] = [], vistos = new Set<string>();
+  for (const bloco of s.split(/BEGIN:VCARD/i).slice(1)) {
+    const c = bloco.split(/END:VCARD/i)[0];
+    let nome = "", empresa = "", email = ""; const tels: string[] = [];
+    for (const linha of c.split("\n")) {
+      const i = linha.indexOf(":"); if (i < 1) continue;
+      const chave = linha.slice(0, i).toUpperCase().replace(/^ITEM\d+\./, "").split(";")[0], valor = linha.slice(i + 1).trim();
+      if (chave === "FN" && valor) nome = solto(valor);
+      else if (chave === "N" && !nome && valor) { const p = valor.split(";").map(solto); nome = [p[1], p[2], p[0]].filter(Boolean).join(" "); }
+      else if (chave === "ORG" && !empresa) empresa = solto(valor.split(";")[0] || "");
+      else if (chave === "EMAIL" && !email) email = valor;
+      else if (chave === "TEL" && valor) tels.push(valor);
+    }
+    for (const t of tels) {
+      const tel = e164(t.replace(/^tel:/i, ""));
+      if (!tel || vistos.has(tel)) continue;
+      vistos.add(tel);
+      out.push({ nome: txt(nome || empresa, 120) || tel, telefone: tel, email: /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email.slice(0, 254) : null, empresa: txt(empresa, 120) || null });
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
+
 /* ---------------- saudações gravadas pelo dono (voicemail e ausência) ---------------- */
 export const SAUDACAO_MAX_S = 45, SAUDACAO_MAX_BYTES = 1_500_000;
 const AUDIO_EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/wav": "wav" };

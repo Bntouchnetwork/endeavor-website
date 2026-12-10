@@ -15,7 +15,8 @@
       saudacoes: 'Saudações', sdVm: 'Mensagem do voicemail', sdVmD: 'Toca para quem liga antes de deixar recado.', sdAway: 'Mensagem de ausência', sdAwayD: 'Toca fora do horário de atendimento ou com o Não perturbe ligado.',
       sdGravar: 'Gravar', sdParar: 'Parar', sdOuvir: 'Ouvir', sdRegravar: 'Regravar', sdSalvar: 'Salvar', sdDescartar: 'Descartar', sdNenhuma: 'Ainda não gravada.', sdGravada: 'Gravada em', sdGravando: 'Gravando…', sdMax: 'Até 45 segundos.',
       sdMic: 'Permita o uso do microfone para gravar.', sdSemSuporte: 'Este navegador não grava áudio. Use o Safari ou o Chrome atualizados.', sdSalva: 'Gravação salva.', sdApagada: 'Gravação apagada.', sdApagarQ: 'Apagar esta gravação?', sdSoAdmin: 'Só o admin da empresa grava as saudações.',
-      sdDemo: 'Demonstração: a gravação fica guardada e passa a tocar para quem liga quando a linha real for ligada.', sdNova: 'Gravação nova (ainda não salva)' },
+      sdDemo: 'Demonstração: a gravação fica guardada e passa a tocar para quem liga quando a linha real for ligada.', sdNova: 'Gravação nova (ainda não salva)',
+      crmAuto: 'Os contatos do CRM da empresa aparecem aqui sozinhos.', vcf: 'Importar arquivo de contatos (.vcf)', vcfOk: 'contatos importados', vcfRep: 'já existiam', doCrm: 'Este contato vem do CRM. Para mudar, edite no CRM.' },
     en: { telefone: 'Phone', teclado: 'Keypad', recentes: 'Recents', contatos: 'Contacts', mensagens: 'Messages', voicemail: 'Voicemail', whatsapp: 'WhatsApp', inicio: 'Home', ligar: 'Call', apagar: 'Delete',
       minimizar: 'Minimize', fechar: 'Close', demo: 'Demo', demoChamada: 'Demo: no real call', mudo: 'Mute', teclas: 'Keypad', desligar: 'End', atender: 'Answer', recusar: 'Decline',
       chamando: 'Calling…', emChamada: 'On call', recebendo: 'Incoming call', novo: 'New contact', salvar: 'Save', cancelar: 'Cancel', nome: 'Name', tel: 'Phone', email: 'Email', emp: 'Company', notas: 'Notes',
@@ -26,7 +27,8 @@
       saudacoes: 'Greetings', sdVm: 'Voicemail greeting', sdVmD: 'Plays to callers before they leave a message.', sdAway: 'Away message', sdAwayD: 'Plays outside business hours or with Do not disturb on.',
       sdGravar: 'Record', sdParar: 'Stop', sdOuvir: 'Listen', sdRegravar: 'Record again', sdSalvar: 'Save', sdDescartar: 'Discard', sdNenhuma: 'Not recorded yet.', sdGravada: 'Recorded on', sdGravando: 'Recording…', sdMax: 'Up to 45 seconds.',
       sdMic: 'Allow microphone access to record.', sdSemSuporte: 'This browser cannot record audio. Use an up-to-date Safari or Chrome.', sdSalva: 'Recording saved.', sdApagada: 'Recording deleted.', sdApagarQ: 'Delete this recording?', sdSoAdmin: 'Only the company admin records greetings.',
-      sdDemo: 'Demo: the recording is stored and will play to callers once the real line is connected.', sdNova: 'New recording (not saved yet)' },
+      sdDemo: 'Demo: the recording is stored and will play to callers once the real line is connected.', sdNova: 'New recording (not saved yet)',
+      crmAuto: 'Your company CRM contacts show up here automatically.', vcf: 'Import a contacts file (.vcf)', vcfOk: 'contacts imported', vcfRep: 'already existed', doCrm: 'This contact comes from the CRM. To change it, edit it in the CRM.' },
     es: { telefone: 'Teléfono', teclado: 'Teclado', recentes: 'Recientes', contatos: 'Contactos', mensagens: 'Mensajes', voicemail: 'Buzón de voz', whatsapp: 'WhatsApp', inicio: 'Inicio', ligar: 'Llamar', apagar: 'Borrar',
       minimizar: 'Minimizar', fechar: 'Cerrar', demo: 'Demostración', demoChamada: 'Demostración: ninguna llamada real', mudo: 'Silencio', teclas: 'Teclado', desligar: 'Colgar', atender: 'Contestar', recusar: 'Rechazar',
       chamando: 'Llamando…', emChamada: 'En llamada', recebendo: 'Llamada entrante', novo: 'Nuevo contacto', salvar: 'Guardar', cancelar: 'Cancelar', nome: 'Nombre', tel: 'Teléfono', email: 'Correo', emp: 'Empresa', notas: 'Notas',
@@ -37,7 +39,8 @@
       saudacoes: 'Saludos', sdVm: 'Mensaje del buzón de voz', sdVmD: 'Suena para quien llama antes de dejar un mensaje.', sdAway: 'Mensaje de ausencia', sdAwayD: 'Suena fuera del horario de atención o con No molestar activado.',
       sdGravar: 'Grabar', sdParar: 'Detener', sdOuvir: 'Escuchar', sdRegravar: 'Grabar de nuevo', sdSalvar: 'Guardar', sdDescartar: 'Descartar', sdNenhuma: 'Aún no grabado.', sdGravada: 'Grabado el', sdGravando: 'Grabando…', sdMax: 'Hasta 45 segundos.',
       sdMic: 'Permita el uso del micrófono para grabar.', sdSemSuporte: 'Este navegador no graba audio. Use Safari o Chrome actualizados.', sdSalva: 'Grabación guardada.', sdApagada: 'Grabación borrada.', sdApagarQ: '¿Borrar esta grabación?', sdSoAdmin: 'Solo el admin de la empresa graba los saludos.',
-      sdDemo: 'Demostración: la grabación queda guardada y sonará para quien llama cuando la línea real esté conectada.', sdNova: 'Grabación nueva (aún no guardada)' }
+      sdDemo: 'Demostración: la grabación queda guardada y sonará para quien llama cuando la línea real esté conectada.', sdNova: 'Grabación nueva (aún no guardada)',
+      crmAuto: 'Los contactos del CRM de la empresa aparecen aquí automáticamente.', vcf: 'Importar archivo de contactos (.vcf)', vcfOk: 'contactos importados', vcfRep: 'ya existían', doCrm: 'Este contacto viene del CRM. Para cambiarlo, edítelo en el CRM.' }
   };
   var ICONES = {
     telefone: '<path d="M7.5 3.5h2.6l1.4 4-2 1.6a12 12 0 0 0 5.4 5.4l1.6-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 5.5 5.7a2 2 0 0 1 2-2.2z" fill="currentColor"/>',
@@ -51,7 +54,7 @@
     saudacoes: '<rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     desligar: '<path d="M3.5 13.5c4.8-4.3 12.2-4.3 17 0l-1.8 2.6-3.3-1.2-.4-2.3a9.4 9.4 0 0 0-6 0l-.4 2.3-3.3 1.2z" fill="currentColor"/>'
   };
-  var APPS = ['telefone', 'recentes', 'contatos', 'mensagens', 'voicemail', 'whatsapp', 'saudacoes'];
+  var APPS = ['telefone', 'recentes', 'contatos', 'mensagens', 'voicemail', 'saudacoes'];   // só funções de telefone (o WhatsApp saiu)
   var S = null; // estado do telefone aberto
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -292,22 +295,33 @@
   /* contatos: lista, busca, cadastrar/editar, puxar do CRM */
   function contatos() {
     S.tela_el.innerHTML = topo(t('contatos'), '<button type="button" class="tp-mais" aria-label="' + t('novo') + '">+</button>') + '<div class="tp-busca"><label class="sr-only" for="tp-bq">' + t('buscar') + '</label><input id="tp-bq" type="search" placeholder="' + t('buscar') + '"></div>' +
-      '<ul class="tp-lista" id="tp-cl"></ul><div class="tp-rodape"><button type="button" class="tp-link" id="tp-crm">' + t('crm') + '</button></div>';
+      '<ul class="tp-lista" id="tp-cl"></ul><div class="tp-rodape"><p class="tp-nota">' + t('crmAuto') + '</p><label class="tp-link" for="tp-vcf">' + t('vcf') + '</label><input type="file" id="tp-vcf" class="sr-only" accept=".vcf,text/vcard,text/x-vcard,text/directory"></div>';
     ligarVoltar();
     var desenhar = function () {
       var f = (S.tela_el.querySelector('#tp-bq').value || '').toLowerCase();
       var cs = S.contatos.filter(function (c) { return !f || (c.nome + ' ' + c.telefone + ' ' + (c.empresa || '')).toLowerCase().indexOf(f) > -1; });
       S.tela_el.querySelector('#tp-cl').innerHTML = !cs.length ? '<li class="tp-vazio">' + t('nada') + '</li>' : cs.map(function (c) {
-        return '<li class="tp-contato"><button type="button" class="tp-item" data-ed="' + c.id + '"><span class="tp-item-nome">' + esc(c.nome) + '</span><small>' + esc(fone(c.telefone)) + (c.empresa ? ' · ' + esc(c.empresa) : '') + '</small></button>' +
+        return '<li class="tp-contato"><button type="button" class="tp-item" ' + (c.crm ? 'data-crm="1"' : 'data-ed="' + c.id + '"') + '><span class="tp-item-nome">' + esc(c.nome) + (c.crm ? ' <i class="tp-tag">CRM</i>' : '') + '</span><small>' + esc(fone(c.telefone)) + (c.empresa ? ' · ' + esc(c.empresa) : '') + '</small></button>' +
           '<button type="button" class="tp-mini tp-verde" data-lg="' + esc(c.telefone) + '" aria-label="' + t('ligar') + ' ' + esc(c.nome) + '">' + svg('telefone') + '</button><button type="button" class="tp-mini tp-azul" data-sms="' + esc(c.telefone) + '" aria-label="' + t('mensagens') + ' ' + esc(c.nome) + '">' + svg('mensagens') + '</button></li>';
       }).join('');
       S.tela_el.querySelectorAll('[data-ed]').forEach(function (b) { b.onclick = function () { ir('contato', S.contatos.find(function (c) { return c.id === b.dataset.ed; })); }; });
+      S.tela_el.querySelectorAll('[data-crm]').forEach(function (b) { b.onclick = function () { alertar(t('doCrm')); }; });
       S.tela_el.querySelectorAll('[data-lg]').forEach(function (b) { b.onclick = function () { discar(b.dataset.lg); }; });
       S.tela_el.querySelectorAll('[data-sms]').forEach(function (b) { b.onclick = function () { ir('conversa', b.dataset.sms); }; });
     };
     S.tela_el.querySelector('#tp-bq').oninput = desenhar;
     S.tela_el.querySelector('.tp-mais').onclick = function () { ir('contato', null); };
-    S.tela_el.querySelector('#tp-crm').onclick = function () { ir('crm'); };
+    S.tela_el.querySelector('#tp-vcf').onchange = function () {
+      var arq = this.files && this.files[0], campo = this; if (!arq) return;
+      if (arq.size > 600000) { campo.value = ''; return alertar(t('vcf') + ': máx. 600 KB'); }
+      var fr = new FileReader();
+      fr.onload = function () {
+        api({ acao: 'p_importar_vcard', vcard: String(fr.result || '') }).then(function (r) { alertar(r.importados + ' ' + t('vcfOk') + (r.repetidos ? ' · ' + r.repetidos + ' ' + t('vcfRep') : '')); return api({ acao: 'p_contatos' }); })
+          .then(function (r) { if (!S) return; S.contatos = r.contatos || []; if (S.tela === 'contatos') desenhar(); }).catch(function (e) { alertar(e.message); });
+        campo.value = '';
+      };
+      fr.readAsText(arq);
+    };
     desenhar();
     api({ acao: 'p_contatos' }).then(function (r) { if (!S) return; S.contatos = r.contatos || []; if (S.tela === 'contatos') desenhar(); }).catch(function () { });
   }

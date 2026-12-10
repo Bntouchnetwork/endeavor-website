@@ -88,3 +88,23 @@ Deno.test("saudação gravada pelo celular: tipo, tamanho e duração conferidos
   eq(conferirSaudacao("audio/webm", 80_000, 90).ok, false);
   eq([tipoSaudacao("greeting"), tipoSaudacao("away"), tipoSaudacao("outro")], ["greeting", "away", null]);
 });
+
+Deno.test("contatos do telefone: os do CRM entram sozinhos, sem repetir o mesmo telefone", async () => {
+  const { juntarContatos } = await import("../supabase/functions/telephony/regras.ts");
+  const r = juntarContatos([{ id: "a", nome: "Zé Manual", telefone: "+14075550101", origem: "manual" }],
+    [{ id: "c1", name: "Ana CRM", phone: "(407) 555-0102", email: "ana@x.com" }, { id: "c2", name: "Zé no CRM", phone: "+1 407 555 0101" }, { id: "c3", name: "Sem fone", phone: "abc" }, { id: "c4", name: "Ana repetida", phone: "4075550102" }]);
+  eq(r.map((c: { nome: string }) => c.nome), ["Ana CRM", "Zé Manual"]);
+  eq([r[0].id, r[0].telefone, r[0].crm, r[0].email], ["crm:c1", "+14075550102", true, "ana@x.com"]);
+  eq(juntarContatos([], []), []);
+});
+
+Deno.test("arquivo de contatos (vCard) do iPhone", async () => {
+  const { lerVcard } = await import("../supabase/functions/telephony/regras.ts");
+  const vcf = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Silva;Maria;;;\r\nFN:Maria Silva\r\nORG:Padaria Sol;\r\nEMAIL;type=INTERNET;type=HOME:maria@sol.com\r\nTEL;type=CELL;type=VOICE;type=pref:+55 11 98888-7777\r\nitem1.TEL:(407) 555-0123\r\nEND:VCARD\r\n" +
+    "BEGIN:VCARD\nVERSION:3.0\nN:Souza;João;;;\nTEL;type=CELL:407-555-0123\nEND:VCARD\nBEGIN:VCARD\nFN:Sem Telefone\nEMAIL:x@y.com\nEND:VCARD\nBEGIN:VCARD\nORG:Só Empresa LLC\nTEL:+1 321 555 0000\nEND:VCARD\n";
+  const r = lerVcard(vcf);
+  eq(r, [{ nome: "Maria Silva", telefone: "+5511988887777", email: "maria@sol.com", empresa: "Padaria Sol" }, { nome: "Maria Silva", telefone: "+14075550123", email: "maria@sol.com", empresa: "Padaria Sol" },
+    { nome: "Só Empresa LLC", telefone: "+13215550000", email: null, empresa: "Só Empresa LLC" }]);
+  eq(lerVcard("isto não é um vcard"), []);
+  eq(lerVcard(vcf, 1).length, 1);
+});

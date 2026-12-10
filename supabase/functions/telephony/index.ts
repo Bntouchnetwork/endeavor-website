@@ -10,7 +10,7 @@
 // bloqueada para números reais; isolamento por empresa em todas as ações (company_id conferido contra o cliente e a liberação).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { conferirSaudacao, tipoSaudacao, decidirChamada, e164, estimarEncaminhamento, ehDemo, limparRouting, numerosDemo, palavraChave, partesSms, podeEnviarSms, situacaoConsumo, tarifa, tipoDoNumero, TOLLFREE } from "./regras.ts";
+import { conferirSaudacao, tipoSaudacao, juntarContatos, lerVcard, decidirChamada, e164, estimarEncaminhamento, ehDemo, limparRouting, numerosDemo, palavraChave, partesSms, podeEnviarSms, situacaoConsumo, tarifa, tipoDoNumero, TOLLFREE } from "./regras.ts";
 import { demo, telnyx, type Provedor } from "./provedor.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -340,9 +340,23 @@ async function acao(q: Quem, b: Any) {
       return { empresas: out, estado: await prov.estado(), demo: modoDemo };
     }
     case "p_contatos": {
-      await empresa(q, b.company_id);
-      const { data } = await db.from("tel_contacts").select("*").eq("company_id", b.company_id).order("nome").limit(2000);
-      return { contatos: data || [] };
+      // o telefone é da empresa: tudo o que está no CRM dela (com telefone) aparece aqui sozinho, junto com os contatos adicionados à mão
+      const e = await empresa(q, b.company_id);
+      const [tel, crm] = await Promise.all([db.from("tel_contacts").select("*").eq("company_id", e.acesso.company_id).order("nome").limit(2000),
+        db.from("ct_contacts").select("id, name, email, phone").eq("client_id", e.acesso.client_id).not("phone", "is", null).order("name").limit(2000)]);
+      return { contatos: juntarContatos(tel.data || [], crm.data || []) };
+    }
+    case "p_importar_vcard": {
+      const e = await empresa(q, b.company_id);
+      const texto = String(b.vcard || "");
+      if (texto.length > 600_000) throw new Erro("O arquivo de contatos é grande demais. Exporte menos contatos por vez.");
+      const lidos = lerVcard(texto, 1000);
+      if (!lidos.length) throw new Erro("Não encontramos contatos com telefone neste arquivo. Use um arquivo .vcf exportado da agenda.");
+      const rows = lidos.map((c: Any) => ({ company_id: e.acesso.company_id, client_id: e.acesso.client_id, nome: c.nome, telefone: c.telefone, email: c.email, empresa: c.empresa, origem: "manual", created_by: q.id }));
+      const { data: ja } = await db.from("tel_contacts").select("telefone").eq("company_id", e.acesso.company_id).limit(5000);
+      const tem = new Set((ja || []).map((x: Any) => x.telefone)), novos = rows.filter((r: Any) => !tem.has(r.telefone));
+      if (novos.length) { const { error } = await db.from("tel_contacts").upsert(novos, { onConflict: "company_id,telefone", ignoreDuplicates: true }); if (error) throw new Erro("Não foi possível importar os contatos.", 500); }
+      return { importados: novos.length, repetidos: rows.length - novos.length };
     }
     case "p_contato_salvar": {
       const e = await empresa(q, b.company_id);
