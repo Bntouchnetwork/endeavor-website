@@ -120,11 +120,17 @@
     if (aba === 'servicos') {
       var rs = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.sb.rpc('addon_usage_counts')]);
       var usos = {}; ((rs[1] && rs[1].data) || []).forEach(function (u) { usos[u.product_code] = u.clientes; });
-      var prods = rs[0].filter(function (p) { return p.kind !== 'package' && RA.indexOf(p.code) < 0; });
+      // pacotes de abertura no topo (o Operacional com Holding é só por proposta), depois os serviços
+      var PK2 = PKG.map(function (k) { return k[0]; }), ehPk = function (p) { return PK2.indexOf(p.code) > -1; };
+      var prods = rs[0].filter(ehPk).concat(rs[0].filter(function (p) { return p.kind !== 'package'; }));
       view.innerHTML = CAB(criar) + ABAS('servicos') + '<div id="ad-m" hidden></div>' +
-        '<section class="portal-card ad-fit" id="ad-loja"><p class="portal-muted ad-nota" style="margin-top:0">Preço e chaves de cada serviço. <strong>No site</strong> e <strong>No portal</strong>: ligada, fica À venda (cobrança de verdade); desligada, fica Em breve. O preço novo vale para as compras novas. Registered Agent e Business Address ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p>' +
+        '<section class="portal-card ad-fit" id="ad-loja"><p class="portal-muted ad-nota" style="margin-top:0">Preço e chaves de cada serviço. <strong>No site</strong> e <strong>No portal</strong>: ligada, fica À venda (cobrança de verdade); desligada, fica Em breve. O preço novo vale para as compras novas. Os pacotes só têm a chave do site: pacote de abertura não se compra pelo portal. O custo wholesale do Registered Agent e do Business Address fica em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p>' +
         '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço (US$)</th><th class="num">Preço de cliente (US$)</th><th>No site</th><th>No portal</th><th class="num">Clientes</th><th><span class="sr-only">Salvar</span></th></tr></thead><tbody>' +
         prods.map(function (p) { var s = SIT[p.status] || [p.status, ''], n = esc(nome(p.code));
+          if (ehPk(p)) return '<tr data-linha="' + p.code + '" class="ad-linha-pk"><td><strong>' + n + '</strong><span class="sub">pacote de abertura</span></td><td>Abertura + mensal</td>' +
+            '<td class="num"><label class="ad-duplo">Abertura <input type="number" min="0" step="0.01" data-setup="' + p.code + '" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label class="ad-duplo">Mensal <input type="number" min="0" step="0.01" data-preco="' + p.code + '" value="' + (p.price_cents / 100).toFixed(2) + '"></label></td>' +
+            '<td class="num">—</td><td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : chave(p, 'status')) + '</td><td>—</td><td class="num">' + (usos[p.code] || 0) + '</td>' +
+            '<td><button class="btn btn--navy btn--xs" type="button" data-salva="' + p.code + '">Salvar</button></td></tr>';
           return '<tr data-linha="' + p.code + '"><td><strong>' + n + '</strong></td>' +
             '<td><select data-int="' + p.code + '" aria-label="' + n + ': cobrança">' + Object.keys(INT).map(function (k) { return '<option value="' + k + '"' + (p.interval === k ? ' selected' : '') + '>' + INT[k] + '</option>'; }).join('') + '</select></td>' +
             '<td class="num"><input type="number" min="0" step="0.01" data-preco="' + p.code + '" value="' + (p.price_cents / 100).toFixed(2) + '" aria-label="' + n + ': preço"></td>' +
@@ -132,9 +138,18 @@
             '<td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : chave(p, 'status')) + '</td><td>' + (p.status === 'hidden' ? '—' : chave(p, 'portal_status')) + '</td><td class="num">' + (usos[p.code] || 0) + '</td>' +
             '<td><button class="btn btn--navy btn--xs" type="button" data-salva="' + p.code + '">Salvar</button></td></tr>'; }).join('') +
         '</tbody></table></div><div class="ad-pg" id="ad-loja-pg"></div></section>';
-      paginar([].slice.call(view.querySelectorAll('#ad-loja tbody tr')), cabe(50, 500, 4), view.querySelector('#ad-loja-pg'));
+      paginar([].slice.call(view.querySelectorAll('#ad-loja tbody tr')), cabe(52, 520, 4), view.querySelector('#ad-loja-pg'));
       view.querySelectorAll('[data-salva]').forEach(function (b) { b.onclick = async function () {
         var code = b.dataset.salva, m = view.querySelector('#ad-m'), p = prods.filter(function (x) { return x.code === code; })[0], tr = view.querySelector('[data-linha="' + code + '"]');
+        if (ehPk(p)) {
+          var up = { setup_cents: num(tr.querySelector('[data-setup]').value), price_cents: num(tr.querySelector('[data-preco]').value), updated_at: new Date().toISOString() };
+          if (!up.price_cents) return msg(m, 'Preencha a mensalidade do pacote.', 'error');
+          if (up.setup_cents === p.setup_cents && up.price_cents === p.price_cents) return msg(m, nome(code) + ': nada mudou.', 'info');
+          if (p.status === 'active' && !window.confirm(nome(code) + ': mudar para ' + money(up.setup_cents) + ' de abertura + ' + money(up.price_cents) + ' por mês?\n\nO pacote está à venda: o preço novo aparece no site na hora e vale para as compras novas.')) return;
+          b.disabled = true; var rp = await ctx.sb.from('store_products').update(up).eq('code', code); b.disabled = false;
+          if (rp.error) return msg(m, rp.error.message, 'error');
+          Object.assign(p, up); return msg(m, nome(code) + ': preço salvo. O site já mostra ' + money(up.setup_cents) + ' + ' + money(up.price_cents) + '/mês.', 'ok');
+        }
         var mv = tr.querySelector('[data-membro]').value.trim(), u = { price_cents: num(tr.querySelector('[data-preco]').value), member_cents: mv === '' ? null : num(mv), interval: tr.querySelector('[data-int]').value, updated_at: new Date().toISOString() };
         if (u.member_cents != null && u.member_cents > u.price_cents) return msg(m, 'O preço de cliente não pode ser maior que o preço.', 'error');
         if (u.price_cents === p.price_cents && u.member_cents === (p.member_cents == null ? null : p.member_cents) && u.interval === p.interval) return msg(m, nome(code) + ': nada mudou.', 'info');

@@ -1830,3 +1830,5 @@ table.data.ad-compacta .sub { display: inline; margin-left: .5rem; }
 .ad-pacotes table.data th:not(:first-child), .ad-pacotes table.data td:not(:first-child) { width: 5.2rem; text-align: center; white-space: normal; padding-left: .3rem; padding-right: .3rem; }
 .ad-pacotes table.data th { font-size: .7rem; }
 .ad-pacotes table.data td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+.ad-duplo { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; color: var(--muted); margin-left: .4rem; white-space: nowrap; }
+table.data.ad-compacta .ad-duplo input { width: 5.2rem; }
