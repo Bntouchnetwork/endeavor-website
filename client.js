@@ -267,7 +267,9 @@
     if (S.openInv.n && !S.landed) { var hh = ERoute.get(); if (!hh || hh === '#' || hh === '#/' || /^#\/overview/.test(hh)) ERoute.set('#/invoices', true); }
     S.landed = true;
     // veio do app Endeavor Phone (phone.html) para entrar: volta para o telefone
-    if (/[?&]next=phone(&|$)/.test(location.search) && S.telOn && !PARTNER) { location.replace('phone.html'); return; }
+    // (o pedido passa pela tela de login única, que perde o "?next=phone": por isso ele também fica guardado na aba)
+    var voltaFone = /[?&]next=phone(&|$)/.test(location.search); try { voltaFone = voltaFone || sessionStorage.getItem('endeavor-next') === 'phone'; sessionStorage.removeItem('endeavor-next'); } catch (eN) { /* ignore */ }
+    if (voltaFone && S.telOn && !PARTNER) { location.replace('phone.html'); return; }
     startShell();
   }
   function refCtx() {
@@ -349,6 +351,7 @@
     if (/[?&]forgot=1/.test(location.search)) { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]forgot=1/, '').replace(/^&/, '?')); return renderForgot(false); }
     if (AUTH_ERR) { var e0 = AUTH_ERR; AUTH_ERR = null; history.replaceState(null, '', location.pathname + location.search); return renderForgot(true, e0); }
     // login único: quem não está logado entra por login.html (os links de convite e de nova senha continuam abrindo aqui)
+    try { if (/[?&]next=phone(&|$)/.test(location.search)) sessionStorage.setItem('endeavor-next', 'phone'); } catch (eN) { /* ignore */ }
     if (/^https?:$/.test(location.protocol) && !window.ENDEAVOR_NO_LOGIN_REDIRECT) return location.replace('login.html?lang=' + L + '&out=client');
     authShell('<h1 class="portal-h1">' + t('loginTitle') + '</h1><p class="portal-muted">' + t('loginLead') + '</p>' +
       '<form class="portal-form" id="f-login" novalidate><div class="field"><label for="l-email">' + t('email') + '</label><input id="l-email" type="email" autocomplete="username" required></div>' +

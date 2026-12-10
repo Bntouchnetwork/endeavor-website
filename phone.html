@@ -45,6 +45,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function tela(t, p, link) {
     app.innerHTML = '<div class="pa-msg"><img src="img/phone-192.png" alt=""><h1>' + esc(t) + '</h1><p>' + esc(p) + '</p>' + (link ? '<a class="pa-bt" href="client.html?next=phone">' + esc(TX.bt) + '</a>' : '') + '</div>';
+    var bt = app.querySelector('.pa-bt'); if (bt) bt.addEventListener('click', function () { try { sessionStorage.setItem('endeavor-next', 'phone'); } catch (e) { /* ignore */ } });
   }
   var clientId = null; try { clientId = localStorage.getItem('endeavor-client-id'); } catch (e) { /* ignore */ }
   async function call(body) {
