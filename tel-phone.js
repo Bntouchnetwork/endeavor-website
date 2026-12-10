@@ -69,6 +69,24 @@
   function ler(k) { try { return JSON.parse(localStorage.getItem('endeavor-phone-' + k) || 'null'); } catch (e) { return null; } }
   function api(b) { return S.call(Object.assign({ company_id: S.empresa }, b)); }
 
+  /* bip de discagem: cada tecla toca os dois tons do telefone de verdade (DTMF), gerados no aparelho, sem arquivo de som.
+     No iPhone o som só sai com o botão de silencioso desligado. */
+  var DTMF = { '1': [697, 1209], '2': [697, 1336], '3': [697, 1477], '4': [770, 1209], '5': [770, 1336], '6': [770, 1477], '7': [852, 1209], '8': [852, 1336], '9': [852, 1477], '*': [941, 1209], '0': [941, 1336], '#': [941, 1477] };
+  var somCtx = null;
+  function bip(k) {
+    var f = DTMF[k]; if (!f) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!somCtx) somCtx = new AC();
+      if (somCtx.state === 'suspended') somCtx.resume();
+      var agora = somCtx.currentTime, g = somCtx.createGain();
+      g.gain.setValueAtTime(0.0001, agora); g.gain.exponentialRampToValueAtTime(0.16, agora + 0.01); g.gain.setValueAtTime(0.16, agora + 0.11); g.gain.exponentialRampToValueAtTime(0.0001, agora + 0.15);
+      g.connect(somCtx.destination);
+      f.forEach(function (hz) { var o = somCtx.createOscillator(); o.type = 'sine'; o.frequency.value = hz; o.connect(g); o.start(agora); o.stop(agora + 0.16); });
+      window.__telBips = (window.__telBips || 0) + 1;
+    } catch (e) { /* sem som neste navegador */ }
+  }
+
   /* ---------- montar ---------- */
   function abrir(o) {
     if (S && S.el && document.body.contains(S.el)) { if (S.empresa === o.empresa) { restaurar(); return; } fechar(true); }
@@ -239,7 +257,7 @@
     var vis = S.tela_el.querySelector('#tp-num');
     S.tela_el.querySelectorAll('.tp-tecla').forEach(function (b) {
       var timer;
-      b.onpointerdown = function () { if (b.dataset.k === '0') timer = setTimeout(function () { vis.value += '+'; timer = 'feito'; }, 600); };
+      b.onpointerdown = function () { bip(b.dataset.k); if (b.dataset.k === '0') timer = setTimeout(function () { vis.value += '+'; timer = 'feito'; }, 600); };
       b.onclick = function () { if (timer === 'feito') { timer = null; return; } clearTimeout(timer); vis.value += b.dataset.k; };
     });
     S.tela_el.querySelector('.tp-apagar').onclick = function () { vis.value = vis.value.slice(0, -1); };
@@ -275,7 +293,7 @@
     } else {
       q('#tp-mudo').onclick = function () { c.mudo = !c.mudo; chamada(); };
       q('#tp-tecl').onclick = function () { var d = q('#tp-dtmf'); d.hidden = !d.hidden; };
-      S.tela_el.querySelectorAll('.tp-tecla--p').forEach(function (b) { b.onclick = function () { b.classList.add('tp-pisca'); setTimeout(function () { b.classList.remove('tp-pisca'); }, 150); }; });
+      S.tela_el.querySelectorAll('.tp-tecla--p').forEach(function (b) { b.onclick = function () { bip(b.dataset.k); b.classList.add('tp-pisca'); setTimeout(function () { b.classList.remove('tp-pisca'); }, 150); }; });
       q('#tp-desl').onclick = function () { var id = c.id; S.chamada = null; if (id) api({ acao: 'p_desligar', call_id: id }).catch(function () { }); ir('recentes', null, true); };
       q('#tp-desl').focus();
     }

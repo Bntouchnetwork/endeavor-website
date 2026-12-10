@@ -20,11 +20,12 @@ for (const nome of ["iPhone SE", "iPhone 13", "iPhone 14 Pro Max", "Pixel 7", "G
   await p.locator('.tp-grade [data-app="saudacoes"]').click(); await p.waitForSelector(".tp-sd-card");
   const sd = await med(); const sdTxt = await p.textContent(".tp-sd");
   await p.locator(".tp-voltar").click(); await p.locator('.tp-grade [data-app="telefone"]').click(); await p.waitForSelector(".tp-tecla");
-  const disc = await med(); const tecla = await p.evaluate(() => Math.round(document.querySelector(".tp-tecla").getBoundingClientRect().width)); const arq = OUT + "/phone-" + nome.replace(/[^a-z0-9]+/gi, "-") + ".png"; await p.screenshot({ path: arq });
+  const disc = await med(); await p.locator('.tp-tecla[data-k="5"]').click(); await p.locator('.tp-tecla[data-k="0"]').click();
+  const bips = await p.evaluate(() => ({ n: window.__telBips || 0, visor: document.querySelector("#tp-num").value })); const tecla = await p.evaluate(() => Math.round(document.querySelector(".tp-tecla").getBoundingClientRect().width)); const arq = OUT + "/phone-" + nome.replace(/[^a-z0-9]+/gi, "-") + ".png"; await p.screenshot({ path: arq });
   await p.locator(".tp-voltar").click(); await p.waitForSelector(".tp-grade"); await p.screenshot({ path: arq.replace(".png", "-inicio.png") });
   const larga = innerW(casa.tela) >= 375;
-  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 6 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
-  console.log((certo ? "✓ " : "✗ ") + nome + " (" + casa.tela + "): início, Saudações e discador na tela inteira, sem rolagem; ícone " + tam.icone + "px, número " + tam.numero + "px, tecla " + tecla + "px", certo ? "" : JSON.stringify({ casa, sd, disc, tam, erros }));
+  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 6 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && bips.n === 2 && bips.visor === "50" && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
+  console.log((certo ? "✓ " : "✗ ") + nome + " (" + casa.tela + "): início, Saudações e discador na tela inteira, sem rolagem; bip ao digitar; ícone " + tam.icone + "px, número " + tam.numero + "px, tecla " + tecla + "px", certo ? "" : JSON.stringify({ casa, sd, disc, tam, erros }));
   await ctx.close();
 }
 await b.close(); console.log(falhas ? falhas + " falha(s)" : "tudo certo");
