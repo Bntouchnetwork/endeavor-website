@@ -595,7 +595,7 @@
       ctx.q(ctx.sb.from('store_orders').select('*, clients(name)').order('created_at', { ascending: false }).limit(100)),
       ctx.q(ctx.sb.from('client_services').select('*, clients(name, primary_email)').order('started_at', { ascending: false }).limit(300))]);
     // pacote criado no Admin usa o nome da tabela; pacote deletado some da lista de preços (as compras continuam abaixo)
-    res[0].forEach(function (p) { if (p.name && !SP[p.code]) SP[p.code] = p.name + (p.deleted_at ? ' (deletado)' : ''); });
+    res[0].forEach(function (p) { if (p.name) SP[p.code] = p.name + (p.deleted_at ? ' (deletado)' : ''); });
     var prods = res[0].filter(function (p) { return !p.deleted_at; }), orders = res[1], svcs = res[2];
     var OST = { pending: 'Aguardando pagamento', paid: 'Pago (conta pendente)', fulfilled: 'Pago e conta criada', failed: 'Falhou', expired: 'Expirou' };
     var money = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }); };

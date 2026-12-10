@@ -29,9 +29,10 @@ export const PRODUCTS: Record<string, { pt: string; en: string; es: string }> = 
 };
 const ABERTURA = { pt: "abertura", en: "setup", es: "apertura" };
 const L = (l: unknown) => (["pt", "en", "es"].includes(String(l)) ? String(l) as "pt" | "en" | "es" : "pt");
-// pacotes criados no Admin têm o nome na tabela (um nome só, nos três idiomas)
-const CUSTOM: Record<string, string> = {};
-export const productName = (code: string, lang: string) => PRODUCTS[code] ? PRODUCTS[code][L(lang)] : CUSTOM[code] || code;
+// pacotes criados ou renomeados no Admin têm o nome na tabela (português, inglês e espanhol; sem tradução vale o português)
+const CUSTOM: Record<string, { pt: string; en: string; es: string }> = {};
+const guarda = (code: string, p: Any) => { if (p?.name) CUSTOM[code] = { pt: p.name, en: p.name_en || p.name, es: p.name_es || p.name }; else delete CUSTOM[code]; };
+export const productName = (code: string, lang: string) => (CUSTOM[code] || PRODUCTS[code] || { pt: code, en: code, es: code })[L(lang)];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
@@ -45,15 +46,14 @@ export function store(d: StoreDeps) {
     const sit = p ? (noPortal ? (p.portal_status ?? p.status) : p.status) : null;
     if (!p || sit === "hidden") throw new Fail("not_found", 404);
     if (sit !== "active") throw new Fail("not_available", 409);
-    if (p.name) CUSTOM[p.code] = p.name;
+    guarda(p.code, p);
     return p;
   }
   // é pacote? (os de fábrica pelo código; os criados no Admin pela tabela, que também traz o nome)
   async function ehPk(code: string) {
-    if (ehPacote(code)) return true;
-    const { data: p } = await admin.from("store_products").select("kind, name").eq("code", code).maybeSingle();
-    if (p?.name) CUSTOM[code] = p.name;
-    return p?.kind === "package";
+    const { data: p } = await admin.from("store_products").select("kind, name, name_en, name_es").eq("code", code).maybeSingle();
+    guarda(code, p);
+    return ehPacote(code) || p?.kind === "package";
   }
   // o que cada pacote inclui e oferece como extra (Admin > Add-ons > Pacotes)
   async function regras() { return regrasDe((await admin.from("store_package_items").select("package_code, product_code, mode")).data as Any); }

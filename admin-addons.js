@@ -35,6 +35,8 @@
   function nome(code) { if (NOMEDB[code]) return NOMEDB[code]; if (code.indexOf('pkg_') === 0 && NOMES[code]) return NOMES[code]; var i = window.EStore && EStore.info(code, 'pt'); return (i && i.name) || NOMES[code] || code; }
   // pacotes desta tela: os de abertura e os criados aqui (o Operacional com Holding é só por proposta); deletado não aparece
   function ehPacote(p) { return p.kind === 'package' && p.code !== 'pkg_holding'; }
+  // nome do pacote em inglês e espanhol: o da tabela ou, nos pacotes de fábrica, o que o site já usa
+  function nomeEm(p, l) { if (p['name_' + l]) return p['name_' + l]; if (p.name) return ''; var i = window.EStore && EStore.info(p.code, l); return (i && i.name) || ''; }
   function vivos(rows) { rows = (rows || []).filter(function (p) { return !p.deleted_at; }); rows.forEach(function (p) { if (p.name) NOMEDB[p.code] = p.name; }); return rows; }
 
   async function render(view, ctx) {
@@ -73,16 +75,18 @@
     view.innerHTML = CAB('<div class="ad-pk-cab"><div class="ad-pg" id="ad-pk-nav"></div><button class="btn btn--gold" id="ad-pk-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar novo pacote</button></div>') + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
       '<div class="ad-pacotes ad-fit">' + PKG.map(function (k) {
         var p = pk.filter(function (x) { return x.code === k[0]; })[0] || {}, ess = k[0] === 'pkg_essencial';
-        return '<section class="portal-card" data-pacote="' + k[0] + '"><div class="ad-pk-top"><div><h2 class="portal-h2" style="margin:0">' + k[1] + '</h2><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'hidden' ? 'Oculto' : 'Em breve') + '</span></div>' +
-          '<form class="ad-pk-preco" data-preco="' + k[0] + '" novalidate><label>Abertura (US$) <input type="number" min="0" step="0.01" name="s" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label>Mensal (US$) <input type="number" min="0" step="0.01" name="m" value="' + ((p.price_cents || 0) / 100).toFixed(2) + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar preço</button></form></div>' +
+        return '<section class="portal-card" data-pacote="' + k[0] + '"><h2 class="sr-only">' + esc(k[1]) + '</h2><div class="ad-pk-top">' +
+          '<form class="ad-pk-preco" data-preco="' + k[0] + '" novalidate><label class="ad-pk-nome">Nome (português) <input type="text" name="n" maxlength="80" value="' + esc(k[1]) + '" autocomplete="off"></label>' +
+          '<label class="ad-pk-nome">Inglês <input type="text" name="ne" maxlength="80" value="' + esc(nomeEm(p, 'en')) + '" autocomplete="off" lang="en"></label><label class="ad-pk-nome">Espanhol <input type="text" name="nes" maxlength="80" value="' + esc(nomeEm(p, 'es')) + '" autocomplete="off" lang="es"></label>' +
+          '<label class="ad-pk-q">Abertura (US$) <input type="number" min="0" step="0.01" name="s" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label>Mensal (US$) <input type="number" min="0" step="0.01" name="m" value="' + ((p.price_cents || 0) / 100).toFixed(2) + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar</button></form></div>' +
           '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Incluído</th>' + (ess ? '<th>Extra no carrinho</th>' : '') + '</tr></thead><tbody>' + prods.map(function (a) {
             var md = modo(k[0], a.code), anual = a.interval === 'year', esc0 = a.status === 'hidden';
             return '<tr><td><strong>' + esc(nome(a.code)) + '</strong><span class="sub">' + money(a.price_cents) + ' ' + esc(INT[a.interval] || a.interval) + (a.status !== 'active' ? ' · ' + (esc0 ? 'escondido' : 'em breve') : '') + '</span></td>' +
               '<td><input type="checkbox" data-inc="' + a.code + '"' + (md === 'included' ? ' checked' : '') + ' aria-label="' + esc(nome(a.code)) + ': incluído"></td>' +
               (ess ? '<td>' + (anual || esc0 ? '<span class="portal-muted" style="font-size:.8rem" title="' + (anual ? 'A cobrança é anual e o pacote é mensal' : 'Está escondido') + '">Não dá</span>' : '<input type="checkbox" data-ext="' + a.code + '"' + (md === 'extra' ? ' checked' : '') + (md === 'included' ? ' disabled' : '') + ' aria-label="' + esc(nome(a.code)) + ': extra no carrinho">') + '</td>' : '') + '</tr>'; }).join('') +
-          '</tbody></table></div><div class="ad-pk-pe"><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
+          '</tbody></table></div><div class="ad-pk-pe"><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'hidden' ? 'Oculto' : 'Em breve') + '</span><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
       '<p class="portal-muted ad-nota">Incluído = ligado sozinho no portal quando o cliente compra. Vale para as compras novas. O texto "o que inclui" do cartão no site é escrito à mão. Web Meeting, Live Webinar e WhatsApp Manager ainda precisam ser liberados na ficha do cliente.</p>';
-    var porPag = cabe(42, 570, 3);
+    var porPag = cabe(42, 635, 3);
     if (aviso) { msg(view.querySelector('#ad-m'), aviso[0], aviso[1]); aviso = null; }
     view.querySelector('#ad-pk-new').onclick = function () { novoPacote(ctx, todos); };
     // no computador cabem dois pacotes lado a lado: com mais de dois, os outros ficam nas flechas do topo
@@ -95,13 +99,20 @@
       sec.querySelector('[data-preco]').onsubmit = async function (ev) {
         ev.preventDefault();
         var f = this, code = f.dataset.preco, m = view.querySelector('#ad-m'), p = pk.filter(function (x) { return x.code === code; })[0] || {}, u = { setup_cents: num(f.s.value), price_cents: num(f.m.value), updated_at: new Date().toISOString() };
+        var limpa = function (v) { return v.replace(/\s+/g, ' ').trim(); }, en = limpa(f.ne.value), es = limpa(f.nes.value);
+        var antigo = nome(code), novoNome = limpa(f.n.value), mudouNome = novoNome !== antigo || en !== nomeEm(p, 'en') || es !== nomeEm(p, 'es'), mudouPreco = u.setup_cents !== p.setup_cents || u.price_cents !== p.price_cents;
+        if (novoNome.length < 2) return msg(m, 'Escreva o nome do pacote em português.', 'error');
+        if ((en && en.length < 2) || (es && es.length < 2)) return msg(m, 'O nome em inglês ou em espanhol está curto demais.', 'error');
+        if (mudouNome && todos.some(function (x) { return x.kind === 'package' && x.code !== code && nome(x.code).toLowerCase() === novoNome.toLowerCase(); })) return msg(m, 'Já existe um pacote com este nome.', 'error');
         if (!u.price_cents) return msg(m, 'Preencha a mensalidade do pacote.', 'error');
-        if (u.setup_cents === p.setup_cents && u.price_cents === p.price_cents) return msg(m, 'O preço não mudou.', 'info');
-        if (p.status === 'active' && !window.confirm(nome(code) + ': mudar para ' + money(u.setup_cents) + ' de abertura + ' + money(u.price_cents) + ' por mês?\n\nO pacote está à venda: o preço novo aparece no site na hora e vale para as compras novas.')) return;
+        if (!mudouNome && !mudouPreco) return msg(m, 'Nada mudou.', 'info');
+        if (mudouNome) { u.name = novoNome; u.name_en = en || null; u.name_es = es || null; }
+        if (p.status === 'active' && !window.confirm(antigo + ':' + (mudouNome ? ' mudar o nome para "' + novoNome + '"' + (en || es ? ' (' + [en, es].filter(Boolean).join(' / ') + ')' : '') : '') + (mudouNome && mudouPreco ? ' e' : '') + (mudouPreco ? ' mudar para ' + money(u.setup_cents) + ' de abertura + ' + money(u.price_cents) + ' por mês' : '') + '?\n\nO pacote está à venda: a mudança aparece no site na hora' + (mudouPreco ? ' e o preço novo vale para as compras novas.' : '.'))) return;
         var r = await ctx.sb.from('store_products').update(u).eq('code', code);
         if (r.error) return msg(m, r.error.message, 'error');
         p.setup_cents = u.setup_cents; p.price_cents = u.price_cents;
-        msg(m, nome(code) + ': preço salvo. O site já mostra ' + money(u.setup_cents) + ' + ' + money(u.price_cents) + '/mês.', 'ok');
+        if (mudouNome) { p.name = novoNome; p.name_en = en || null; p.name_es = es || null; NOMEDB[code] = novoNome; sec.querySelector('h2').textContent = novoNome; }
+        msg(m, novoNome + ':' + (mudouNome ? ' nome salvo.' + (en && es ? '' : ' Sem ' + (!en && !es ? 'inglês e espanhol' : !en ? 'inglês' : 'espanhol') + ', esse idioma mostra o nome em português.') : '') + (mudouPreco ? ' preço salvo. O site já mostra ' + money(u.setup_cents) + ' + ' + money(u.price_cents) + '/mês.' : ''), 'ok');
       };
       sec.querySelector('[data-salvar]').onclick = async function () {
         var b = this, code = sec.dataset.pacote, m = view.querySelector('#ad-m'), linhas = [];
@@ -237,18 +248,22 @@
   function novoPacote(ctx, todos) {
     var esc = ctx.esc, svs = todos.filter(function (p) { return p.kind !== 'package' && p.status !== 'hidden'; });
     ctx.openOverlay('<h2 id="pkn-t">Criar novo pacote</h2><form id="pkn-f" class="portal-form" novalidate>' +
-      '<div class="field"><label for="pkn-n">Nome do pacote</label><input id="pkn-n" name="n" required minlength="2" maxlength="80" placeholder="Ex.: Pacote Premium" autocomplete="off"></div>' +
+      '<div class="ad-pkn-nomes"><div class="field"><label for="pkn-n">Nome (português)</label><input id="pkn-n" name="n" required minlength="2" maxlength="80" placeholder="Ex.: Pacote Premium" autocomplete="off"></div>' +
+      '<div class="field"><label for="pkn-ne">Nome em inglês</label><input id="pkn-ne" name="ne" maxlength="80" placeholder="Ex.: Premium Package" autocomplete="off" lang="en"></div>' +
+      '<div class="field"><label for="pkn-nes">Nome em espanhol</label><input id="pkn-nes" name="nes" maxlength="80" placeholder="Ex.: Paquete Premium" autocomplete="off" lang="es"></div></div>' +
       '<div class="ad-pkn-precos"><div class="field"><label for="pkn-s">Abertura (US$)</label><input id="pkn-s" name="s" type="number" min="0" step="0.01" required></div>' +
       '<div class="field"><label for="pkn-m">Mensalidade (US$)</label><input id="pkn-m" name="m" type="number" min="0" step="0.01" required></div></div>' +
       '<fieldset class="ad-pkn-svs"><legend>Serviços incluídos</legend>' + svs.map(function (p) { return '<label><input type="checkbox" name="i" value="' + p.code + '"> ' + esc(nome(p.code)) + '</label>'; }).join('') + '</fieldset>' +
-      '<p class="portal-muted" style="font-size:.85rem">O pacote nasce como Em breve, fora do site. Para vender, ligue a chave No site. O nome aparece igual nos três idiomas; o cartão no site lista a abertura da LLC, o EIN e os serviços marcados.</p>' +
+      '<p class="portal-muted" style="font-size:.85rem">O pacote nasce como Em breve, fora do site. Para vender, ligue a chave No site. Sem o nome em inglês ou espanhol, esse idioma mostra o nome em português. O cartão no site lista a abertura da LLC, o EIN e os serviços marcados.</p>' +
       '<div id="pkn-m2" hidden></div><div class="portal-btn-row"><button class="btn btn--gold" type="submit">Criar pacote</button><button class="btn btn--ghost" type="button" id="pkn-c">Cancelar</button></div></form>', true);
     var f = document.getElementById('pkn-f'), m = document.getElementById('pkn-m2');
     document.getElementById('pkn-c').onclick = ctx.closeOverlay;
     f.onsubmit = async function (ev) {
       ev.preventDefault();
       var n = f.n.value.replace(/\s+/g, ' ').trim(), inc = [].slice.call(f.querySelectorAll('[name=i]:checked')).map(function (c) { return c.value; });
+      var en = f.ne.value.replace(/\s+/g, ' ').trim(), es = f.nes.value.replace(/\s+/g, ' ').trim();
       if (n.length < 2) return msg(m, 'Escreva o nome do pacote.', 'error');
+      if ((en && en.length < 2) || (es && es.length < 2)) return msg(m, 'O nome em inglês ou em espanhol está curto demais.', 'error');
       if (todos.some(function (p) { return p.kind === 'package' && nome(p.code).toLowerCase() === n.toLowerCase(); })) return msg(m, 'Já existe um pacote com este nome.', 'error');
       if (f.s.value === '' || !num(f.m.value)) return msg(m, 'Preencha a abertura e a mensalidade.', 'error');
       if (!inc.length) return msg(m, 'Marque pelo menos um serviço incluído.', 'error');
@@ -258,7 +273,7 @@
       var code = 'pkg_' + (slug ? slug + '_' : '') + rnd, bt = f.querySelector('[type=submit]');
       var ordem = Math.min(9, Math.max.apply(null, [3].concat(todos.filter(function (p) { return p.kind === 'package'; }).map(function (p) { return p.sort || 0; }))) + 1);
       bt.disabled = true;
-      var r = await ctx.sb.from('store_products').insert({ code: code, name: n, kind: 'package', category: 'empresa', interval: 'month', price_cents: num(f.m.value), setup_cents: num(f.s.value), status: 'coming_soon', portal_status: 'hidden', sort: ordem });
+      var r = await ctx.sb.from('store_products').insert({ code: code, name: n, name_en: en || null, name_es: es || null, kind: 'package', category: 'empresa', interval: 'month', price_cents: num(f.m.value), setup_cents: num(f.s.value), status: 'coming_soon', portal_status: 'hidden', sort: ordem });
       if (r.error) { bt.disabled = false; return msg(m, r.error.message, 'error'); }
       var ri = await ctx.sb.from('store_package_items').insert(inc.map(function (c) { return { package_code: code, product_code: c, mode: 'included' }; }));
       if (ri.error) { await ctx.sb.from('store_products').delete().eq('code', code); bt.disabled = false; return msg(m, ri.error.message, 'error'); }

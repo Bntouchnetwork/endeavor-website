@@ -478,6 +478,12 @@
     // nome (em inglês, a fonte das traduções) de cada serviço que um pacote criado no Admin pode incluir
     var SVC = { registered_agent: 'Registered Agent', virtual_address: 'Business Address with Mailing Service', operating_agreement: 'Operating Agreement', bookkeeping: 'Bookkeeping', telefone: 'U.S. business phone number',
       crm: 'CRM', agenda: 'Online Scheduling', esign: 'Electronic Signature', webmeeting: 'Web Meeting', webinar: 'Live Webinar', whatsapp: 'WhatsApp Manager', sitebuilder: 'Site Builder' };
+    // nome do pacote nos três idiomas: a chave é o nome em inglês (a fonte das traduções) e as outras versões entram no dicionário
+    function chaveNome(p) {
+      var k = p.name_en || p.name;
+      if (I18N.text) { if (I18N.text.pt) I18N.text.pt[k] = p.name; if (I18N.text.es) I18N.text.es[k] = p.name_es || p.name; }
+      return k;
+    }
     // pacotes criados no Admin › Add-ons: o card é montado aqui, só quando o pacote está À venda
     function novosPacotes(pk) {
       var grid = document.querySelector('.pkgs__grid'); if (!grid || !pk.length) return;
@@ -487,10 +493,10 @@
           if (grid.querySelector('[data-product="' + p.code + '"]')) return;
           var li = document.createElement('li'); li.className = 'shop-card pkg'; li.setAttribute('data-product', p.code);
           var feats = ['LLC formation (single member or with partners)', 'EIN (federal tax ID)'].concat(it.filter(function (x) { return x.package_code === p.code && SVC[x.product_code]; }).map(function (x) { return SVC[x.product_code]; }), ['Client Portal to manage your company']);
-          li.innerHTML = '<h3 translate="no"></h3><ul class="shop-card__feats" role="list">' + feats.map(function (f) { return '<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
+          li.innerHTML = '<h3></h3><ul class="shop-card__feats" role="list">' + feats.map(function (f) { return '<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
             '<p class="pkg__price"><span class="pkg__setup"><span translate="no">' + dolar(p.setup_cents) + '</span> <span class="pkg__unit">setup</span></span><span class="pkg__note">+ monthly subscription</span></p>' +
             '<a class="btn btn--navy shop-card__cta" href="comprar.html?p=' + p.code + '">Get started <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>';
-          li.querySelector('h3').textContent = p.name;
+          li.querySelector('h3').textContent = chaveNome(p);
           grid.insertBefore(li, antes);
           // o texto novo entra na lista de traduções e já sai no idioma da página
           var w = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, null), n;
@@ -498,10 +504,16 @@
         });
       });
     }
-    fetch(C.supabaseUrl + '/rest/v1/store_products?select=code,name,kind,price_cents,setup_cents,interval,status', H)
+    fetch(C.supabaseUrl + '/rest/v1/store_products?select=code,name,name_en,name_es,kind,price_cents,setup_cents,interval,status', H)
       .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }).then(function (rows) {
         // pacote oculto ou deletado no Admin não vem na lista: o card dele some do site
         if (rows && rows.length) document.querySelectorAll('.shop-card[data-hide-missing]').forEach(function (card) { card.hidden = !rows.some(function (p) { return p.code === card.getAttribute('data-product'); }); });
+        // pacote de fábrica renomeado no Admin: o cartão mostra o nome novo, no idioma da página, e o botão vira "Começar"
+        (rows || []).forEach(function (p) {
+          var card = p.name && document.querySelector('.shop-card.pkg[data-hide-missing][data-product="' + p.code + '"]'); if (!card) return;
+          var troca = function (el, key) { var e = el && textEntries.filter(function (x) { return el.contains(x.node) && x.key; })[0]; if (e) { e.key = key; e.node.nodeValue = e.lead + tr(key) + e.trail; } };
+          troca(card.querySelector('h3'), chaveNome(p)); troca(card.querySelector('.shop-card__cta'), 'Get started');
+        });
         novosPacotes((rows || []).filter(function (p) { return p.kind === 'package' && p.name && p.status === 'active'; }));
         (rows || []).forEach(function (p) {
           var card = document.querySelector('.shop-card[data-product="' + p.code + '"]'); if (!card) return;

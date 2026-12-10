@@ -91,19 +91,23 @@
     info: function (code, lang) { var p = P[code]; return p ? p[L(lang)] : null; },
     money: function (cents) { return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0 }); },
     interval: function (i, lang) { return (INT[L(lang)] || INT.en)[i] || ''; },
-    /* pacote criado no Admin: o nome vem da tabela (um só, nos três idiomas) e a lista "o que inclui" é montada com os serviços incluídos */
+    /* pacote criado no Admin: o nome vem da tabela e a lista "o que inclui" é montada com os serviços incluídos */
     register: function (row, incluidos) {
-      if (!row || !row.name || (P[row.code] && !P[row.code]._custom)) return;
+      if (!row || !row.name) return;
+      // o nome tem três versões (Admin › Add-ons › Pacotes); sem inglês ou espanhol, vale o nome em português
+      var nm = { pt: row.name, en: row.name_en || row.name, es: row.name_es || row.name };
+      // pacote de fábrica renomeado no Admin: troca só o nome e mantém a descrição
+      if (P[row.code] && !P[row.code]._custom) { ['en', 'pt', 'es'].forEach(function (l) { P[row.code][l].name = nm[l]; }); return; }
       var lead = { en: 'Formation package for your U.S. company.', pt: 'Pacote de abertura da sua empresa nos EUA.', es: 'Paquete de apertura de su empresa en EE. UU.' }, o = { _custom: true };
       ['en', 'pt', 'es'].forEach(function (l) {
         var b = P.pkg_essencial[l].feats;
-        o[l] = { name: row.name, lead: lead[l], feats: [b[0], b[1]].concat((incluidos || []).map(function (c) { return P[c] && !P[c]._custom ? P[c][l].name : null; }).filter(Boolean), [b[b.length - 1]]) };
+        o[l] = { name: nm[l], lead: lead[l], feats: [b[0], b[1]].concat((incluidos || []).map(function (c) { return P[c] && !P[c]._custom ? P[c][l].name : null; }).filter(Boolean), [b[b.length - 1]]) };
       });
       P[row.code] = o;
     },
     loadCatalog: function (CFG) {
       var H = { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } };
-      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,name,kind,price_cents,setup_cents,member_cents,category,interval,status,portal_status,sort&order=sort', H)
+      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,name,name_en,name_es,kind,price_cents,setup_cents,member_cents,category,interval,status,portal_status,sort&order=sort', H)
         .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); })
         .then(function (rows) {
           var novos = rows.filter(function (r) { return r.kind === 'package' && r.name; });

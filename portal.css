@@ -1844,3 +1844,9 @@ table.data.ad-compacta .ad-duplo input { width: 5.2rem; }
 #ad-pk-nav { margin: 0; }
 table.data.ad-compacta .ad-linha-pk td:first-child { white-space: nowrap; }
 .ad-pk-cab { display: flex; align-items: center; gap: .8rem; }
+.ad-pk-top .ad-pk-preco { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem .5rem; align-items: end; }
+.ad-pk-preco .ad-pk-nome { grid-column: span 2; min-width: 0; } .ad-pk-preco .ad-pk-nome input { width: 100%; text-align: left; font-weight: 600; }
+.ad-pk-preco .ad-pk-q { grid-column: 1 / span 2; } .ad-pk-preco .ad-pk-q + label { grid-column: span 2; } .ad-pk-preco .ad-pk-q input, .ad-pk-preco .ad-pk-q + label input { width: 100%; }
+.ad-pk-preco button { grid-column: span 2; justify-self: start; }
+.ad-pkn-nomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 700px) { .ad-pk-top .ad-pk-preco, .ad-pkn-nomes { grid-template-columns: 1fr; } .ad-pk-preco > * { grid-column: auto !important; } }
