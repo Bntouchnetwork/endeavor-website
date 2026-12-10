@@ -21,7 +21,7 @@ export const PRODUCTS: Record<string, { pt: string; en: string; es: string }> = 
   esign: { pt: "Assinatura Eletrônica", en: "Electronic Signature", es: "Firma Electrónica" },
   bookkeeping: { pt: "Bookkeeping", en: "Bookkeeping", es: "Bookkeeping" },
   registered_agent: { pt: "Registered Agent", en: "Registered Agent", es: "Agente Registrado" },
-  virtual_address: { pt: "Virtual Address com Mailing Service", en: "Virtual Address with Mailing Service", es: "Virtual Address con Mailing Service" },
+  virtual_address: { pt: "Business Address com Mailing Service", en: "Business Address with Mailing Service", es: "Business Address con Mailing Service" },
   pkg_essencial: { pt: "Pacote Essencial de Abertura", en: "Essential Formation Package", es: "Paquete Esencial de Apertura" },
   pkg_completo: { pt: "Pacote Completo de Abertura", en: "Complete Formation Package", es: "Paquete Completo de Apertura" },
   operating_agreement: { pt: "Operating Agreement", en: "Operating Agreement", es: "Operating Agreement" },

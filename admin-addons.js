@@ -5,7 +5,7 @@
   'use strict';
   var EXTRA = [['webmeeting', 'Web Meeting'], ['webinar', 'Live Webinar'], ['whatsapp', 'WhatsApp Manager']];
   var NOMES = { crm: 'CRM', agenda: 'Agenda Online', esign: 'Assinatura Eletrônica', bookkeeping: 'Bookkeeping', operating_agreement: 'Operating Agreement', telefone: 'Telefone Comercial',
-    registered_agent: 'Registered Agent', virtual_address: 'Endereço Virtual' };
+    registered_agent: 'Registered Agent', virtual_address: 'Business Address com Mailing Service' };
   var SIT = { active: ['À venda', 'pill--report'], coming_soon: ['Em breve', ''], hidden: ['Escondido', 'pill--draft'] };
   var INT = { month: 'mensal', year: 'anual', once: 'pagamento único' };
   var KIND = { addon: 'Novo add-on', change: 'Mudança pequena', bugfix: 'Correção de bug' };
