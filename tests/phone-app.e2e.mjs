@@ -20,13 +20,21 @@ for (const nome of ["iPhone SE", "iPhone 13", "iPhone 14 Pro Max", "Pixel 7", "G
   const tam = await p.evaluate(() => { const i = document.querySelector('.tp-grade [data-app="telefone"] .tp-ico').getBoundingClientRect(), n = document.querySelector(".tp-saudacao span"), a = document.querySelector(".tp-aparelho").getBoundingClientRect(); return { icone: Math.round(i.width), numero: Math.round(parseFloat(getComputedStyle(n).fontSize) * (a.width / document.querySelector(".tp-aparelho").offsetWidth)), apps: document.querySelectorAll(".tp-grade [data-app]").length, enche: Math.round(a.width) === innerWidth && Math.abs(Math.round(a.height) - innerHeight) <= 1 }; });
   await p.locator('.tp-grade [data-app="saudacoes"]').click(); await p.waitForSelector(".tp-sd-card");
   const sd = await med(); const sdTxt = await p.textContent(".tp-sd");
-  await p.locator(".tp-voltar").click(); await p.locator('.tp-grade [data-app="telefone"]').click(); await p.waitForSelector(".tp-tecla");
+  // sem botão Voltar nas telas principais: arrastar a barrinha de baixo para cima volta para a tela inicial
+  const semVoltar = await p.locator(".tp-voltar").count() === 0;
+  const bb = await p.locator(".tp-home").boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2, bb.y - 40, { steps: 4 }); await p.mouse.move(bb.x + bb.width / 2, bb.y - 90, { steps: 4 }); await p.mouse.up();
+  await p.waitForSelector(".tp-grade"); const voltou = await p.locator(".tp-grade").count() === 1;
+  // numa tela de dentro (formulário de contato) o Voltar continua
+  await p.locator('.tp-grade [data-app="contatos"]').click(); await p.waitForSelector(".tp-mais"); await p.locator(".tp-mais").click(); await p.waitForSelector("#tp-cf");
+  const dentro = await p.locator(".tp-voltar").count() === 1; await p.locator(".tp-voltar").click(); await p.waitForSelector("#tp-cl"); const contSemVoltar = await p.locator(".tp-voltar").count() === 0;
+  await p.locator(".tp-home").click(); await p.waitForSelector(".tp-grade");
+  await p.locator('.tp-grade [data-app="telefone"]').click(); await p.waitForSelector(".tp-tecla");
   const disc = await med(); await p.locator('.tp-tecla[data-k="5"]').click(); await p.locator('.tp-tecla[data-k="0"]').click();
   const bips = await p.evaluate(() => ({ n: window.__telBips || 0, visor: document.querySelector("#tp-num").value })); const tecla = await p.evaluate(() => Math.round(document.querySelector(".tp-tecla").getBoundingClientRect().width)); const arq = OUT + "/phone-" + nome.replace(/[^a-z0-9]+/gi, "-") + ".png"; await p.screenshot({ path: arq });
-  await p.locator(".tp-voltar").click(); await p.waitForSelector(".tp-grade"); await p.screenshot({ path: arq.replace(".png", "-inicio.png") });
+  await p.locator(".tp-home").click(); await p.waitForSelector(".tp-grade"); await p.screenshot({ path: arq.replace(".png", "-inicio.png") });
   const larga = innerW(casa.tela) >= 375;
-  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 6 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && traco.visivel && traco.abaixo && traco.naTela && bips.n === 2 && bips.visor === "50" && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
-  console.log((certo ? "✓ " : "✗ ") + nome + " (" + casa.tela + "): início, Saudações e discador na tela inteira, sem rolagem; bip ao digitar; ícone " + tam.icone + "px, número " + tam.numero + "px, tecla " + tecla + "px", certo ? "" : JSON.stringify({ casa, sd, disc, tam, traco, erros }));
+  const certo = [casa, sd, disc].every((m) => m.cheia && !m.rolaPag && !m.botoesFora) && tam.enche && tam.apps === 6 && (!larga || (tam.icone >= 68 && tecla >= 70 && tam.numero >= 20)) && semVoltar && voltou && dentro && contSemVoltar && traco.visivel && traco.abaixo && traco.naTela && bips.n === 2 && bips.visor === "50" && /voicemail/i.test(sdTxt) && /Gravar|Record|Grabar/.test(sdTxt) && !erros.length; if (!certo) falhas++;
+  console.log((certo ? "✓ " : "✗ ") + nome + " (" + casa.tela + "): início, Saudações e discador na tela inteira, sem rolagem; sem Voltar nas telas principais e arrastar a barrinha volta ao início; bip ao digitar; ícone " + tam.icone + "px, número " + tam.numero + "px, tecla " + tecla + "px", certo ? "" : JSON.stringify({ casa, sd, disc, tam, traco, semVoltar, voltou, dentro, contSemVoltar, erros }));
   await ctx.close();
 }
 await b.close(); console.log(falhas ? falhas + " falha(s)" : "tudo certo");

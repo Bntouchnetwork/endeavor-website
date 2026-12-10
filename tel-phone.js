@@ -123,7 +123,14 @@
       el.querySelector('.tp-bt-min').onclick = minimizar;
       el.querySelector('.tp-bt-x').onclick = function () { if (S.chamada && !window.confirm(t('desligar') + '?')) return; fechar(); };
     }
-    el.querySelector('.tp-home').onclick = function () { if (!S.chamada || S.tela !== 'chamada') ir('home'); };
+    var barra = el.querySelector('.tp-home'), paraInicio = function () { if (S && (!S.chamada || S.tela !== 'chamada') && S.tela !== 'home') { ir('home'); S.tela_el.classList.remove('tp-chega'); void S.tela_el.offsetWidth; S.tela_el.classList.add('tp-chega'); } };
+    barra.onclick = function () { if (barra._arrastou) { barra._arrastou = false; return; } paraInicio(); };
+    // arrastar a barrinha para cima, como no iPhone: a tela acompanha o dedo e, passando de 40 px, volta para a tela inicial
+    var y0 = null;
+    barra.addEventListener('pointerdown', function (e) { if (S.tela === 'home') return; y0 = e.clientY; barra._arrastou = false; try { barra.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } });
+    barra.addEventListener('pointermove', function (e) { if (y0 == null) return; var d = Math.min(0, e.clientY - y0); if (d < -6) barra._arrastou = true; S.tela_el.style.transform = 'translateY(' + Math.max(-120, d) + 'px)'; S.tela_el.style.opacity = String(Math.max(.45, 1 + d / 220)); });
+    var solta = function (e) { if (y0 == null) return; var d = e.clientY - y0; y0 = null; S.tela_el.style.transform = ''; S.tela_el.style.opacity = ''; if (d < -40) paraInicio(); };
+    barra.addEventListener('pointerup', solta); barra.addEventListener('pointercancel', function () { y0 = null; if (S) { S.tela_el.style.transform = ''; S.tela_el.style.opacity = ''; } });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modo === 'janela') minimizar(); });
     S.relogio = setInterval(function () { var h = el.querySelector('.tp-hora'); if (h) h.textContent = hora(); var ct = el.querySelector('.tp-cron'); if (ct && S.chamada && S.chamada.inicio) ct.textContent = cron(); }, 1000);
     api({ acao: 'p_contatos' }).then(function (r) { S.contatos = r.contatos || []; if (S.tela === 'home') ir('home'); }).catch(function () { });
@@ -235,7 +242,10 @@
     var f = { saudacoes: saudacoes, home: home, telefone: teclado, recentes: recentes, contatos: contatos, contato: contatoForm, crm: crm, mensagens: mensagens, conversa: conversa, voicemail: voicemail, whatsapp: whatsapp, chamada: chamada }[tela];
     f(arg);
   }
-  function topo(titulo, extra) { return '<div class="tp-topo"><button type="button" class="tp-voltar">‹ ' + t('voltar') + '</button><h2>' + esc(titulo) + '</h2>' + (extra || '<span></span>') + '</div>'; }
+  var PRINCIPAIS = ['telefone', 'recentes', 'contatos', 'mensagens', 'voicemail', 'saudacoes'];
+  // no app do celular, as telas principais abertas pela tela inicial não têm Voltar: arrastar a barrinha de baixo para cima volta ao início
+  function semVoltar() { var u = S.pilha[S.pilha.length - 1]; return S.modo === 'app' && PRINCIPAIS.indexOf(S.tela) > -1 && (!u || u[0] === 'home'); }
+  function topo(titulo, extra) { return '<div class="tp-topo">' + (semVoltar() ? '<span></span>' : '<button type="button" class="tp-voltar">‹ ' + t('voltar') + '</button>') + '<h2>' + esc(titulo) + '</h2>' + (extra || '<span></span>') + '</div>'; }
   function ligarVoltar() { var b = S.tela_el.querySelector('.tp-voltar'); if (b) b.onclick = function () { var p = S.pilha.pop(); if (p) { S.tela = p[0]; ir(p[0], p[1], true); } else ir('home'); }; }
 
   function home() {

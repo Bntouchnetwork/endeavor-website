@@ -258,3 +258,10 @@
 .tp-home-tela { padding-bottom: 38px; }
 .tp--app .tp-home-tela { padding-bottom: calc(30px + var(--tp-pe)); }
 .tp--app.tp--em-home .tp-home { background: rgba(255, 255, 255, .8); }
+/* barrinha de baixo: área de toque maior e gesto de arrastar para cima (volta para a tela inicial) */
+.tp-home { touch-action: none; }
+.tp-home::before { content: ""; position: absolute; left: -40px; right: -40px; top: -22px; bottom: -14px; }
+.tp--app .tp-home { touch-action: none; }
+.tp-chega { animation: tp-chega .18s ease-out; }
+@keyframes tp-chega { from { opacity: .4; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-chega { animation: none; } }

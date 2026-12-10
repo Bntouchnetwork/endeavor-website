@@ -10,10 +10,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Endeavor Phone">
-  <link rel="manifest" href="phone.webmanifest">
-  <link rel="apple-touch-icon" href="img/phone-180.png">
-  <link rel="icon" href="img/phone-192.png">
-  <link rel="stylesheet" href="telefonia.css?v=20270206">
+  <link rel="manifest" href="phone.webmanifest?v=2">
+  <link rel="apple-touch-icon" href="img/phone-180.png?v=2">
+  <link rel="icon" href="img/phone-192.png?v=2">
+  <link rel="stylesheet" href="telefonia.css?v=20270207">
   <style>
     html, body { margin: 0; height: 100%; background: #0b1f3a; overflow: hidden; }
     body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #fff; overscroll-behavior: none; }
@@ -29,10 +29,10 @@
   </style>
 </head>
 <body>
-<main id="app" aria-live="polite"><div class="pa-msg"><img src="img/phone-192.png" alt=""><h1>Endeavor Phone</h1><p>Abrindo…</p></div></main>
+<main id="app" aria-live="polite"><div class="pa-msg"><img src="img/phone-192.png?v=2" alt=""><h1>Endeavor Phone</h1><p>Abrindo…</p></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="app-config.js?v=20261212"></script>
-<script src="tel-phone.js?v=20270205"></script>
+<script src="tel-phone.js?v=20270207"></script>
 <script>
 (function () {
   var CFG = window.ENDEAVOR_CFG, app = document.getElementById('app');
@@ -44,7 +44,7 @@
     es: { entrar: 'Inicia sesión en el portal para usar el teléfono', entrarP: 'Por seguridad, Endeavor Phone usa el mismo inicio de sesión y la verificación en dos pasos del portal.', bt: 'Iniciar sesión', sem: 'La Telefonía no está habilitada para esta cuenta.', semP: 'Habla con Endeavor para contratar un número estadounidense.', esc: '¿Qué empresa?', erro: 'No se pudo abrir el teléfono.' } }[L];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function tela(t, p, link) {
-    app.innerHTML = '<div class="pa-msg"><img src="img/phone-192.png" alt=""><h1>' + esc(t) + '</h1><p>' + esc(p) + '</p>' + (link ? '<a class="pa-bt" href="client.html?next=phone">' + esc(TX.bt) + '</a>' : '') + '</div>';
+    app.innerHTML = '<div class="pa-msg"><img src="img/phone-192.png?v=2" alt=""><h1>' + esc(t) + '</h1><p>' + esc(p) + '</p>' + (link ? '<a class="pa-bt" href="client.html?next=phone">' + esc(TX.bt) + '</a>' : '') + '</div>';
     var bt = app.querySelector('.pa-bt'); if (bt) bt.addEventListener('click', function () { try { sessionStorage.setItem('endeavor-next', 'phone'); } catch (e) { /* ignore */ } });
   }
   var clientId = null; try { clientId = localStorage.getItem('endeavor-client-id'); } catch (e) { /* ignore */ }
@@ -74,7 +74,7 @@
     var salvo = null; try { salvo = localStorage.getItem('endeavor-tel-emp'); } catch (e) { /* ignore */ }
     var pre = lista.find(function (x) { return x.company_id === salvo; });
     if (pre || lista.length === 1) return abrir(pre || lista[0], d.demo);
-    app.innerHTML = '<div class="pa-msg"><img src="img/phone-192.png" alt=""><h1>' + esc(TX.esc) + '</h1><ul class="pa-lista">' + lista.map(function (x, i) {
+    app.innerHTML = '<div class="pa-msg"><img src="img/phone-192.png?v=2" alt=""><h1>' + esc(TX.esc) + '</h1><ul class="pa-lista">' + lista.map(function (x, i) {
       return '<li><button type="button" data-i="' + i + '">' + esc(x.nome) + '<br><small>' + esc(ETelPhone.fone((x.numeros.find(function (n) { return n.status === 'ativo'; }) || {}).e164)) + '</small></button></li>'; }).join('') + '</ul></div>';
     app.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { abrir(lista[+b.dataset.i], d.demo); }; });
   }
