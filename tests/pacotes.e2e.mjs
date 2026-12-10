@@ -166,7 +166,7 @@ try {
   await ad.click("#sv-prox");
   ok((await ad.textContent("#sv-pg")).startsWith("2/") && (await ad.textContent("#sv-grid")) !== primeira, "flecha passa para a próxima página");
   let vistos = n1; while (!(await ad.locator("#sv-prox").isDisabled())) { vistos += 0; await ad.click("#sv-prox"); }
-  ok((await ad.textContent("#sv-grid")).includes("Endereço Virtual") && await ad.locator("#sv-prox").isDisabled(), "última página: flecha próxima desligada");
+  ok((await ad.textContent("#sv-grid")).includes("Business Address com Mailing Service") && await ad.locator("#sv-prox").isDisabled(), "última página: flecha próxima desligada");
   await ad.fill("#ad-q", "whats");
   ok(await ad.locator("#sv-grid .sv-card").count() === 1 && await ad.locator("#sv-pager").isHidden(), "busca refaz as páginas (1 resultado, sem flechas)");
   await ad.fill("#ad-q", ""); await ad.click('.ad-chip[data-cat="financeiro"]');
