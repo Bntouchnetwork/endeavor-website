@@ -1885,3 +1885,16 @@ fieldset.send-opts { border: 0; padding: 0; margin: 0 0 .9rem; }
 .as-pisca { animation: as-pisca .9s ease-out; }
 @keyframes as-pisca { 0% { background: #c0392b; color: #fff; } 100% { background: #fff4d6; color: #5a4200; } }
 @media (prefers-reduced-motion: reduce) { .as-pisca { animation: none; outline: 2px solid #c0392b; } }
+
+/* Admin › Hub AI: cadastro do motor (provedores, modelos, agentes, empresas, chaves, limites) */
+.hb-card { margin: 0; }
+table.data.hb-tab td { vertical-align: middle; }
+table.data.hb-tab .sub { display: block; font-size: .78rem; color: var(--muted); font-weight: 400; }
+.hb-filtro { gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.hb-filtro input[type=search] { flex: 1 1 14rem; min-width: 0; }
+.hb-modelos { border: 1px solid #e3e7ee; border-radius: 10px; padding: .6rem .8rem; margin: 0 0 .9rem; max-height: 11rem; overflow: auto; }
+.hb-modelos legend { font-weight: 600; font-size: .88rem; padding: 0 .3rem; }
+.hb-rot { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+.hb-segredo { display: flex; gap: .5rem; align-items: center; margin: .6rem 0; }
+.hb-segredo input { flex: 1; min-width: 0; font: .85rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: .5rem .6rem; border: 1px solid #d5dae3; border-radius: 8px; background: #f7f8fb; }
+.hb-perigo { margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid #e3e7ee; font-size: .88rem; }

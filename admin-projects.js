@@ -207,6 +207,8 @@
 
   /* ================= Hub AI ================= */
   async function hub(view, ctx) {
+    // cadastro do HUB (provedores, modelos, agentes, empresas conectadas, chaves e limites): cada um numa aba própria
+    var abaHub = param('aba'); if (abaHub && window.AdminHub && AdminHub.tem(abaHub)) return AdminHub.render(view, ctx, abaHub);
     var esc = ctx.esc, m = param('mes') || new Date().toISOString().slice(0, 7);
     var from = m + '-01', d = new Date(from + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1); var to = d.toISOString().slice(0, 10);
     var res = await Promise.all([ctx.q(ctx.sb.from('ai_usage').select('*, companies(legal_name), ai_projects(title)').gte('created_at', from).lt('created_at', to).order('created_at', { ascending: false }).limit(5000)), ctx.q(ctx.sb.from('ai_limits').select('*').eq('id', 1))]);
@@ -216,7 +218,7 @@
     var table = function (title, list) { return '<section class="portal-card"><h2 class="portal-h2">' + title + '</h2>' + (list.length ? '<div class="table-wrap"><table class="data"><thead><tr><th></th><th class="num">Chamadas</th><th class="num">Tokens (entrada / saída)</th><th class="num">Custo</th></tr></thead><tbody>' + list.map(function (x) { return '<tr><td>' + esc(x.label) + '</td><td class="num">' + x.n + '</td><td class="num">' + x.i.toLocaleString('pt-BR') + ' / ' + x.o.toLocaleString('pt-BR') + '</td><td class="num">' + usd(x.c) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="portal-muted">Sem uso no período.</p>') + '</section>'; };
     var pct = lim.monthly_cap_usd ? Math.round(total / lim.monthly_cap_usd * 100) : 0;
     var months = []; for (var i = 0; i < 6; i++) { var x = new Date(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() - i); months.push(x.toISOString().slice(0, 7)); }
-    view.innerHTML = head(esc, 'Hub AI', 'Todos os agentes da Endeavor num só lugar: chat do site, CRM, Instagram, Marketing, Operating Agreement, Bookkeeping, AI Project Manager e agentes de desenvolvimento. Consumo, custo e limites por agente, empresa e projeto.') +
+    view.innerHTML = head(esc, 'Hub AI', 'Todos os agentes da Endeavor num só lugar: chat do site, CRM, Instagram, Marketing, Operating Agreement, Bookkeeping, AI Project Manager e agentes de desenvolvimento. Consumo, custo e limites por agente, empresa e projeto.') + (window.AdminHub ? AdminHub.nav('consumo') : '') +
       '<div class="toolbar"><label for="hb-m">Mês</label><select id="hb-m">' + months.map(function (x) { return '<option' + (x === m ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
       '<div class="kpis" style="margin-bottom:1.25rem">' + kpi(esc, 'Custo no mês', usd(total)) + kpi(esc, 'Limite mensal', usd(lim.monthly_cap_usd) + ' · ' + pct + '%') + kpi(esc, 'Chamadas', rows.length) + kpi(esc, 'Faturável a clientes (+' + lim.markup_pct + '%)', usd(rows.filter(function (r) { return r.billable || r.project_id; }).reduce(function (s, r) { return s + Number(r.cost_usd || 0); }, 0) * (1 + lim.markup_pct / 100))) + '</div>' +
       (pct >= lim.alert_pct ? '<div class="portal-alert portal-alert--error" style="display:block">O consumo passou de ' + lim.alert_pct + '% do limite mensal.</div>' : '') +
