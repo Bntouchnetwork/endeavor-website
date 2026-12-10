@@ -53,6 +53,12 @@ await p.route("https://js.stripe.com/**", (r) => r.fulfill({ contentType: "appli
 await p.route("**/formsubmit.co/**", (r) => r.fulfill({ json: { success: true } }));
 await p.route("**/functions/v1/**", (r) => {
   const b = JSON.parse(r.request().postData() || "{}"); pedidos.push(b);
+  if (b.action === "ai_status") return r.fulfill({ json: { used: 2, limit: 20, on: true } });
+  if (b.action === "ai_build") {
+    if (/limite/.test(b.instruction || "")) return r.fulfill({ status: 429, json: { error: "limit", used: 20, limit: 20 } });
+    if (b.mode === "create") return r.fulfill({ json: { ok: true, template: "general-b", palette: "teal", patch: { tagline: "Limpeza residencial em Orlando", about: "Cuidamos da limpeza da sua casa com uma equipe fixa e comunicação clara.", services: [{ t: "Limpeza padrão", d: "Semanal ou quinzenal." }, { t: "Limpeza pesada", d: "Completa, por dentro e por fora." }], highlights: ["Equipe fixa", "Atendimento em português"], cta: "Pedir orçamento" }, note: "Site criado com os dados da sua empresa.", used: 3, limit: 20 } });
+    return r.fulfill({ json: { ok: true, template: /imobili/.test(b.instruction) ? "broker-a" : b.current.template, palette: b.current.palette, patch: { tagline: "Título novo escrito pela IA" }, note: "Troquei o título principal.", used: 4, limit: 20 } });
+  }
   if (b.action === "billing_summary") return r.fulfill({ json: { next_charge: dia(-1), method: autorizado ? { type: "card", label: "Visa débito ····4242" } : null, autopay: autorizado ? { since: new Date().toISOString(), name: "Maria Silva", method: "Visa débito ····4242" } : null } });
   if (b.action === "invoice_checkout") return r.fulfill({ json: { status: "open", ready: true, amount_due: 24900, currency: "usd", publishable_key: "pk_test_x", methods: ["card", "us_bank_account"], autopay: null, autopay_text: "Autorizo a Endeavor Tax Solutions LLC a debitar…", autopay_version: "t" } });
   if (b.action === "invoice_pay") { tentativa++; if (tentativa === 1) return r.fulfill({ status: 400, json: { error: "credit_not_allowed" } }); autorizado = true; return r.fulfill({ json: { status: "succeeded" } }); }
@@ -245,28 +251,50 @@ try {
   await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/servicos?tab=addons"); await p.waitForSelector("#ad-q");
   await p.fill("#ad-q", "AI Projects"); await p.waitForSelector('[data-addon="aiprojects"]');
   ok(await p.locator('[data-addon="aiprojects"] a[href="#/projetos"]').count() === 1 && !/\$\d/.test(await p.textContent('[data-addon="aiprojects"]')), "Add-ons: card do AI Projects sem preço, com o botão que abre o AI Projects");
-  // Site (Site Builder): prévia à esquerda, campos à direita, já preenchidos com os dados da empresa
-  await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/site"); await p.waitForSelector("#sb-frame");
+  // Site (Site Builder com IA): sem modelos; "Criar site" e depois o editor com a prévia no meio e o painel à direita
+  await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/site"); await p.waitForSelector("#sb-novo");
+  ok(await p.locator("#sb-cat, .sb-tpl, [data-aba]").count() === 0 && (await p.textContent("#sb-criar")) === "Criar site" && await semRolar(), "Site: a primeira tela é só o botão Criar site, sem escolha de modelo");
+  await p.click("#sb-criar"); ok((await p.textContent("#sb-m")).includes("o que a sua empresa faz"), "Site: para criar, a IA pede o que a empresa faz");
+  await p.screenshot({ path: OUT + "/site-criar.png" });
+  await p.evaluate(() => { window.__rpc = []; }); pedidos.length = 0;
+  await p.fill("#sb-act", "Limpeza de casas em Orlando e Kissimmee"); await p.click("#sb-criar"); await p.waitForSelector("#sb-frame");
   const fr = p.frameLocator("#sb-frame"); await fr.locator("h1").first().waitFor();
+  const cria = pedidos.find((x) => x.action === "ai_build"), rasc = await p.evaluate(() => (window.__rpc || []).find((x) => x[0] === "site_save"));
+  ok(cria && cria.mode === "create" && cria.company_id === "co1" && cria.activity.includes("Limpeza de casas") && cria.name === "ACME" && (await fr.locator("h1").first().textContent()).includes("Limpeza residencial em Orlando") && (await fr.locator("body").textContent()).includes("Equipe fixa"), "Site: Criar site manda o cadastro e a atividade para a IA e a prévia mostra o site montado");
+  ok(rasc && rasc[1].p.publish === false && rasc[1].p.template === "general-b" && rasc[1].p.palette === "teal" && rasc[1].p.data.activity.includes("Limpeza") && rasc[1].p.data.email === "dono@acme.com", "Site: o que a IA criou já fica salvo como rascunho, com os contatos do cadastro");
   const geo = await p.evaluate(() => { const a = document.querySelector(".sb-prev").getBoundingClientRect(), b = document.querySelector(".sb-painel").getBoundingClientRect(); return { esq: a.left < b.left, larg: a.width > b.width * 1.5, alt: a.height > 500 }; });
-  ok(geo.esq && geo.larg && geo.alt && await semRolar(), "Site: a prévia fica à esquerda ocupando a página e os campos à direita, sem rolagem (" + JSON.stringify(geo) + ")");
+  ok(geo.esq && geo.larg && geo.alt && await semRolar(), "Site: a prévia fica no meio ocupando a página e o painel à direita, sem rolagem (" + JSON.stringify(geo) + ")");
+  ok((await p.textContent("#sb-abas")).replace(/\s+/g, " ").startsWith("IA") && !(await p.textContent("#sb-abas")).includes("Modelo") && (await p.textContent("#sb-ai-uso")).includes("17 de 20") && (await p.textContent("#sb-ai-nota")).includes("Site criado"), "Site: o painel abre na IA, sem aba de modelo, com a nota da IA e os pedidos que restam no mês");
+  await p.screenshot({ path: OUT + "/site-editor.png" });
+  // mudança ao vivo: digitar no painel muda a prévia sem salvar
+  await p.click('[data-aba="text"]'); await p.fill("#sb-tagline", "Sua casa limpa toda semana"); await p.waitForTimeout(400);
+  ok((await fr.locator("h1").first().textContent()).includes("Sua casa limpa toda semana"), "Site: o que eu digito no painel aparece na prévia na hora");
+  await p.click('[data-aba="high"]'); await p.fill("#sb-cta", "Agendar visita"); await p.fill("#sb-hl2", "Produtos por nossa conta"); await p.waitForTimeout(400);
+  ok((await fr.locator("body").textContent()).includes("Agendar visita") && (await fr.locator("body").textContent()).includes("Produtos por nossa conta"), "Site: botão principal e motivos são editáveis e aparecem na prévia");
+  // pedir mudança à IA, desfazer e o limite do mês
+  await p.click('[data-aba="ai"]'); await p.click("#sb-ai-go"); ok((await p.textContent("#sb-m")).includes("Escreva o que"), "Site: a IA só roda com um pedido escrito");
+  await p.fill("#sb-ai", "Troque o título principal"); await p.click("#sb-ai-go"); await p.waitForSelector("#sb-ai-undo"); await p.waitForTimeout(500);
+  const ed = pedidos.filter((x) => x.action === "ai_build").pop();
+  ok(ed.mode === "edit" && ed.current.data.tagline === "Sua casa limpa toda semana" && (await fr.locator("h1").first().textContent()).includes("Título novo escrito pela IA") && (await p.textContent("#sb-ai-uso")).includes("16 de 20") && (await p.textContent("#sb-ai-nota")).includes("Troquei"), "Site: pedir mudança à IA refaz o site e a prévia mostra o resultado");
+  await p.click("#sb-ai-undo"); await p.waitForTimeout(400);
+  ok((await fr.locator("h1").first().textContent()).includes("Sua casa limpa toda semana") && await p.locator("#sb-ai-undo").count() === 0, "Site: dá para desfazer a última mudança da IA");
+  await p.fill("#sb-ai", "estourar o limite"); await p.click("#sb-ai-go"); await p.waitForFunction(() => document.querySelector("#sb-m").textContent.includes("todos os pedidos"));
+  ok((await fr.locator("h1").first().textContent()).includes("Sua casa limpa toda semana"), "Site: no limite do mês a IA avisa e o site fica como estava");
   await p.click('[data-aba="data"]');
   ok((await p.inputValue("#sb-name")) === "ACME" && (await p.inputValue("#sb-email")) === "dono@acme.com" && (await fr.locator("body").textContent()).includes("ACME"), "Site: os campos já vêm preenchidos com os dados da empresa cadastrada e aparecem na prévia");
-  await p.screenshot({ path: OUT + "/site-editor.png" });
   ok(await fr.locator("#sx-wa").count() === 0, "Site: sem número de WhatsApp não há botão flutuante");
   await p.fill("#sb-whatsapp", "+1 407 555 0100"); await fr.locator("#sx-wa").waitFor();
   ok((await fr.locator("#sx-wa").getAttribute("href")).includes("wa.me/14075550100"), "Site: ao preencher o WhatsApp aparece o botão flutuante com o número");
   await p.click('[data-aba="colors"]'); const cor0 = await fr.locator(":root").evaluate((e) => getComputedStyle(e).getPropertyValue("--p"));
   await p.click('[data-pal="forest"]'); await p.waitForTimeout(400);
   const cor1 = await fr.locator(":root").evaluate((e) => getComputedStyle(e).getPropertyValue("--p"));
-  ok(cor0 !== cor1 && await p.locator(".sb-pal").count() === 8, "Site: um clique na paleta troca as cores do site inteiro (" + cor0.trim() + " → " + cor1.trim() + ")");
+  ok(cor0 !== cor1 && await p.locator(".sb-pal").count() === 8 && await p.locator(".sb-tpl").count() === 2 && await p.locator("#sb-cat").count() === 0, "Site: Aparência tem paleta, layout e idioma; um clique na paleta troca as cores do site inteiro (" + cor0.trim() + " → " + cor1.trim() + ")");
   await p.screenshot({ path: OUT + "/site-cores.png" });
-  await p.click('[data-aba="model"]'); ok(await p.locator("#sb-cat option").count() === 5 && await p.locator(".sb-tpl").count() === 2, "Site: 5 tipos de negócio com 2 layouts cada (10 modelos)");
-  await p.selectOption("#sb-cat", "broker"); await p.waitForTimeout(500);
+  await p.click('[data-aba="ai"]'); await p.fill("#sb-ai", "Somos uma imobiliária com vários imóveis"); await p.click("#sb-ai-go"); await p.waitForSelector('[data-aba="list"]');
   await p.route(/nominatim\.openstreetmap\.org/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ lat: "28.5383", lon: "-81.3792" }]) }));
   await p.click('[data-aba="list"]'); await p.click("#sb-l-add"); await p.fill("#sb-l-title", "Casa no lago"); await p.fill("#sb-l-price", "450000"); await p.fill("#sb-l-address", "100 Main St, Orlando, FL"); await p.click("#sb-l-geo");
   await fr.locator("#sx-map").waitFor();
-  ok((await fr.locator("body").textContent()).includes("Casa no lago") && (await p.textContent("#sb-l-geo-s")).includes("encontrada"), "Site: imobiliária tem a aba Imóveis; o imóvel localizado entra na lista e no mapa do site");
+  ok((await fr.locator("body").textContent()).includes("Casa no lago") && (await p.textContent("#sb-l-geo-s")).includes("encontrada"), "Site: quando a IA entende que é imobiliária aparece a aba Imóveis; o imóvel localizado entra na lista e no mapa do site");
   await p.screenshot({ path: OUT + "/site-imobiliaria.png" });
   await p.click('[data-aba="legal"]'); await p.click('[data-pg="terms"]'); await p.waitForTimeout(400);
   ok((await fr.locator("main").textContent()).includes("ACME LLC") && (await p.textContent("#sb-corpo")).includes("rascunho"), "Site: Termos de Uso já preenchidos com os dados da empresa, com o aviso de rascunho para o advogado");

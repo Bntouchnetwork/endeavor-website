@@ -4,7 +4,8 @@
 // Proteção: campo isca, tempo mínimo de preenchimento e limites de envio por visitante e por site.
 // Nada aqui pede ou guarda documento, número de imposto ou dado bancário; números sensíveis são removidos do texto.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { hubExecute, hubOn } from "../_shared/hub-ai.ts";
+import { hubExecute, hubJson, hubOn } from "../_shared/hub-ai.ts";
+import { inicioDoMes, limpaIa, resumoAtual, texto } from "./ai.ts";
 import { clientTo, sendMail, layout } from "../payments/access-mail.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -12,6 +13,7 @@ type Row = Record<string, any>;
 type Lang = "pt" | "en" | "es";
 const SB_URL = Deno.env.get("SUPABASE_URL")!, SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } });
+const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "sb_publishable_BXyVbQtTEpA5cmJHQiIl4A_4DO1quqO";   // chave pública (a mesma do site)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -97,6 +99,53 @@ async function chat(b: Row, req: Request) {
   return json({ reply: r.output.replace(/\s*\[\[[A-Z]+\]\]\s*/g, " ").trim().slice(0, 1500) });
 }
 
+/* ---------- Site Builder com IA (portal do cliente, só o dono da conta com o add-on) ----------
+   "ai_status": quantos pedidos à IA a conta já fez no mês e o limite.
+   "ai_build": mode "create" monta o site a partir do cadastro e do que a empresa faz; mode "edit" refaz seguindo o pedido do dono.
+   A IA só devolve textos e aparência (tipo, layout, paleta). Contatos, endereço, horário e fotos são do cadastro e do dono. */
+const LANG_NOME: Record<Lang, string> = { pt: "pt (Brazilian Portuguese)", en: "en (U.S. English)", es: "es (Latin American Spanish)" };
+async function dono(req: Request, companyId: unknown) {
+  const user = createClient(SB_URL, SB_ANON, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } }, auth: { persistSession: false } });
+  const { data: u } = await user.auth.getUser();
+  if (!u?.user) return { erro: json({ error: "unauthorized" }, 401) };
+  const id = String(companyId || ""); if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: json({ error: "invalid" }, 400) };
+  const { data: co } = await db.from("companies").select("id, client_id, legal_name, state, entity_type").eq("id", id).maybeSingle();
+  if (!co) return { erro: json({ error: "not_found" }, 404) };
+  const { data: papel } = await user.rpc("my_client_role", { p_client: co.client_id });
+  if (papel !== "owner") return { erro: json({ error: "forbidden" }, 403) };
+  const { data: tem } = await db.rpc("client_has_service", { p_client: co.client_id, p_code: "sitebuilder" });
+  if (!tem) return { erro: json({ error: "no_service" }, 403) };
+  const { data: cfg } = await db.from("site_settings").select("ai_monthly_limit").eq("id", 1).maybeSingle();
+  const { count } = await db.from("site_ai_log").select("id", { count: "exact", head: true }).eq("client_id", co.client_id).gte("created_at", inicioDoMes());
+  return { co: co as Row, uid: u.user.id, used: count ?? 0, limit: cfg?.ai_monthly_limit ?? 20 };
+}
+async function aiStatus(b: Row, req: Request) {
+  const a = await dono(req, b.company_id); if (a.erro) return a.erro;
+  return json({ used: a.used, limit: a.limit, on: hubOn() });
+}
+async function aiBuild(b: Row, req: Request) {
+  const a = await dono(req, b.company_id); if (a.erro) return a.erro;
+  const co = a.co!, l = lang(b.lang), modo = b.mode === "edit" ? "edit" : "create";
+  if (!hubOn()) return json({ error: "ai_off" }, 503);
+  if (a.used! >= a.limit!) return json({ error: "limit", used: a.used, limit: a.limit }, 429);
+  const atividade = scrub(texto(b.activity, 600)), pedido = scrub(texto(b.instruction, 800)), nome = texto(b.name, 80) || String(co.legal_name || "");
+  if (modo === "create" && atividade.length < 3) return json({ error: "activity" }, 400);
+  if (modo === "edit" && pedido.length < 3) return json({ error: "instruction" }, 400);
+  const atual = modo === "edit" ? resumoAtual(b.current) : null;
+  const fatos = [`Business name: ${nome}`, `Legal name: ${co.legal_name || ""}`, co.state ? `State: ${co.state}` : "", atividade ? `What the business does (written by the owner): ${atividade}` : "", texto(b.area, 80) ? `Service area: ${texto(b.area, 80)}` : ""].filter(Boolean).join("\n");
+  const input = `Language: ${LANG_NOME[l]}\nTask: ${modo === "edit" ? "REVISE the current site content following the owner's instruction. Return the full JSON, with the parts you did not change copied exactly." : "CREATE the site content."}\n\n[Company facts]\n${fatos}\n[/Company facts]` +
+    (atual ? `\n\n[Current content]\n${JSON.stringify(atual)}\n[/Current content]\n\n[Owner's instruction]\n${pedido}\n[/Owner's instruction]` : "");
+  let out: Row;
+  try {
+    out = await hubJson({ agent: "site-builder", input, userId: `site-owner:${a.uid}`, idempotencyKey: `endeavor-sitebuild-${co.id}-${crypto.randomUUID()}`, task: "site_build", maxOutputTokens: 1600, timeoutMs: 60_000,
+      metadata: { channel: "site_builder", language: l, mode: modo }, meter: { agent: "site-builder", client_id: co.client_id, company_id: co.id } });
+  } catch (e) { console.error("site ai", e); return json({ error: "ai_error" }, 502); }
+  const r = limpaIa(out, modo === "edit" ? { template: String(b.current?.template || ""), palette: String(b.current?.palette || "") } : undefined);
+  if (modo === "create" && (!r.patch.tagline || !r.patch.about || !r.patch.services)) return json({ error: "ai_error" }, 502);
+  await db.from("site_ai_log").insert({ client_id: co.client_id, company_id: co.id, kind: modo });
+  return json({ ok: true, ...r, used: a.used! + 1, limit: a.limit });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -104,6 +153,8 @@ Deno.serve(async (req) => {
     let b: Row = {}; try { b = JSON.parse((await req.text()) || "{}"); } catch { b = {}; }
     if (b.action === "lead") return await lead(b, req);
     if (b.action === "chat") return await chat(b, req);
+    if (b.action === "ai_status") return await aiStatus(b, req);
+    if (b.action === "ai_build") return await aiBuild(b, req);
     return json({ error: "bad_action" }, 400);
   } catch (e) { console.error("sites", e); return json({ error: "server" }, 500); }
 });

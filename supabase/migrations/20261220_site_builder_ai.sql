@@ -1,0 +1,6 @@
+-- Aplicada no Supabase como "site_builder_ai" (o SQL completo está no histórico de migrações do projeto).
+-- Resumo:
+--   site_ai_log        um registro por pedido à IA do Site Builder (create | edit), para o limite mensal por cliente
+--   site_settings      linha única com ai_monthly_limit (padrão 20), ajustável em Admin › Sites
+--   site_save()        aceita o modelo "general" (qualquer negócio) e reserva os endereços que já são páginas da Endeavor
+-- Fora do banco: agente "site-builder" no HUB AI; função sites com as ações ai_status e ai_build; 404.html entrega endeavorbiz.com/<endereço>.

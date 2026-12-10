@@ -1852,3 +1852,9 @@ table.data.ad-compacta .ad-linha-pk td:first-child { white-space: nowrap; }
 @media (max-width: 700px) { .ad-pk-top .ad-pk-preco, .ad-pkn-nomes { grid-template-columns: 1fr; } .ad-pk-preco > * { grid-column: auto !important; } }
 /* Pacotes: um campo de nome só (a tradução é automática), na mesma linha do preço */
 .ad-pk-preco .ad-pk-q, .ad-pk-preco .ad-pk-q + label { grid-column: span 1; } .ad-pk-preco button { grid-column: span 2; }
+/* Site Builder com IA: tela "Criar site" e a nota da IA no painel */
+.sb-inicio { max-width: 40rem; margin: 0 auto; align-self: start; width: 100%; }
+.sb-inicio textarea, .sb-inicio select { width: 100%; padding: .5rem .7rem; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; background: #fff; }
+.sb-inicio .field { margin-bottom: .8rem; }
+.sb-inicio .field label { font-size: .9rem; font-weight: 600; display: block; margin-bottom: .25rem; }
+.sb-nota { font-size: .84rem; background: #f2f5fa; border-left: 3px solid var(--navy-900); padding: .4rem .6rem; border-radius: 0 8px 8px 0; margin: .6rem 0 .3rem; }

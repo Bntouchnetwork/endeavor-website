@@ -4,6 +4,8 @@
   'use strict';
   var CFG = window.ENDEAVOR_CFG, T0 = window.ESiteT, root = document.getElementById('sx-root');
   var preview = /[?&]preview=1/.test(location.search), slug = (/[?&]s=([a-z0-9-]{3,50})/.exec(location.search) || [])[1] || '';
+  // endereço curto: endeavorbiz.com/nome-do-negocio (a página 404.html do site entrega esta mesma tela)
+  if (!slug && !preview) slug = (/^\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])\/?$/.exec(location.pathname) || [])[1] || '';
   var site = null, R = null, aberto = Date.now(), conversa = [], mapa = null, marcas = [];
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
   function $(s) { return document.querySelector(s); }
@@ -131,11 +133,11 @@
       var y = window.scrollY; site = e.data.site; var pg = e.data.page || ''; desenha(pg); if (!pg) window.scrollTo(0, y);
     });
     try { window.parent.postMessage({ type: 'sx-ready' }, location.origin); } catch (e) { /* ignore */ }
-  } else if (!slug) { root.innerHTML = '<p class="sx-none">' + T0.ui('en').notFound + '</p>'; }
+  } else if (!slug) { root.innerHTML = '<p class="sx-none">' + T0.ui('en').notFound + '</p>' + (window.SX_404 ? '<p class="sx-none"><a href="/">Endeavor Business Hub</a></p>' : ''); }
   else {
     fetch(CFG.supabaseUrl + '/rest/v1/rpc/site_get', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey }, body: JSON.stringify({ p_slug: slug }) })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-        if (!s || !s.template) { root.innerHTML = '<p class="sx-none">' + T0.ui('en').notFound + '</p>'; return; }
+        if (!s || !s.template) { root.innerHTML = '<p class="sx-none">' + T0.ui('en').notFound + '</p>' + (window.SX_404 ? '<p class="sx-none"><a href="/">Endeavor Business Hub</a></p>' : ''); return; }
         site = s; rota();
       }).catch(function () { root.innerHTML = '<p class="sx-none">' + T0.ui('en').notFound + '</p>'; });
   }
