@@ -13,9 +13,9 @@
   <link rel="manifest" href="phone.webmanifest">
   <link rel="apple-touch-icon" href="img/phone-180.png">
   <link rel="icon" href="img/phone-192.png">
-  <link rel="stylesheet" href="telefonia.css?v=20261212">
+  <link rel="stylesheet" href="telefonia.css?v=20270131">
   <style>
-    html, body { margin: 0; height: 100%; background: #0b1f3a; }
+    html, body { margin: 0; height: 100%; background: #0b1f3a; overflow: hidden; }
     body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; color: #fff; overscroll-behavior: none; }
     #app { height: 100%; }
     .pa-msg { max-width: 420px; margin: 0 auto; padding: calc(56px + env(safe-area-inset-top)) 24px 24px; text-align: center; }
@@ -57,7 +57,7 @@
   }
   function abrir(emp, demo) {
     try { localStorage.setItem('endeavor-tel-emp', emp.company_id); } catch (e) { /* ignore */ }
-    app.innerHTML = '';
+    app.innerHTML = ''; app.hidden = true;   // o telefone ocupa a tela inteira; a área de mensagens sai do caminho
     var n = (emp.numeros || []).find(function (x) { return x.status === 'ativo'; }) || null;
     ETelPhone.abrir({ call: call, empresa: emp.company_id, numero: n ? n.e164 : null, L: L, demo: demo, modo: 'app', aoFechar: function () { location.reload(); } });
   }

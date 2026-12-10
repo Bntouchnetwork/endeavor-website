@@ -187,7 +187,8 @@
 .tp-pilula:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; }
 
 /* app (phone.html) e celular pequeno: tela cheia */
-.tp--app { position: static; width: 100%; height: 100%; }
+/* app no celular: ocupa a tela inteira, fixo, sem rolagem (100dvh acompanha a barra do navegador que aparece e some) */
+.tp--app { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 5; overflow: hidden; }
 .tp--app .tp-aparelho { height: 100%; max-height: none; border-radius: 0; padding: 0; box-shadow: none; background: #f2f2f7; }
 .tp--app .tp-tela { border-radius: 0; }
 .tp--app .tp-ilha { display: none; }
