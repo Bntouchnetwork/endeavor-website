@@ -69,3 +69,9 @@ Deno.test("pacote criado no Admin (só existe na tabela)", () => {
   let erro = ""; try { montarCarrinho("pkg_premium_abcd", prod, ["crm"], r); } catch (e) { erro = (e as Error).message; } eq(erro, "invalid_item");
   erro = ""; try { montarCarrinho("pkg_outro", { pkg_outro: P("pkg_outro", "package", 100, 100, "month") }, [], r); } catch (e) { erro = (e as Error).message; } eq(erro, "not_available");
 });
+
+Deno.test("Só por link: o carrinho aceita pacote com situação link; em breve e escondido continuam recusados", () => {
+  const cat = { ...CAT, pkg_essencial: { ...CAT.pkg_essencial, status: "link" } };
+  eq(montarCarrinho("pkg_essencial", cat, []).hoje, 105800);
+  for (const st of ["coming_soon", "hidden"]) eq(erro(() => montarCarrinho("pkg_essencial", { ...CAT, pkg_essencial: { ...CAT.pkg_essencial, status: st } }, [])), "not_available");
+});

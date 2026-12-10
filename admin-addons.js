@@ -7,7 +7,8 @@
   var NOMES = { crm: 'CRM', agenda: 'Agenda Online', esign: 'Assinatura Eletrônica', bookkeeping: 'Bookkeeping', operating_agreement: 'Operating Agreement', telefone: 'Telefone Comercial',
     registered_agent: 'Registered Agent', virtual_address: 'Business Address com Mailing Service' };
   var RA = ['registered_agent', 'virtual_address'];   // estes ficam em Registered Agent › Serviços
-  var SIT = { active: ['À venda', 'pill--report'], coming_soon: ['Em breve', ''], hidden: ['Escondido', 'pill--draft'] };
+  var SIT = { active: ['À venda', 'pill--report'], coming_soon: ['Em breve', ''], hidden: ['Escondido', 'pill--draft'], link: ['Só por link', 'pill--report'] };
+  var enderecoDe = function (code) { return new URL('comprar.html?p=' + code, location.href).href; };
   var INT = { month: 'mensal', year: 'anual', once: 'pagamento único' };
   var KIND = { addon: 'Novo add-on', change: 'Mudança pequena', bugfix: 'Correção de bug' };
   var ST = { chatting: ['Conversando', ''], queued: ['Na fila', 'pill--draft'], building: ['Gerando', 'pill--draft'], preview: ['Prévia pronta', 'pill--report'], publishing: ['Publicando', 'pill--draft'],
@@ -86,7 +87,7 @@
             return '<tr><td><strong>' + esc(nome(a.code)) + '</strong><span class="sub">' + money(a.price_cents) + ' ' + esc(INT[a.interval] || a.interval) + (a.status !== 'active' ? ' · ' + (esc0 ? 'escondido' : 'em breve') : '') + '</span></td>' +
               '<td><input type="checkbox" data-inc="' + a.code + '"' + (md === 'included' ? ' checked' : '') + ' aria-label="' + esc(nome(a.code)) + ': incluído"></td>' +
               (ess ? '<td>' + (anual || esc0 ? '<span class="portal-muted" style="font-size:.8rem" title="' + (anual ? 'A cobrança é anual e o pacote é mensal' : 'Está escondido') + '">Não dá</span>' : '<input type="checkbox" data-ext="' + a.code + '"' + (md === 'extra' ? ' checked' : '') + (md === 'included' ? ' disabled' : '') + ' aria-label="' + esc(nome(a.code)) + ': extra no carrinho">') + '</td>' : '') + '</tr>'; }).join('') +
-          '</tbody></table></div><div class="ad-pk-pe"><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'hidden' ? 'Oculto' : 'Em breve') + '</span><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
+          '</tbody></table></div><div class="ad-pk-pe"><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'link' ? 'Só por link' : p.status === 'hidden' ? 'Oculto' : 'Em breve') + '</span><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
       '<p class="portal-muted ad-nota">Incluído = ligado sozinho no portal quando o cliente compra. Vale para as compras novas. O texto "o que inclui" do cartão no site é escrito à mão. Web Meeting e Live Webinar são liberados sozinhos depois do pagamento; o WhatsApp Manager ainda precisa ser liberado na ficha do cliente.</p>';
     var porPag = cabe(42, 570, 3);
     if (aviso) { msg(view.querySelector('#ad-m'), aviso[0], aviso[1]); aviso = null; }
@@ -158,13 +159,13 @@
       var ehPk = ehPacote, todos = vivos(rs[0]);
       var prods = todos.filter(function (p) { return p.kind !== 'package'; }).concat(todos.filter(ehPk));
       view.innerHTML = CAB(criar) + ABAS('servicos') + '<div id="ad-m" hidden></div>' +
-        '<section class="portal-card ad-fit" id="ad-loja"><p class="portal-muted ad-nota" style="margin-top:0">Preço e chaves de cada serviço. <strong>No site</strong> e <strong>No portal</strong>: ligada, fica À venda (cobrança de verdade); desligada, fica Em breve. O preço novo vale para as compras novas. Os pacotes ficam nas últimas linhas e só têm a chave do site: pacote de abertura não se compra pelo portal. <strong>Ocultar</strong> tira o pacote do site por enquanto; <strong>Deletar</strong> é de vez. O custo wholesale do Registered Agent e do Business Address fica em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p>' +
-        '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço (US$)</th><th class="num">Preço de cliente (US$)</th><th>No site</th><th>No portal</th><th class="num">Clientes</th><th><span class="sr-only">Salvar</span></th></tr></thead><tbody>' +
+        '<section class="portal-card ad-fit" id="ad-loja"><p class="portal-muted ad-nota" style="margin-top:0">Preço e chaves de cada serviço. <strong>No site</strong> e <strong>No portal</strong>: ligada, fica À venda (cobrança de verdade); desligada, fica Em breve. O preço novo vale para as compras novas. Os pacotes ficam nas últimas linhas e só têm a chave do site: pacote de abertura não se compra pelo portal. <strong>Só por link</strong>: o pacote fica fora do site e só compra quem abrir o endereço do carrinho. <strong>Ocultar</strong> tira o pacote do site por enquanto; <strong>Deletar</strong> é de vez. O custo wholesale do Registered Agent e do Business Address fica em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p>' +
+        '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço (US$)</th><th class="num">Preço de cliente (US$)</th><th>No site</th><th>No portal / link</th><th class="num">Clientes</th><th><span class="sr-only">Salvar</span></th></tr></thead><tbody>' +
         prods.map(function (p) { var s = SIT[p.status] || [p.status, ''], n = esc(nome(p.code));
           var oculto = p.status === 'hidden';
           if (ehPk(p)) return '<tr data-linha="' + p.code + '" class="ad-linha-pk"><td><strong>' + n + '</strong></td>' +
             '<td class="num" colspan="2"><label class="ad-duplo">Abertura <input type="number" min="0" step="0.01" data-setup="' + p.code + '" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label class="ad-duplo">Mensal <input type="number" min="0" step="0.01" data-preco="' + p.code + '" value="' + (p.price_cents / 100).toFixed(2) + '"></label></td>' +
-            '<td class="num">—</td><td>' + (oculto ? '<span class="pill pill--draft">Oculto</span>' : chave(p, 'status')) + '</td><td>—</td><td class="num">' + (usos[p.code] || 0) + '</td>' +
+            '<td class="num">—</td><td>' + (oculto ? '<span class="pill pill--draft">Oculto</span>' : p.status === 'link' ? '<button class="btn btn--ghost btn--xs" type="button" data-copia="' + p.code + '">Copiar link</button>' : chave(p, 'status')) + '</td><td>' + (oculto ? '—' : '<button class="btn btn--ghost btn--xs" type="button" data-link="' + p.code + '" aria-pressed="' + (p.status === 'link') + '">' + (p.status === 'link' ? 'Desligar link' : 'Só por link') + '</button>') + '</td><td class="num">' + (usos[p.code] || 0) + '</td>' +
             '<td><span class="ad-pk-bts"><button class="btn btn--navy btn--xs" type="button" data-salva="' + p.code + '">Salvar</button>' +
             '<button class="btn btn--ghost btn--xs" type="button" data-oculta="' + p.code + '">' + (oculto ? 'Mostrar' : 'Ocultar') + '</button>' +
             '<button class="btn btn--ghost btn--xs ad-del" type="button" data-deleta="' + p.code + '">Deletar</button></span></td></tr>';
@@ -176,15 +177,33 @@
             '<td><button class="btn btn--navy btn--xs" type="button" data-salva="' + p.code + '">Salvar</button></td></tr>'; }).join('') +
         '</tbody></table></div><div class="ad-pg" id="ad-loja-pg"></div></section>';
       paginar([].slice.call(view.querySelectorAll('#ad-loja tbody tr')), cabe(52, 520, 4), view.querySelector('#ad-loja-pg'));
-      if (aviso) { msg(view.querySelector('#ad-m'), aviso[0], aviso[1]); aviso = null; }
+      if (aviso && !aviso[2]) { msg(view.querySelector('#ad-m'), aviso[0], aviso[1]); aviso = null; }
       // Ocultar tira o pacote do site e da loja por enquanto (Mostrar devolve como Em breve); Deletar é de vez
       view.querySelectorAll('[data-oculta]').forEach(function (b) { b.onclick = async function () {
         var code = b.dataset.oculta, p = prods.filter(function (x) { return x.code === code; })[0], oculto = p.status === 'hidden', m = view.querySelector('#ad-m');
-        if (!oculto && p.status === 'active' && !window.confirm(nome(code) + ': ocultar?\n\nO pacote sai do site e da loja agora. Quem já comprou continua com tudo. Para voltar, clique em Mostrar.')) return;
+        if (!oculto && (p.status === 'active' || p.status === 'link') && !window.confirm(nome(code) + ': ocultar?\n\nO pacote sai do site e da loja agora. Quem já comprou continua com tudo. Para voltar, clique em Mostrar.')) return;
         b.disabled = true;
         var r = await ctx.sb.from('store_products').update({ status: oculto ? 'coming_soon' : 'hidden', updated_at: new Date().toISOString() }).eq('code', code);
         if (r.error) { b.disabled = false; return msg(m, r.error.message, 'error'); }
         aviso = [nome(code) + (oculto ? ': voltou para a lista, como Em breve. Para vender, ligue a chave No site.' : ': oculto. Saiu do site e da loja; continua aqui, com o botão Mostrar.'), 'ok']; ctx.route();
+      }; });
+      // Só por link: fora do site, comprável pelo endereço direto do carrinho; a tela mostra o endereço para copiar
+      var mostraLink = function (code, antes) {
+        var m = view.querySelector('#ad-m'), url = enderecoDe(code); m.hidden = false; m.className = 'portal-alert portal-alert--ok ad-link';
+        m.innerHTML = '<span>' + esc((antes || '') + nome(code) + ': só por link.') + '</span> <input type="text" readonly id="ad-link-url" aria-label="Endereço do carrinho" value="' + esc(url) + '"> <button class="btn btn--navy btn--xs" type="button" id="ad-link-cp">Copiar</button>';
+        var i = m.querySelector('#ad-link-url'), bt = m.querySelector('#ad-link-cp'); i.onfocus = function () { i.select(); };
+        bt.onclick = async function () { try { await navigator.clipboard.writeText(url); } catch (e) { i.select(); try { document.execCommand('copy'); } catch (e2) { /* fica selecionado */ } } bt.textContent = 'Copiado'; };
+      };
+      if (aviso && aviso[2]) { mostraLink(aviso[2]); aviso = null; }
+      view.querySelectorAll('[data-copia]').forEach(function (b) { b.onclick = function () { mostraLink(b.dataset.copia); view.querySelector('#ad-link-cp').click(); }; });
+      view.querySelectorAll('[data-link]').forEach(function (b) { b.onclick = async function () {
+        var code = b.dataset.link, p = prods.filter(function (x) { return x.code === code; })[0], ligado = p.status === 'link', m = view.querySelector('#ad-m');
+        if (!ligado && !p.price_cents) return msg(m, 'Preencha a mensalidade do pacote e salve antes.', 'error');
+        if (!ligado && !window.confirm(nome(code) + ': vender só por link?\n\nO pacote ' + (p.status === 'active' ? 'sai do site' : 'continua fora do site') + ', mas quem abrir o endereço do carrinho compra de verdade, com cobrança no cartão: ' + money(p.setup_cents || 0) + ' de abertura + ' + money(p.price_cents) + ' por mês.')) return;
+        b.disabled = true;
+        var r = await ctx.sb.from('store_products').update({ status: ligado ? 'coming_soon' : 'link', updated_at: new Date().toISOString() }).eq('code', code);
+        if (r.error) { b.disabled = false; return msg(m, ctx.errText ? ctx.errText(r.error) : r.error.message, 'error'); }
+        aviso = ligado ? [nome(code) + ': link desligado. O endereço do carrinho parou de vender; o pacote ficou como Em breve.', 'ok'] : ['', 'ok', code]; ctx.route();
       }; });
       view.querySelectorAll('[data-deleta]').forEach(function (b) { b.onclick = async function () {
         var code = b.dataset.deleta, m = view.querySelector('#ad-m'), n = usos[code] || 0;

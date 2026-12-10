@@ -506,6 +506,8 @@
     }
     fetch(C.supabaseUrl + '/rest/v1/store_products?select=code,name,name_en,name_es,kind,price_cents,setup_cents,interval,status', H)
       .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }).then(function (rows) {
+        // pacote "Só por link" fica fora do site: só compra quem tem o endereço do carrinho
+        rows = (rows || []).filter(function (p) { return p.status !== 'link'; });
         // pacote oculto ou deletado no Admin não vem na lista: o card dele some do site
         if (rows && rows.length) document.querySelectorAll('.shop-card[data-hide-missing]').forEach(function (card) { card.hidden = !rows.some(function (p) { return p.code === card.getAttribute('data-product'); }); });
         // pacote de fábrica renomeado no Admin: o cartão mostra o nome novo, no idioma da página, e o botão vira "Começar"

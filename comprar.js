@@ -206,7 +206,7 @@
     PACK = { code: p.code, p: p, by: by, socios: saved.socios || 'single', items: [], step: -1, offered: false, yes: [] };
     PACK.sum = cartHtml;
     document.title = name(p.code) + ' | Endeavor Business Hub';
-    if (p.status !== 'active') { app.innerHTML = '<div class="buy">' + cartHtml() + '<section class="portal-card"><p>' + t('soon') + '</p><a class="btn btn--gold" href="index.html?lang=' + L + '#contact">' + t('wait') + '</a></section></div>'; return; }
+    if (p.status !== 'active' && p.status !== 'link') { app.innerHTML = '<div class="buy">' + cartHtml() + '<section class="portal-card"><p>' + t('soon') + '</p><a class="btn btn--gold" href="index.html?lang=' + L + '#contact">' + t('wait') + '</a></section></div>'; return; }
     packageFlow();
   }
   function cartHtml() {

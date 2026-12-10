@@ -47,7 +47,8 @@ export function store(d: StoreDeps) {
     const { data: p } = await admin.from("store_products").select("*").eq("code", code).maybeSingle();
     const sit = p ? (noPortal ? (p.portal_status ?? p.status) : p.status) : null;
     if (!p || sit === "hidden") throw new Fail("not_found", 404);
-    if (sit !== "active") throw new Fail("not_available", 409);
+    // "Só por link" (só pacotes): fora do site, mas quem abre o endereço do carrinho compra
+    if (sit !== "active" && !(sit === "link" && p.kind === "package" && !noPortal)) throw new Fail("not_available", 409);
     guarda(p.code, p);
     return p;
   }

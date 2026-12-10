@@ -1834,6 +1834,8 @@ table.data.ad-compacta .sub { display: inline; margin-left: .5rem; }
 table.data.ad-compacta .ad-duplo input { width: 5.2rem; }
 
 /* Add-ons › Serviços no site: botões do pacote (Salvar, Ocultar, Deletar) e o formulário Novo pacote */
+.ad-link { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ad-link input { flex: 1 1 16rem; min-width: 0; font: inherit; font-size: .85rem; padding: .3rem .5rem; border: 1px solid var(--line, #d5dae3); border-radius: 6px; background: #fff; color: inherit; }
 .ad-pk-bts { display: inline-flex; gap: .3rem; flex-wrap: nowrap; }
 .ad-pk-bts .btn { padding-left: .55rem; padding-right: .55rem; }
 .ad-del { color: #b42318; border-color: #f0c4bf; }

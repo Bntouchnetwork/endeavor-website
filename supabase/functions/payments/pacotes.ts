@@ -28,7 +28,7 @@ export class ErroCarrinho extends Error {}
 /** Monta as linhas do Stripe e os totais. "hoje" = abertura + 1º mês + add-ons de pagamento único. */
 export function montarCarrinho(pacote: string, produtos: Record<string, Produto>, itens: unknown, regras: Regras = PACOTES) {
   const pk = regras[pacote], p = produtos[pacote];
-  if (!pk || !p || p.kind !== "package" || p.status !== "active") throw new ErroCarrinho("not_available");
+  if (!pk || !p || p.kind !== "package" || (p.status !== "active" && p.status !== "link")) throw new ErroCarrinho("not_available");
   const lista = Array.isArray(itens) ? [...new Set(itens.map(String))] : [];
   for (const c of lista) if (!pk.addons.includes(c)) throw new ErroCarrinho("invalid_item");
   const linhas: Linha[] = [];
