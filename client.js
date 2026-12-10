@@ -1022,7 +1022,7 @@
     var res = await Promise.all([
       q(sb.from('invoices').select('id, number, created_at, due_date, paid_at, total_cents, amount_paid_cents, currency, status, invoice_pdf, archive_path, description').eq('client_id', S.client.id).order('created_at', { ascending: false })),
       sb.from('client_services').select('product_code, status, included_in').eq('client_id', S.client.id).neq('status', 'canceled'),
-      sb.from('store_products').select('code, kind, price_cents, member_cents, interval'),
+      sb.from('store_products').select('code, name, kind, price_cents, member_cents, interval'),
       payCall({ action: 'billing_summary', client_id: S.client.id }).catch(function () { return null; })]);
     var rows = res[0], svcs = (res[1] && res[1].data) || [], prods = {}, sum = res[3] || {};
     ((res[2] && res[2].data) || []).forEach(function (p) { prods[p.code] = p; });
@@ -1035,7 +1035,8 @@
     S.openInv = { n: openRows.length, cents: open };
     updateInvBadge();
     // plano: pacote da conta + add-ons mensais contratados à parte
-    var plano = PACOTES_BIL.filter(function (c) { return svcs.some(function (x) { return x.product_code === c; }); })[0], nomeDe = function (c) { var i = window.EStore && EStore.info(c, L); return i ? i.name : c; };
+    Object.keys(prods).forEach(function (c) { if (prods[c].kind === 'package' && PACOTES_BIL.indexOf(c) < 0) PACOTES_BIL.push(c); });   // pacotes criados no Admin
+    var plano = PACOTES_BIL.filter(function (c) { return svcs.some(function (x) { return x.product_code === c; }); })[0], nomeDe = function (c) { var i = window.EStore && EStore.info(c, L); return i ? i.name : (prods[c] && prods[c].name) || c; };
     var pp = plano && prods[plano], base = pp && pp.interval === 'month' ? pp.price_cents : 0, extras = 0, nomesExtras = [];
     svcs.forEach(function (x) { var p = prods[x.product_code]; if (!p || p.kind === 'package' || x.included_in || p.interval !== 'month') return; extras += (plano && p.member_cents != null && p.member_cents < p.price_cents) ? p.member_cents : p.price_cents; nomesExtras.push(nomeDe(x.product_code)); });
     if (!plano && !extras && S.client.monthly_cents) base = S.client.monthly_cents;

@@ -1,0 +1,6 @@
+-- Aplicada no Supabase como "store_custom_packages" (o SQL completo está no histórico de migrações do projeto).
+-- Resumo:
+--   store_products.name        nome do pacote criado em Admin › Add-ons › Serviços no site › Novo pacote
+--   store_products.deleted_at  pacote deletado: some do site, da loja e do admin; o registro fica para as compras antigas
+--   ra_catalog_to_store()      a caixa Ativo de Registered Agent › Serviços não devolve à venda um pacote deletado
+--   client_is_member()         qualquer pacote (kind = 'package') dá o preço de cliente, não só os três de fábrica

@@ -473,8 +473,36 @@
   /* ---------- Hire online: current prices from the catalog (Admin > Pagamentos > Loja) ---------- */
   (function () {
     var C = window.ENDEAVOR_CFG; if (!C || !document.querySelector('[data-price]') || !window.fetch) return;
-    fetch(C.supabaseUrl + '/rest/v1/store_products?select=code,price_cents,setup_cents,interval,status', { headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + C.supabaseKey } })
-      .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    var H = { headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + C.supabaseKey } };
+    var dolar = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 }); };
+    // nome (em inglês, a fonte das traduções) de cada serviço que um pacote criado no Admin pode incluir
+    var SVC = { registered_agent: 'Registered Agent', virtual_address: 'Business Address with Mailing Service', operating_agreement: 'Operating Agreement', bookkeeping: 'Bookkeeping', telefone: 'U.S. business phone number',
+      crm: 'CRM', agenda: 'Online Scheduling', esign: 'Electronic Signature', webmeeting: 'Web Meeting', webinar: 'Live Webinar', whatsapp: 'WhatsApp Manager', sitebuilder: 'Site Builder' };
+    // pacotes criados no Admin › Add-ons: o card é montado aqui, só quando o pacote está À venda
+    function novosPacotes(pk) {
+      var grid = document.querySelector('.pkgs__grid'); if (!grid || !pk.length) return;
+      fetch(C.supabaseUrl + '/rest/v1/store_package_items?select=package_code,product_code&mode=eq.included', H).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (it) {
+        var antes = grid.querySelector('[data-product="pkg_holding"]');
+        pk.forEach(function (p) {
+          if (grid.querySelector('[data-product="' + p.code + '"]')) return;
+          var li = document.createElement('li'); li.className = 'shop-card pkg'; li.setAttribute('data-product', p.code);
+          var feats = ['LLC formation (single member or with partners)', 'EIN (federal tax ID)'].concat(it.filter(function (x) { return x.package_code === p.code && SVC[x.product_code]; }).map(function (x) { return SVC[x.product_code]; }), ['Client Portal to manage your company']);
+          li.innerHTML = '<h3 translate="no"></h3><ul class="shop-card__feats" role="list">' + feats.map(function (f) { return '<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
+            '<p class="pkg__price"><span class="pkg__setup"><span translate="no">' + dolar(p.setup_cents) + '</span> <span class="pkg__unit">setup</span></span><span class="pkg__note">+ monthly subscription</span></p>' +
+            '<a class="btn btn--navy shop-card__cta" href="comprar.html?p=' + p.code + '">Get started <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>';
+          li.querySelector('h3').textContent = p.name;
+          grid.insertBefore(li, antes);
+          // o texto novo entra na lista de traduções e já sai no idioma da página
+          var w = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, null), n;
+          while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest('svg, [translate="no"]')) continue; var e = { node: n, key: n.nodeValue.replace(/\s+/g, ' ').trim(), lead: (n.nodeValue.match(/^\s*/) || [''])[0], trail: (n.nodeValue.match(/\s*$/) || [''])[0] }; textEntries.push(e); n.nodeValue = e.lead + tr(e.key) + e.trail; }
+        });
+      });
+    }
+    fetch(C.supabaseUrl + '/rest/v1/store_products?select=code,name,kind,price_cents,setup_cents,interval,status', H)
+      .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }).then(function (rows) {
+        // pacote oculto ou deletado no Admin não vem na lista: o card dele some do site
+        if (rows && rows.length) document.querySelectorAll('.shop-card[data-hide-missing]').forEach(function (card) { card.hidden = !rows.some(function (p) { return p.code === card.getAttribute('data-product'); }); });
+        novosPacotes((rows || []).filter(function (p) { return p.kind === 'package' && p.name && p.status === 'active'; }));
         (rows || []).forEach(function (p) {
           var card = document.querySelector('.shop-card[data-product="' + p.code + '"]'); if (!card) return;
           var a = card.querySelector('[data-price]'); if (a) a.textContent = '$' + (p.price_cents / 100).toLocaleString('en-US', { minimumFractionDigits: p.price_cents % 100 ? 2 : 0 });

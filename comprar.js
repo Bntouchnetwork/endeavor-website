@@ -188,6 +188,7 @@
   // a lista de extras de cada pacote vem do Admin › Add-ons › Pacotes; se a leitura falhar, vale a lista padrão acima
   var REGRAS = (window.fetch ? fetch(CFG.supabaseUrl + '/rest/v1/store_package_items?select=package_code,product_code,mode', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
     .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      (rows || []).forEach(function (x) { if (!ADDONS[x.package_code]) ADDONS[x.package_code] = []; });
       Object.keys(ADDONS).forEach(function (k) { var meus = (rows || []).filter(function (x) { return x.package_code === k; }); if (meus.length) ADDONS[k] = meus.filter(function (x) { return x.mode === 'extra'; }).map(function (x) { return x.product_code; }); });
       var inc = function (k) { return (rows || []).filter(function (x) { return x.package_code === k && x.mode === 'included'; }).map(function (x) { return x.product_code; }); }, e = inc('pkg_essencial'), c = inc('pkg_completo');
       if (c.length) INCLUDED_EXTRA = c.filter(function (x) { return e.indexOf(x) < 0; });
@@ -262,5 +263,5 @@
   }
 
   // the checkout script expects EStore (store-catalog.js)
-  if (!window.EStore) { var s = document.createElement('script'); s.src = 'store-catalog.js?v=20261208'; s.onload = start; document.head.appendChild(s); } else start();
+  if (!window.EStore) { var s = document.createElement('script'); s.src = 'store-catalog.js?v=20270123'; s.onload = start; document.head.appendChild(s); } else start();
 })();

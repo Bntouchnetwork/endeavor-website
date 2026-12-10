@@ -145,9 +145,11 @@
     var res = await Promise.all([C.q(C.sb.from('store_products').select('*').neq('status', 'hidden').order('sort')), C.q(C.sb.from('client_services').select('*').eq('client_id', cid)),
       C.sb.rpc('client_is_member', { p_client: cid }),
       // o pacote da conta, mesmo quando é vendido só por proposta (escondido na loja)
-      C.sb.from('store_products').select('*').in('code', PACOTES)]);
+      C.sb.from('store_products').select('*').eq('kind', 'package')]);
     var prod = {}; res[0].forEach(function (p) { prod[p.code] = p; });
     ((res[3] && res[3].data) || []).forEach(function (p) { prod[p.code] = p; });
+    // pacotes criados no Admin entram na lista de pacotes, com o nome que veio da tabela
+    Object.keys(prod).forEach(function (c) { var p = prod[c]; if (p.kind !== 'package') return; if (PACOTES.indexOf(c) < 0) PACOTES.push(c); if (p.name && window.EStore && EStore.register) EStore.register(p, []); });
     var by = {}; res[1].forEach(function (x) { if (x.status !== 'canceled') by[x.product_code] = x; });
     var member = !!(res[2] && res[2].data), plan = PACOTES.filter(function (c) { return by[c]; })[0];
     // em Meu plano, só o card do pacote e o que foi contratado à parte (o que é do pacote já está na descrição dele)

@@ -161,8 +161,10 @@
 
     /* ---------- Serviços (catálogo) ---------- */
     if (aba === 'servicos') {
-      var rr = await Promise.all([sb.from('ra_catalog').select('*').order('sort'), sb.from('store_products').select('code, price_cents, setup_cents, interval, status').in('code', ['registered_agent', 'virtual_address', 'pkg_essencial', 'pkg_completo'])]);
-      var cat = rr[0].data || [], sp = rr[1].data || [];
+      var rr = await Promise.all([sb.from('ra_catalog').select('*').order('sort'), sb.from('store_products').select('code, price_cents, setup_cents, interval, status, deleted_at').in('code', ['registered_agent', 'virtual_address', 'pkg_essencial', 'pkg_completo'])]);
+      var sp = rr[1].data || [];
+      // pacote deletado em Add-ons › Serviços no site some também daqui
+      var cat = (rr[0].data || []).filter(function (c) { var p = sp.filter(function (x) { return x.code === c.store_code; })[0]; return !(p && p.deleted_at); });
       body.innerHTML = '<p class="portal-muted">O que a Endeavor vende e por quanto. O custo wholesale nunca aparece para o cliente. Os serviços ligados à loja (Registered Agent, Business Address com Mailing Service e os pacotes Essencial e Completo) usam o preço da loja: o que você digitar aqui é o mesmo preço de Cobrança › Loja, e o site e o portal atualizam na hora. O preço novo vale para as compras novas; quem já assinou continua com o valor contratado. Os outros add-ons mudam de preço em Cobrança › Loja. Neles, a caixa <strong>Ativo</strong> também controla a venda: marcada, o serviço fica À venda no site e no portal, com cobrança de verdade; desmarcada, fica Em breve. O pacote Operacional com Holding não entra aqui: continua por proposta.</p>' +
         '<div class="table-wrap"><table class="data" id="ra-cat"><thead><tr><th>Serviço</th><th class="num">Custo wholesale</th><th class="num">Preço de venda</th><th class="num">Margem</th><th>Cobrança</th><th>No fornecedor</th><th>Ativo</th><th></th></tr></thead><tbody>' + cat.map(function (c) {
           var p = sp.filter(function (x) { return x.code === c.store_code; })[0], pac = !!(p && p.setup_cents), preco = p ? (pac ? p.setup_cents : p.price_cents) : c.retail_cents, mg = preco - c.wholesale_cents;   // pacote: a margem é sobre a abertura

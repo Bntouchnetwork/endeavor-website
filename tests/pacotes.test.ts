@@ -57,3 +57,15 @@ Deno.test("regras dos pacotes vindas do admin (Add-ons > Pacotes)", () => {
   let erro = ""; try { montarCarrinho("pkg_essencial", prod, ["bookkeeping"], r); } catch (e) { erro = (e as Error).message; }
   eq(erro, "invalid_item");
 });
+
+Deno.test("pacote criado no Admin (só existe na tabela)", () => {
+  const r = regrasDe([{ package_code: "pkg_premium_abcd", product_code: "registered_agent", mode: "included" }, { package_code: "pkg_premium_abcd", product_code: "crm", mode: "included" }]);
+  eq(r.pkg_premium_abcd, { incluidos: ["registered_agent", "crm"], addons: [] });
+  eq(r.pkg_essencial, PACOTES.pkg_essencial, "os de fábrica continuam com a regra padrão");
+  const prod: Record<string, Produto> = { pkg_premium_abcd: P("pkg_premium_abcd", "package", 9900, 199900, "month") };
+  const c = montarCarrinho("pkg_premium_abcd", prod, [], r);
+  eq([c.mensal, c.hoje, c.abertura], [9900, 209800, 199900]);
+  // pacote novo não aceita extra no carrinho; pacote sem regra nenhuma não é vendido
+  let erro = ""; try { montarCarrinho("pkg_premium_abcd", prod, ["crm"], r); } catch (e) { erro = (e as Error).message; } eq(erro, "invalid_item");
+  erro = ""; try { montarCarrinho("pkg_outro", { pkg_outro: P("pkg_outro", "package", 100, 100, "month") }, [], r); } catch (e) { erro = (e as Error).message; } eq(erro, "not_available");
+});

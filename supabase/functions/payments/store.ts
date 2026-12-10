@@ -29,7 +29,9 @@ export const PRODUCTS: Record<string, { pt: string; en: string; es: string }> = 
 };
 const ABERTURA = { pt: "abertura", en: "setup", es: "apertura" };
 const L = (l: unknown) => (["pt", "en", "es"].includes(String(l)) ? String(l) as "pt" | "en" | "es" : "pt");
-export const productName = (code: string, lang: string) => (PRODUCTS[code] || { pt: code, en: code, es: code })[L(lang)];
+// pacotes criados no Admin têm o nome na tabela (um nome só, nos três idiomas)
+const CUSTOM: Record<string, string> = {};
+export const productName = (code: string, lang: string) => PRODUCTS[code] ? PRODUCTS[code][L(lang)] : CUSTOM[code] || code;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
@@ -43,7 +45,15 @@ export function store(d: StoreDeps) {
     const sit = p ? (noPortal ? (p.portal_status ?? p.status) : p.status) : null;
     if (!p || sit === "hidden") throw new Fail("not_found", 404);
     if (sit !== "active") throw new Fail("not_available", 409);
+    if (p.name) CUSTOM[p.code] = p.name;
     return p;
+  }
+  // é pacote? (os de fábrica pelo código; os criados no Admin pela tabela, que também traz o nome)
+  async function ehPk(code: string) {
+    if (ehPacote(code)) return true;
+    const { data: p } = await admin.from("store_products").select("kind, name").eq("code", code).maybeSingle();
+    if (p?.name) CUSTOM[code] = p.name;
+    return p?.kind === "package";
   }
   // o que cada pacote inclui e oferece como extra (Admin > Add-ons > Pacotes)
   async function regras() { return regrasDe((await admin.from("store_package_items").select("package_code, product_code, mode")).data as Any); }
@@ -53,7 +63,7 @@ export function store(d: StoreDeps) {
     if (!PK) throw new Fail("stripe_not_configured", 503);
     const p = await product(clean(body.product, 40), !!portal);
     const lang = L(portal ? portal.lang : body.lang);
-    const pacote = ehPacote(p.code);
+    const pacote = p.kind === "package";
     // pacote só pelo site; add-on (ex.: Operating Agreement) só no carrinho do pacote ou no portal
     if (pacote && portal) throw new Fail("not_available", 409);
     if (!pacote && !portal && p.kind === "addon") throw new Fail("not_available", 409);
@@ -61,6 +71,7 @@ export function store(d: StoreDeps) {
     let rg: Awaited<ReturnType<typeof regras>> | null = null;
     if (pacote) {
       rg = await regras();
+      if (!rg[p.code]) throw new Fail("not_available", 409);
       const { data: rows } = await admin.from("store_products").select("*").in("code", [p.code, ...rg[p.code].addons]);
       const by: Record<string, Produto> = {}; (rows || []).forEach((r: Any) => { by[r.code] = r; });
       try { carrinho = montarCarrinho(p.code, by, body.items, rg); } catch (e) { if (e instanceof ErroCarrinho) throw new Fail(e.message, 409); throw e; }
@@ -135,9 +146,9 @@ export function store(d: StoreDeps) {
       .eq("id", orderId).eq("status", "pending").select("*").maybeSingle();
     if (!claimed) return;
     const o = claimed;
-    const pacote = ehPacote(o.product_code);
+    const pacote = await ehPk(o.product_code);
     // tudo o que a compra liga na conta: o pacote, o que ele inclui e os add-ons do carrinho
-    const incl: string[] = !pacote ? [] : Array.isArray(o.options?.incluidos) && o.options.incluidos.length ? o.options.incluidos : (await regras())[o.product_code].incluidos;
+    const incl: string[] = !pacote ? [] : Array.isArray(o.options?.incluidos) && o.options.incluidos.length ? o.options.incluidos : ((await regras())[o.product_code]?.incluidos ?? []);
     const extras: string[] = pacote ? [...incl, ...((o.items || []) as string[])] : [];
     const todos = [o.product_code, ...extras];
     try {
@@ -244,7 +255,7 @@ export function store(d: StoreDeps) {
       await admin.from("admin_events").insert({ kind: "store_cancel", title: `Add-on cancelado: ${productName(code, "pt")}`, body: `Cliente ${clientId}`, link: "#/pagamentos?tab=loja" });
       return { ok: true, now: true };
     }
-    if (ehPacote(code) && cs.stripe_subscription_id) {
+    if (await ehPk(code) && cs.stripe_subscription_id) {
       await stripe("POST", `/subscriptions/${cs.stripe_subscription_id}`, { cancel_at_period_end: true });
       await admin.from("admin_events").insert({ kind: "store_cancel", title: `Cancelamento do pacote pedido: ${productName(code, "pt")}`, body: `Cliente ${clientId}. Conferir registered agent e endereço antes do fim do período.`, link: "#/pagamentos?tab=loja" });
       return { ok: true };

@@ -594,7 +594,9 @@
     var res = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')),
       ctx.q(ctx.sb.from('store_orders').select('*, clients(name)').order('created_at', { ascending: false }).limit(100)),
       ctx.q(ctx.sb.from('client_services').select('*, clients(name, primary_email)').order('started_at', { ascending: false }).limit(300))]);
-    var prods = res[0], orders = res[1], svcs = res[2];
+    // pacote criado no Admin usa o nome da tabela; pacote deletado some da lista de preços (as compras continuam abaixo)
+    res[0].forEach(function (p) { if (p.name && !SP[p.code]) SP[p.code] = p.name + (p.deleted_at ? ' (deletado)' : ''); });
+    var prods = res[0].filter(function (p) { return !p.deleted_at; }), orders = res[1], svcs = res[2];
     var OST = { pending: 'Aguardando pagamento', paid: 'Pago (conta pendente)', fulfilled: 'Pago e conta criada', failed: 'Falhou', expired: 'Expirou' };
     var money = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }); };
     body.innerHTML = '<p class="portal-muted">Os serviços que aparecem na home com o botão de compra. Quem compra paga pelo Stripe, a conta no portal é criada sozinha e o e-mail de acesso sai na hora. "Em breve" mostra o card sem permitir a compra.</p>' +

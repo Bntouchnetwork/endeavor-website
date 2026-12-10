@@ -91,9 +91,26 @@
     info: function (code, lang) { var p = P[code]; return p ? p[L(lang)] : null; },
     money: function (cents) { return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0 }); },
     interval: function (i, lang) { return (INT[L(lang)] || INT.en)[i] || ''; },
+    /* pacote criado no Admin: o nome vem da tabela (um só, nos três idiomas) e a lista "o que inclui" é montada com os serviços incluídos */
+    register: function (row, incluidos) {
+      if (!row || !row.name || (P[row.code] && !P[row.code]._custom)) return;
+      var lead = { en: 'Formation package for your U.S. company.', pt: 'Pacote de abertura da sua empresa nos EUA.', es: 'Paquete de apertura de su empresa en EE. UU.' }, o = { _custom: true };
+      ['en', 'pt', 'es'].forEach(function (l) {
+        var b = P.pkg_essencial[l].feats;
+        o[l] = { name: row.name, lead: lead[l], feats: [b[0], b[1]].concat((incluidos || []).map(function (c) { return P[c] && !P[c]._custom ? P[c][l].name : null; }).filter(Boolean), [b[b.length - 1]]) };
+      });
+      P[row.code] = o;
+    },
     loadCatalog: function (CFG) {
-      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,kind,price_cents,setup_cents,member_cents,category,interval,status,portal_status,sort&order=sort', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
-        .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); });
+      var H = { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } };
+      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,name,kind,price_cents,setup_cents,member_cents,category,interval,status,portal_status,sort&order=sort', H)
+        .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); })
+        .then(function (rows) {
+          var novos = rows.filter(function (r) { return r.kind === 'package' && r.name; });
+          if (!novos.length) return rows;
+          return fetch(CFG.supabaseUrl + '/rest/v1/store_package_items?select=package_code,product_code,mode&mode=eq.included', H).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+            .then(function (it) { novos.forEach(function (n) { window.EStore.register(n, it.filter(function (x) { return x.package_code === n.code; }).map(function (x) { return x.product_code; })); }); return rows; });
+        });
     },
     loadStripe: function () {
       return new Promise(function (res, rej) {

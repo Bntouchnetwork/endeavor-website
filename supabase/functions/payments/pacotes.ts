@@ -14,9 +14,11 @@ export type Regras = Record<string, { incluidos: string[]; addons: string[] }>;
 /** Regras a partir da tabela store_package_items (Admin > Add-ons > Pacotes). Pacote sem linha nenhuma usa a regra padrão. */
 export function regrasDe(rows: { package_code: string; product_code: string; mode: string }[] | null | undefined): Regras {
   const r: Regras = {};
-  for (const k of Object.keys(PACOTES)) {
+  // os dois pacotes de fábrica e qualquer pacote criado no Admin (que só existe na tabela)
+  for (const k of new Set([...Object.keys(PACOTES), ...(rows || []).map((x) => x.package_code)])) {
     const meus = (rows || []).filter((x) => x.package_code === k);
     r[k] = meus.length ? { incluidos: meus.filter((x) => x.mode === "included").map((x) => x.product_code), addons: meus.filter((x) => x.mode === "extra").map((x) => x.product_code) } : PACOTES[k];
+    if (!r[k]) delete r[k];
   }
   return r;
 }
