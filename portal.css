@@ -1843,3 +1843,4 @@ table.data.ad-compacta .ad-duplo input { width: 5.2rem; }
 .ad-pkn-svs label { display: flex; align-items: center; gap: .4rem; font-size: .9rem; }
 #ad-pk-nav { margin: 0; }
 table.data.ad-compacta .ad-linha-pk td:first-child { white-space: nowrap; }
+.ad-pk-cab { display: flex; align-items: center; gap: .8rem; }

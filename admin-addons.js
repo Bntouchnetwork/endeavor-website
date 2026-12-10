@@ -70,7 +70,7 @@
     var todos = vivos(res[0]), prods = todos.filter(function (p) { return p.kind !== 'package'; }), itens = res[1] || [], pk = todos.filter(ehPacote);
     var PKG = pk.map(function (p) { return [p.code, NOMES[p.code] || nome(p.code)]; });
     var modo = function (pc, c) { var i = itens.filter(function (x) { return x.package_code === pc && x.product_code === c; })[0]; return i ? i.mode : ''; };
-    view.innerHTML = CAB('<div class="ad-pg" id="ad-pk-nav"></div>') + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
+    view.innerHTML = CAB('<div class="ad-pk-cab"><div class="ad-pg" id="ad-pk-nav"></div><button class="btn btn--gold" id="ad-pk-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar novo pacote</button></div>') + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
       '<div class="ad-pacotes ad-fit">' + PKG.map(function (k) {
         var p = pk.filter(function (x) { return x.code === k[0]; })[0] || {}, ess = k[0] === 'pkg_essencial';
         return '<section class="portal-card" data-pacote="' + k[0] + '"><div class="ad-pk-top"><div><h2 class="portal-h2" style="margin:0">' + k[1] + '</h2><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'hidden' ? 'Oculto' : 'Em breve') + '</span></div>' +
@@ -83,6 +83,8 @@
           '</tbody></table></div><div class="ad-pk-pe"><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
       '<p class="portal-muted ad-nota">Incluído = ligado sozinho no portal quando o cliente compra. Vale para as compras novas. O texto "o que inclui" do cartão no site é escrito à mão. Web Meeting, Live Webinar e WhatsApp Manager ainda precisam ser liberados na ficha do cliente.</p>';
     var porPag = cabe(42, 570, 3);
+    if (aviso) { msg(view.querySelector('#ad-m'), aviso[0], aviso[1]); aviso = null; }
+    view.querySelector('#ad-pk-new').onclick = function () { novoPacote(ctx, todos); };
     // no computador cabem dois pacotes lado a lado: com mais de dois, os outros ficam nas flechas do topo
     if (window.innerWidth >= 1100 && PKG.length > 2) paginar([].slice.call(view.querySelectorAll('[data-pacote]')), 2, view.querySelector('#ad-pk-nav'));
     view.querySelectorAll('[data-pacote]').forEach(function (sec) {
@@ -122,7 +124,7 @@
   async function lista(view, ctx) {
     var esc = ctx.esc, aba = param('aba') === 'criacoes' ? 'criacoes' : param('aba') === 'config' ? 'config' : 'servicos';
     var chave = function (p, col) { var on = (p[col] || p.status) === 'active'; return '<label class="ad-chave"><input type="checkbox" role="switch" data-venda="' + p.code + '" data-col="' + col + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(nome(p.code)) + (col === 'status' ? ': no site' : ': no portal') + '"> <span>' + (on ? 'À venda' : 'Em breve') + '</span></label>'; };
-    var criar = '<button class="btn btn--ghost" id="ad-pk-new" type="button"' + (aba === 'servicos' ? '' : ' hidden') + '><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Novo pacote</button> <button class="btn btn--gold" id="ad-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar add-on</button>';
+    var criar = '<button class="btn btn--gold" id="ad-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar add-on</button>';
 
     if (aba === 'servicos') {
       var rs = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.sb.rpc('addon_usage_counts')]);
@@ -167,7 +169,6 @@
         if (r.error) { b.disabled = false; return msg(m, r.error.message, 'error'); }
         aviso = [nome(code) + ': deletado. As compras já feitas continuam guardadas.', 'ok']; ctx.route();
       }; });
-      view.querySelector('#ad-pk-new').onclick = function () { novoPacote(ctx, todos); };
       view.querySelectorAll('[data-salva]').forEach(function (b) { b.onclick = async function () {
         var code = b.dataset.salva, m = view.querySelector('#ad-m'), p = prods.filter(function (x) { return x.code === code; })[0], tr = view.querySelector('[data-linha="' + code + '"]');
         if (ehPk(p)) {
@@ -235,7 +236,7 @@
   /* Novo pacote: nome, abertura, mensalidade e os serviços incluídos. Nasce como Em breve; a chave No site põe à venda. */
   function novoPacote(ctx, todos) {
     var esc = ctx.esc, svs = todos.filter(function (p) { return p.kind !== 'package' && p.status !== 'hidden'; });
-    ctx.openOverlay('<h2 id="pkn-t">Novo pacote</h2><form id="pkn-f" class="portal-form" novalidate>' +
+    ctx.openOverlay('<h2 id="pkn-t">Criar novo pacote</h2><form id="pkn-f" class="portal-form" novalidate>' +
       '<div class="field"><label for="pkn-n">Nome do pacote</label><input id="pkn-n" name="n" required minlength="2" maxlength="80" placeholder="Ex.: Pacote Premium" autocomplete="off"></div>' +
       '<div class="ad-pkn-precos"><div class="field"><label for="pkn-s">Abertura (US$)</label><input id="pkn-s" name="s" type="number" min="0" step="0.01" required></div>' +
       '<div class="field"><label for="pkn-m">Mensalidade (US$)</label><input id="pkn-m" name="m" type="number" min="0" step="0.01" required></div></div>' +
@@ -262,7 +263,7 @@
       var ri = await ctx.sb.from('store_package_items').insert(inc.map(function (c) { return { package_code: code, product_code: c, mode: 'included' }; }));
       if (ri.error) { await ctx.sb.from('store_products').delete().eq('code', code); bt.disabled = false; return msg(m, ri.error.message, 'error'); }
       NOMEDB[code] = n;
-      aviso = [n + ': pacote criado, como Em breve. Está nas últimas linhas da tabela; para vender, ligue a chave No site. A lista de serviços se muda na aba Pacotes.', 'ok'];
+      aviso = [n + ': pacote criado, como Em breve. Para vender, ligue a chave No site em Serviços no site (últimas linhas da tabela). A lista de serviços se muda aqui na aba Pacotes.', 'ok'];
       ctx.closeOverlay(); ctx.route();
     };
   }
