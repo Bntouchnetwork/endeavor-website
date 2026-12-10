@@ -37,6 +37,8 @@
   function ehPacote(p) { return p.kind === 'package' && p.code !== 'pkg_holding'; }
   // nome do pacote em inglês e espanhol: o da tabela ou, nos pacotes de fábrica, o que o site já usa
   function nomeEm(p, l) { if (p['name_' + l]) return p['name_' + l]; if (p.name) return ''; var i = window.EStore && EStore.info(p.code, l); return (i && i.name) || ''; }
+  // tradução automática do nome (IA): devolve {en, es}; se a IA falhar, devolve null e quem chamou avisa
+  async function traduz(ctx, nomePt) { try { var r = await call(ctx, { action: 'translate_name', name: nomePt }); return r && r.en && r.es ? r : null; } catch (e) { return null; } }
   function vivos(rows) { rows = (rows || []).filter(function (p) { return !p.deleted_at; }); rows.forEach(function (p) { if (p.name) NOMEDB[p.code] = p.name; }); return rows; }
 
   async function render(view, ctx) {
@@ -77,7 +79,7 @@
         var p = pk.filter(function (x) { return x.code === k[0]; })[0] || {}, ess = k[0] === 'pkg_essencial';
         return '<section class="portal-card" data-pacote="' + k[0] + '"><h2 class="sr-only">' + esc(k[1]) + '</h2><div class="ad-pk-top">' +
           '<form class="ad-pk-preco" data-preco="' + k[0] + '" novalidate><label class="ad-pk-nome">Nome (português) <input type="text" name="n" maxlength="80" value="' + esc(k[1]) + '" autocomplete="off"></label>' +
-          '<label class="ad-pk-nome">Inglês <input type="text" name="ne" maxlength="80" value="' + esc(nomeEm(p, 'en')) + '" autocomplete="off" lang="en"></label><label class="ad-pk-nome">Espanhol <input type="text" name="nes" maxlength="80" value="' + esc(nomeEm(p, 'es')) + '" autocomplete="off" lang="es"></label>' +
+          '<label class="ad-pk-nome">Inglês (a IA traduz) <input type="text" name="ne" maxlength="80" value="' + esc(nomeEm(p, 'en')) + '" autocomplete="off" lang="en"></label><label class="ad-pk-nome">Espanhol (a IA traduz) <input type="text" name="nes" maxlength="80" value="' + esc(nomeEm(p, 'es')) + '" autocomplete="off" lang="es"></label>' +
           '<label class="ad-pk-q">Abertura (US$) <input type="number" min="0" step="0.01" name="s" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label>Mensal (US$) <input type="number" min="0" step="0.01" name="m" value="' + ((p.price_cents || 0) / 100).toFixed(2) + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar</button></form></div>' +
           '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Incluído</th>' + (ess ? '<th>Extra no carrinho</th>' : '') + '</tr></thead><tbody>' + prods.map(function (a) {
             var md = modo(k[0], a.code), anual = a.interval === 'year', esc0 = a.status === 'hidden';
@@ -106,13 +108,25 @@
         if (mudouNome && todos.some(function (x) { return x.kind === 'package' && x.code !== code && nome(x.code).toLowerCase() === novoNome.toLowerCase(); })) return msg(m, 'Já existe um pacote com este nome.', 'error');
         if (!u.price_cents) return msg(m, 'Preencha a mensalidade do pacote.', 'error');
         if (!mudouNome && !mudouPreco) return msg(m, 'Nada mudou.', 'info');
+        // o português mudou: a IA traduz o que você não escreveu à mão (campo em branco ou ainda com a tradução antiga)
+        var bt0 = f.querySelector('button'), semTrad = false;
+        if (novoNome !== antigo) {
+          var pedeEn = !en || en === nomeEm(p, 'en'), pedeEs = !es || es === nomeEm(p, 'es');
+          if (pedeEn || pedeEs) {
+            bt0.disabled = true; bt0.textContent = 'Traduzindo…';
+            var tr0 = await traduz(ctx, novoNome);
+            bt0.disabled = false; bt0.textContent = 'Salvar';
+            if (tr0) { if (pedeEn) { en = tr0.en; f.ne.value = en; } if (pedeEs) { es = tr0.es; f.nes.value = es; } }
+            else { semTrad = true; if (pedeEn) { en = ''; f.ne.value = ''; } if (pedeEs) { es = ''; f.nes.value = ''; } }
+          }
+        }
         if (mudouNome) { u.name = novoNome; u.name_en = en || null; u.name_es = es || null; }
         if (p.status === 'active' && !window.confirm(antigo + ':' + (mudouNome ? ' mudar o nome para "' + novoNome + '"' + (en || es ? ' (' + [en, es].filter(Boolean).join(' / ') + ')' : '') : '') + (mudouNome && mudouPreco ? ' e' : '') + (mudouPreco ? ' mudar para ' + money(u.setup_cents) + ' de abertura + ' + money(u.price_cents) + ' por mês' : '') + '?\n\nO pacote está à venda: a mudança aparece no site na hora' + (mudouPreco ? ' e o preço novo vale para as compras novas.' : '.'))) return;
         var r = await ctx.sb.from('store_products').update(u).eq('code', code);
         if (r.error) return msg(m, r.error.message, 'error');
         p.setup_cents = u.setup_cents; p.price_cents = u.price_cents;
         if (mudouNome) { p.name = novoNome; p.name_en = en || null; p.name_es = es || null; NOMEDB[code] = novoNome; sec.querySelector('h2').textContent = novoNome; }
-        msg(m, novoNome + ':' + (mudouNome ? ' nome salvo.' + (en && es ? '' : ' Sem ' + (!en && !es ? 'inglês e espanhol' : !en ? 'inglês' : 'espanhol') + ', esse idioma mostra o nome em português.') : '') + (mudouPreco ? ' preço salvo. O site já mostra ' + money(u.setup_cents) + ' + ' + money(u.price_cents) + '/mês.' : ''), 'ok');
+        msg(m, novoNome + ':' + (mudouNome ? ' nome salvo' + (en || es ? ' (' + [en, es].filter(Boolean).join(' / ') + ').' : '.') + (semTrad ? ' A IA não conseguiu traduzir agora: escreva o inglês e o espanhol à mão ou salve de novo em instantes.' : en && es ? '' : ' Sem ' + (!en && !es ? 'inglês e espanhol' : !en ? 'inglês' : 'espanhol') + ', esse idioma mostra o nome em português.') : '') + (mudouPreco ? ' preço salvo. O site já mostra ' + money(u.setup_cents) + ' + ' + money(u.price_cents) + '/mês.' : ''), 'ok');
       };
       sec.querySelector('[data-salvar]').onclick = async function () {
         var b = this, code = sec.dataset.pacote, m = view.querySelector('#ad-m'), linhas = [];
@@ -249,12 +263,12 @@
     var esc = ctx.esc, svs = todos.filter(function (p) { return p.kind !== 'package' && p.status !== 'hidden'; });
     ctx.openOverlay('<h2 id="pkn-t">Criar novo pacote</h2><form id="pkn-f" class="portal-form" novalidate>' +
       '<div class="ad-pkn-nomes"><div class="field"><label for="pkn-n">Nome (português)</label><input id="pkn-n" name="n" required minlength="2" maxlength="80" placeholder="Ex.: Pacote Premium" autocomplete="off"></div>' +
-      '<div class="field"><label for="pkn-ne">Nome em inglês</label><input id="pkn-ne" name="ne" maxlength="80" placeholder="Ex.: Premium Package" autocomplete="off" lang="en"></div>' +
-      '<div class="field"><label for="pkn-nes">Nome em espanhol</label><input id="pkn-nes" name="nes" maxlength="80" placeholder="Ex.: Paquete Premium" autocomplete="off" lang="es"></div></div>' +
+      '<div class="field"><label for="pkn-ne">Nome em inglês</label><input id="pkn-ne" name="ne" maxlength="80" placeholder="Em branco, a IA traduz" autocomplete="off" lang="en"></div>' +
+      '<div class="field"><label for="pkn-nes">Nome em espanhol</label><input id="pkn-nes" name="nes" maxlength="80" placeholder="Em branco, a IA traduz" autocomplete="off" lang="es"></div></div>' +
       '<div class="ad-pkn-precos"><div class="field"><label for="pkn-s">Abertura (US$)</label><input id="pkn-s" name="s" type="number" min="0" step="0.01" required></div>' +
       '<div class="field"><label for="pkn-m">Mensalidade (US$)</label><input id="pkn-m" name="m" type="number" min="0" step="0.01" required></div></div>' +
       '<fieldset class="ad-pkn-svs"><legend>Serviços incluídos</legend>' + svs.map(function (p) { return '<label><input type="checkbox" name="i" value="' + p.code + '"> ' + esc(nome(p.code)) + '</label>'; }).join('') + '</fieldset>' +
-      '<p class="portal-muted" style="font-size:.85rem">O pacote nasce como Em breve, fora do site. Para vender, ligue a chave No site. Sem o nome em inglês ou espanhol, esse idioma mostra o nome em português. O cartão no site lista a abertura da LLC, o EIN e os serviços marcados.</p>' +
+      '<p class="portal-muted" style="font-size:.85rem">O pacote nasce como Em breve, fora do site. Para vender, ligue a chave No site. Escreva o nome só em português: a IA traduz para inglês e espanhol ao criar, e você pode corrigir depois na aba Pacotes. O cartão no site lista a abertura da LLC, o EIN e os serviços marcados.</p>' +
       '<div id="pkn-m2" hidden></div><div class="portal-btn-row"><button class="btn btn--gold" type="submit">Criar pacote</button><button class="btn btn--ghost" type="button" id="pkn-c">Cancelar</button></div></form>', true);
     var f = document.getElementById('pkn-f'), m = document.getElementById('pkn-m2');
     document.getElementById('pkn-c').onclick = ctx.closeOverlay;
@@ -273,12 +287,14 @@
       var code = 'pkg_' + (slug ? slug + '_' : '') + rnd, bt = f.querySelector('[type=submit]');
       var ordem = Math.min(9, Math.max.apply(null, [3].concat(todos.filter(function (p) { return p.kind === 'package'; }).map(function (p) { return p.sort || 0; }))) + 1);
       bt.disabled = true;
+      var semTrad = false;
+      if (!en || !es) { bt.textContent = 'Traduzindo…'; var tr0 = await traduz(ctx, n); bt.textContent = 'Criar pacote'; if (tr0) { en = en || tr0.en; es = es || tr0.es; } else semTrad = true; }
       var r = await ctx.sb.from('store_products').insert({ code: code, name: n, name_en: en || null, name_es: es || null, kind: 'package', category: 'empresa', interval: 'month', price_cents: num(f.m.value), setup_cents: num(f.s.value), status: 'coming_soon', portal_status: 'hidden', sort: ordem });
       if (r.error) { bt.disabled = false; return msg(m, r.error.message, 'error'); }
       var ri = await ctx.sb.from('store_package_items').insert(inc.map(function (c) { return { package_code: code, product_code: c, mode: 'included' }; }));
       if (ri.error) { await ctx.sb.from('store_products').delete().eq('code', code); bt.disabled = false; return msg(m, ri.error.message, 'error'); }
       NOMEDB[code] = n;
-      aviso = [n + ': pacote criado, como Em breve. Para vender, ligue a chave No site em Serviços no site (últimas linhas da tabela). A lista de serviços se muda aqui na aba Pacotes.', 'ok'];
+      aviso = [n + ': pacote criado' + (en || es ? ' (' + [en, es].filter(Boolean).join(' / ') + ')' : '') + ', como Em breve.' + (semTrad ? ' A IA não conseguiu traduzir o nome agora: preencha o inglês e o espanhol aqui no topo do pacote.' : '') + ' Para vender, ligue a chave No site em Serviços no site (últimas linhas da tabela). A lista de serviços se muda aqui na aba Pacotes.', 'ok'];
       ctx.closeOverlay(); ctx.route();
     };
   }

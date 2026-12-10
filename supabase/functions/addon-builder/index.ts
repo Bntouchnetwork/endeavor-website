@@ -5,7 +5,7 @@
 // Regras: nada vai para o site sem aprovação; áreas sensíveis pedem confirmação digitada; limites de custo do Hub AI.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { hubExecute, hubOn, parseJsonLoose } from "../_shared/hub-ai.ts";
+import { hubExecute, hubJson, hubOn, parseJsonLoose } from "../_shared/hub-ai.ts";
 import { chaveIgual, classificar, limparArquivos, limparPlano, podePublicar, ramo, situacaoCusto } from "./regras.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -201,6 +201,19 @@ async function admin(req: Request, body: Any) {
     falta.push("No GitHub (repositório do site › Settings › Secrets and variables › Actions): segredos ANTHROPIC_API_KEY e ENDEAVOR_HOOK_KEY; variável ADDONS_HOOK_URL = https://onaewjlozioderwlvgfm.supabase.co/functions/v1/addon-builder");
     falta.push("Para a prévia com link: segredo GCP_SA_KEY e variável PREVIEW_FIREBASE_PROJECT (projeto Firebase só para prévias). Sem isso, a prévia é a lista de mudanças no GitHub");
     return { ai: hubOn(), github: !!GH_TOKEN, hook: !!HOOK_KEY, workflow, repo: REPO, limites: lim, gasto_mes: gasto, situacao: situacaoCusto(gasto, lim.mes, lim.alerta), falta };
+  }
+  // Add-ons › Pacotes: o admin escreve o nome do pacote em português e a IA devolve o nome em inglês e em espanhol
+  if (a === "translate_name") {
+    const limpa = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const nome = limpa(body.name);
+    if (nome.length < 2) throw new Fail("invalid_name");
+    if (!hubOn()) throw new Fail("ai_not_configured", 503);
+    let out: Any;
+    try { out = await hubJson({ agent: "name-translator", input: nome, userId: "admin-store", idempotencyKey: `endeavor-pkgname-${crypto.randomUUID()}`, task: "name_translation", maxOutputTokens: 200, timeoutMs: 30_000, meter: { agent: "name-translator" } }); }
+    catch (e) { console.error("translate_name", e); throw new Fail("ai_error", 502); }
+    const en = limpa(out?.en), es = limpa(out?.es);
+    if (en.length < 2 || es.length < 2) throw new Fail("ai_error", 502);
+    return { en, es };
   }
   if (a === "limits_save") {
     const tarefa = Number(body.task_cap), mes = Number(body.monthly_cap);
