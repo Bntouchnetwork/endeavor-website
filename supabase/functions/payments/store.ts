@@ -3,7 +3,7 @@
 // automatically: client + owner login + the contracted service. The access e-mail (create password, authenticator steps,
 // portal link and "forgot my password") goes out right after the payment.
 import { sendMail } from "./access-mail.ts";
-import { ErroCarrinho, ehPacote, montarCarrinho, precoCliente, type Produto, regrasDe } from "./pacotes.ts";
+import { coberto, ErroCarrinho, ehPacote, montarCarrinho, precoCliente, type Produto, regrasDe } from "./pacotes.ts";
 
 type Any = any; // deno-lint-ignore no-explicit-any
 export type StoreDeps = {
@@ -12,7 +12,7 @@ export type StoreDeps = {
   Fail: new (code: string, status?: number, detail?: string) => Error;
   sendAccess: (email: string, page: string, lang: string, o: Any) => Promise<string>;
   syncInvoice: (inv: Any) => Promise<Any>;
-  ensureIntake?: (clientId: string, proposalId: string | null, lang: string, resend: boolean) => Promise<Any>;
+  ensureIntake?: (clientId: string, proposalId: string | null, lang: string, resend: boolean, companyId?: string | null) => Promise<Any>;
 };
 
 export const PRODUCTS: Record<string, { pt: string; en: string; es: string }> = {
@@ -45,7 +45,8 @@ export function store(d: StoreDeps) {
   // a venda tem duas chaves (Admin > Add-ons): status vale para o site, portal_status para o portal do cliente
   async function product(code: string, noPortal = false) {
     const { data: p } = await admin.from("store_products").select("*").eq("code", code).maybeSingle();
-    const sit = p ? (noPortal ? (p.portal_status ?? p.status) : p.status) : null;
+    // pacote só tem a chave do site (também quando o cliente abre outra empresa pelo portal)
+    const sit = p ? (noPortal && p.kind !== "package" ? (p.portal_status ?? p.status) : p.status) : null;
     if (!p || sit === "hidden") throw new Fail("not_found", 404);
     // "Só por link" (só pacotes): fora do site, mas quem abre o endereço do carrinho compra
     if (sit !== "active" && !(sit === "link" && p.kind === "package" && !noPortal)) throw new Fail("not_available", 409);
@@ -58,6 +59,25 @@ export function store(d: StoreDeps) {
     guarda(code, p);
     return ehPacote(code) || p?.kind === "package";
   }
+  // Serviços por empresa: uma linha sem empresa (compras antigas) vale para a primeira empresa da conta
+  async function primeiraEmpresa(clientId: string): Promise<string | null> {
+    const { data } = await admin.from("companies").select("id").eq("client_id", clientId).order("created_at").limit(1);
+    return data?.[0]?.id ?? null;
+  }
+  async function temNaEmpresa(clientId: string, code: string, companyId: string | null) {
+    const { data } = await admin.from("client_services").select("company_id").eq("client_id", clientId).eq("product_code", code).in("status", ["active", "past_due"]);
+    return coberto((data || []) as Any[], companyId, await primeiraEmpresa(clientId));
+  }
+  // grava as linhas de serviço: atualiza a da mesma empresa (ou a sem empresa) e cria a que faltar
+  async function gravaServicos(rows: Any[]) {
+    for (const r of rows) {
+      let q = admin.from("client_services").select("id").eq("client_id", r.client_id).eq("product_code", r.product_code);
+      q = r.company_id ? q.eq("company_id", r.company_id) : q.is("company_id", null);
+      const { data: ex } = await q.limit(1);
+      const res = ex?.[0] ? await admin.from("client_services").update(r).eq("id", ex[0].id) : await admin.from("client_services").insert(r);
+      if (res.error) throw new Error(res.error.message);
+    }
+  }
   // o que cada pacote inclui e oferece como extra (Admin > Add-ons > Pacotes)
   async function regras() { return regrasDe((await admin.from("store_package_items").select("package_code, product_code, mode")).data as Any); }
 
@@ -67,8 +87,9 @@ export function store(d: StoreDeps) {
     const p = await product(clean(body.product, 40), !!portal);
     const lang = L(portal ? portal.lang : body.lang);
     const pacote = p.kind === "package";
-    // pacote só pelo site; add-on (ex.: Operating Agreement) só no carrinho do pacote ou no portal
-    if (pacote && portal) throw new Fail("not_available", 409);
+    // pacote pelo site; pelo portal, só para abrir outra empresa na mesma conta (Minhas empresas › Adicionar nova empresa)
+    const novaEmpresa = pacote && portal ? clean(body.new_company, 160) : "";
+    if (pacote && portal && novaEmpresa.length < 2) throw new Fail(body.new_company === undefined ? "not_available" : "invalid_company", 409);
     if (!pacote && !portal && p.kind === "addon") throw new Fail("not_available", 409);
     let carrinho: ReturnType<typeof montarCarrinho> | null = null, preco = p.price_cents;
     let rg: Awaited<ReturnType<typeof regras>> | null = null;
@@ -77,15 +98,25 @@ export function store(d: StoreDeps) {
       if (!rg[p.code]) throw new Fail("not_available", 409);
       const { data: rows } = await admin.from("store_products").select("*").in("code", [p.code, ...rg[p.code].addons]);
       const by: Record<string, Produto> = {}; (rows || []).forEach((r: Any) => { by[r.code] = r; });
-      try { carrinho = montarCarrinho(p.code, by, body.items, rg); } catch (e) { if (e instanceof ErroCarrinho) throw new Fail(e.message, 409); throw e; }
+      try { carrinho = montarCarrinho(p.code, by, portal ? [] : body.items, rg); } catch (e) { if (e instanceof ErroCarrinho) throw new Fail(e.message, 409); throw e; }
     }
     let o: Any;
-    if (portal) {
-      const { data: has } = await admin.rpc("client_has_service", { p_client: portal.clientId, p_code: p.code });
-      if (has) throw new Fail("already_active", 409);
+    if (portal && carrinho) {
+      // empresa nova na mesma conta: o pacote sozinho (os add-ons entram depois, por empresa)
+      o = { product_code: p.code, email: portal.email, name: portal.name || portal.email, lang, client_id: portal.clientId, source: "portal", amount_cents: carrinho.hoje, company: novaEmpresa,
+        items: [], setup_cents: carrinho.abertura, monthly_cents: carrinho.mensal, options: { socios: body.socios === "multi" ? "multi" : "single", incluidos: rg ? rg[p.code].incluidos : [], nova_empresa: true } };
+    } else if (portal) {
+      // add-on por empresa: o dono escolhe a empresa; com uma empresa só, é ela
+      const { data: cos } = await admin.from("companies").select("id").eq("client_id", portal.clientId).order("created_at");
+      const ids = (cos || []).map((c: Any) => c.id as string);
+      let companyId: string | null = body.company_id ? String(body.company_id) : null;
+      if (companyId && !ids.includes(companyId)) throw new Fail("forbidden", 403);
+      if (!companyId && ids.length > 1) throw new Fail("company_required", 400);
+      if (!companyId) companyId = ids[0] ?? null;
+      if (await temNaEmpresa(portal.clientId, p.code, companyId)) throw new Fail("already_active", 409);
       const { data: membro } = await admin.rpc("client_is_member", { p_client: portal.clientId });
       preco = precoCliente(p, !!membro);
-      o = { product_code: p.code, email: portal.email, name: portal.name || portal.email, lang, client_id: portal.clientId, source: "portal", amount_cents: preco };
+      o = { product_code: p.code, email: portal.email, name: portal.name || portal.email, lang, client_id: portal.clientId, source: "portal", amount_cents: preco, company_id: companyId };
     } else {
       const name = clean(body.name, 120), email = clean(body.email, 254).toLowerCase(), phone = clean(body.phone, 40), company = clean(body.company, 160);
       if (name.length < 2) throw new Fail("invalid_name");
@@ -114,7 +145,7 @@ export function store(d: StoreDeps) {
       product_data: { name: `${productName(code, lang)}${setup ? " (" + ABERTURA[lang] + ")" : ""} · Endeavor Business Hub`, metadata: { product: code, setup: setup ? "1" : "0" } }, ...(rec ? { recurring: { interval: "month" } } : {}) } });
     const lineItems = carrinho ? carrinho.linhas.map((l) => line(l.code, l.cents, l.recorrente, !!l.abertura))
       : [{ quantity: 1, price_data: { currency: p.currency || "usd", unit_amount: preco, product_data: { name: `${label} · Endeavor Business Hub`, metadata: { product: p.code } }, ...(recurring ? { recurring: { interval: p.interval } } : {}) } }];
-    const ret = portal ? `${SITE}/client.html?lang=${lang}#/servicos?order=${order.id}` : `${SITE}/comprar.html?lang=${lang}&o=${order.id}&session_id={CHECKOUT_SESSION_ID}`;
+    const ret = portal ? `${SITE}/client.html?lang=${lang}#/${carrinho ? "companies" : "servicos"}?order=${order.id}` : `${SITE}/comprar.html?lang=${lang}&o=${order.id}&session_id={CHECKOUT_SESSION_ID}`;
     const session = await stripe("POST", "/checkout/sessions", {
       ui_mode: "embedded", mode: recurring ? "subscription" : "payment",
       line_items: lineItems,
@@ -170,6 +201,14 @@ export function store(d: StoreDeps) {
       } else if (s.customer) {
         await admin.from("clients").update({ stripe_customer_id: s.customer }).eq("id", clientId).is("stripe_customer_id", null);
       }
+      // empresa nova pedida pelo portal: nasce em Minhas empresas, em formação, e os serviços do pacote ficam ligados a ela
+      let companyId: string | null = o.company_id || null;
+      if (pacote && o.options?.nova_empresa && o.client_id) {
+        const { data: co, error: eCo } = await admin.from("companies").insert({ client_id: clientId, legal_name: String(o.company || "Nova empresa (em formação)").slice(0, 200), status: "in_formation", entity_type: "llc_foreign", state: "FL" }).select("id").single();
+        if (eCo) throw new Error(eCo.message);
+        companyId = co.id;
+        await admin.from("store_orders").update({ company_id: companyId }).eq("id", o.id);
+      }
       // quem abre a empresa com a Endeavor passa a ter o portal completo (empresa, documentos, prazos)
       if (pacote && !newAccount) await admin.from("clients").update({ portal_kind: "full" }).eq("id", clientId);
       if (s.customer) { try { await stripe("POST", `/customers/${s.customer}`, { metadata: { client_id: clientId } }); } catch { /* metadata only */ } }
@@ -189,13 +228,22 @@ export function store(d: StoreDeps) {
           } catch (e) { console.error("store sub items", e); }
         }
         const agora = new Date().toISOString(), inc = incl;
-        const rows = todos.map((code) => ({ client_id: clientId, product_code: code, status: "active", order_id: o.id, started_at: agora, canceled_at: null,
+        const rows = todos.map((code) => ({ client_id: clientId, product_code: code, company_id: companyId, status: "active", order_id: o.id, started_at: agora, canceled_at: null,
           stripe_subscription_id: code === "operating_agreement" && !inc.includes(code) ? null : (s.subscription || null),
           included_in: inc.includes(code) ? o.product_code : null, stripe_item_id: code !== o.product_code && !inc.includes(code) ? (itemDe[code] || null) : null }));
-        const { error: eSv } = await admin.from("client_services").upsert(rows, { onConflict: "client_id,product_code" });
-        if (eSv) throw new Error(eSv.message);
-        // abertura: o questionário da empresa sai na hora (mesmo fluxo das propostas)
-        if (d.ensureIntake) { try { await d.ensureIntake(clientId!, null, o.lang, false); } catch (e) { console.error("store intake", e); } }
+        await gravaServicos(rows);
+        // abertura: o questionário da empresa sai na hora (mesmo fluxo das propostas); a compra fica ligada à empresa do questionário
+        if (d.ensureIntake) {
+          try {
+            const qi: Any = await d.ensureIntake(clientId!, null, o.lang, false, companyId);
+            if (!companyId && qi?.company_id) {
+              const { data: ja } = await admin.from("client_services").select("product_code").eq("client_id", clientId).eq("company_id", qi.company_id);
+              const tem = new Set((ja || []).map((x: Any) => x.product_code));
+              for (const code of todos) if (!tem.has(code)) await admin.from("client_services").update({ company_id: qi.company_id }).eq("client_id", clientId).eq("product_code", code).eq("order_id", o.id).is("company_id", null);
+              await admin.from("store_orders").update({ company_id: qi.company_id }).eq("id", o.id);
+            }
+          } catch (e) { console.error("store intake", e); }
+        }
         // cartão de abertura no CRM do Admin: o comprador entra (ou é atualizado) como cliente, com o que comprou
         try {
           const quando = new Date().toISOString().slice(0, 10), addons = ((o.items || []) as string[]).map((c) => productName(c, "pt")).join(", ");
@@ -207,7 +255,7 @@ export function store(d: StoreDeps) {
         if (todos.includes("bookkeeping")) await admin.from("admin_events").insert({ kind: "store_purchase", title: `Ligar o bookkeeping: ${o.company || o.name}`, body: "Veio no pacote de abertura. Ligar na empresa assim que ela for aberta.", link: "#/clientes" });
         if (todos.includes("telefone")) await admin.from("admin_events").insert({ kind: "store_purchase", title: `Liberar a Telefonia: ${o.company || o.name}`, body: "Veio no pacote de abertura. Liberar na ficha do cliente › Telefonia e propor o número.", link: "#/telefonia?aba=numeros" });
       } else {
-        await admin.from("client_services").upsert({ client_id: clientId, product_code: o.product_code, status: "active", stripe_subscription_id: s.subscription || null, order_id: o.id, started_at: new Date().toISOString(), canceled_at: null }, { onConflict: "client_id,product_code" });
+        await gravaServicos([{ client_id: clientId, product_code: o.product_code, company_id: companyId, status: "active", stripe_subscription_id: s.subscription || null, order_id: o.id, started_at: new Date().toISOString(), canceled_at: null }]);
         if (o.product_code === "telefone") await admin.from("admin_events").insert({ kind: "store_purchase", title: `Liberar a Telefonia: ${o.company || o.name}`, body: "Contratou o telefone. Liberar na ficha do cliente › Telefonia e propor o número.", link: "#/telefonia?aba=numeros" });
       }
       await admin.from("store_orders").update({ status: "fulfilled", client_id: clientId, fulfilled_at: new Date().toISOString(), error: null }).eq("id", o.id);
@@ -247,8 +295,12 @@ export function store(d: StoreDeps) {
   }
 
   // the owner cancels a tool from the portal: the subscription ends at the end of the paid period
-  async function cancel(clientId: string, code: string) {
-    const { data: cs } = await admin.from("client_services").select("*").eq("client_id", clientId).eq("product_code", code).maybeSingle();
+  async function cancel(clientId: string, code: string, serviceId = "") {
+    // com serviços por empresa, a tela manda a linha exata; sem ela, vale a mais antiga ainda ativa
+    let qc = admin.from("client_services").select("*").eq("client_id", clientId).neq("status", "canceled");
+    qc = /^[0-9a-f-]{36}$/i.test(serviceId) ? qc.eq("id", serviceId) : qc.eq("product_code", code);
+    const cs = ((await qc.order("started_at").limit(1)).data || [])[0] as Any;
+    if (cs) code = cs.product_code;
     if (!cs || cs.status === "canceled") throw new Fail("not_found", 404);
     if (cs.included_in) throw new Fail("included_in_package", 409);
     if (cs.stripe_item_id) {
@@ -284,5 +336,12 @@ export function store(d: StoreDeps) {
     return { ok: true };
   }
 
-  return { checkout, status, fulfill, subscriptionChanged, cancel, request };
+  // link do questionário de abertura de uma empresa em formação (para o dono, dentro do portal)
+  async function intakeLink(clientId: string, companyId: string) {
+    const { data: q } = await admin.from("intake_requests").select("token, language, status").eq("client_id", clientId).eq("company_id", companyId).neq("status", "closed").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (!q) throw new Fail("not_found", 404);
+    return { url: `${SITE}/intake.html?t=${q.token}&lang=${q.language}`, status: q.status };
+  }
+
+  return { checkout, status, fulfill, subscriptionChanged, cancel, request, intakeLink };
 }

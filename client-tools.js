@@ -31,7 +31,7 @@
       copyLink: 'Copy link', resend: 'E-mail again', viewDoc: 'View', signedDoc: 'Signed copy', voidQ: 'Withdraw this document? The signing link stops working.', voidB: 'Withdraw', mailed: 'E-mail sent to {e}.', docSent: 'Document sent', docSentMail: 'The signing link was sent to {e}.', docSentLink: 'Document created. Copy the link and send it to the signer.', backList: 'Back to the list',
       bk_lead: 'Endeavor keeps your books with AI. You connect your accounts; our team categorizes the transactions and publishes your monthly reports.', bk_how: 'How it works', bk_s1: 'Connect your business bank accounts and credit cards below (read-only access through Stripe or Plaid).', bk_s2: 'Our team reviews and categorizes every transaction, with AI suggestions.', bk_s3: 'Each month you get Profit and Loss, Balance Sheet and Cash Flow under Financial Reports.', bk_s4: 'Invite your accountant under Collaborators to see the reports.',
       bk_bank: 'Connect bank account', bk_card: 'Connect credit card', bk_accounts: 'Connected accounts', bk_none: 'No accounts connected yet.', bk_tx: 'Transactions received', bk_review: 'Being reviewed by Endeavor', bk_sync: 'Last update', bk_off: 'Bank connection is being set up by Endeavor. Please try again later or write to support@endeavorbiz.com.', bk_done: 'Connected. {n} transactions imported; new ones arrive automatically.', bk_reports: 'Financial reports', bk_invite: 'Invite my accountant', bk_noCo: 'Endeavor is setting up your company for bookkeeping. Please check back soon.',
-      k_checking: 'checking', k_savings: 'savings', k_credit_card: 'credit card', k_other: 'account', loading: 'Loading…', close: 'Close', generic: 'Something went wrong. Please try again.'
+      k_checking: 'checking', k_savings: 'savings', k_credit_card: 'credit card', k_other: 'account', buyOther: 'Add for another company', ra_more: 'Order for another company or state', forCo: 'For which company?', cont: 'Continue', co_label: 'Company', ra_state: 'State of registration', ra_kind: 'What do you need?', ra_new: 'New service', ra_change: 'Change registration to Endeavor', ra_cur: 'Current registered agent (name)', ra_cov: 'Order received. It is already covered by your active service.', ra_dup: 'There is already an order like this one for this company.', ra_noco: 'Add a company first in My companies.', ra_state_off: 'This service is not available in that state yet.', e_company_required: 'Choose the company.', e_invalid_company: 'Enter the name you want for the company.', e_not_available: 'This is not available right now.', nc_title: 'Add a new company', nc_lead: 'Choose the formation package. After the payment, the company appears in My companies with the formation questionnaire to fill in.', nc_pkg: 'Formation package', nc_name: 'Name you want for the company', nc_who: 'Who owns the company?', nc_single: 'Only me (single-member LLC)', nc_multi: 'Me and partner(s)', nc_go: 'Continue to payment', nc_none: 'No formation package is on sale right now. Write to support@endeavorbiz.com.', nc_setup: 'setup', nc_mo: '/month', nc_done: 'Payment confirmed. The new company is in My companies; we also sent the questionnaire by email.', loading: 'Loading…', close: 'Close', generic: 'Something went wrong. Please try again.'
     },
     pt: {
       nav_addons: 'Add-ons', ad_title: 'Add-ons', ad_lead: 'Ferramentas e serviços para adicionar à sua conta, com o mesmo login. Os novos add-ons aparecem aqui conforme forem lançados.', ad_search: 'Buscar add-ons…', ad_all: 'Todos', cat_empresa: 'Empresa', cat_vendas: 'Vendas', cat_comunicacao: 'Comunicação', cat_financeiro: 'Financeiro', cat_documentos: 'Documentos', ad_member: 'Preço de cliente', ad_plan: 'Seu plano', ad_included: 'Incluído no seu plano', ad_request: 'Pedir ativação', ad_requested: 'Pedido enviado. A nossa equipe entra em contato para ativar.', ad_quote: 'Sob consulta', ad_none: 'Nenhum add-on encontrado.', e_included_in_package: 'Este serviço faz parte do seu pacote e só é cancelado junto com ele.', cancelledNow: 'Add-on removido. A parte não usada do mês vira crédito na próxima fatura.', inPackage: 'No seu pacote', x_webmeeting: 'Reuniões por vídeo no navegador, com sala própria, gravação e anotações.', x_webinar: 'Webinars ao vivo com página de inscrição, lembretes e replay.', x_whatsapp: 'Organize as conversas, os grupos e as respostas automáticas do seu WhatsApp.',
@@ -56,7 +56,7 @@
       copyLink: 'Copiar link', resend: 'Enviar de novo', viewDoc: 'Ver', signedDoc: 'Cópia assinada', voidQ: 'Retirar este documento? O link de assinatura para de funcionar.', voidB: 'Retirar', mailed: 'E-mail enviado para {e}.', docSent: 'Documento enviado', docSentMail: 'O link de assinatura foi enviado para {e}.', docSentLink: 'Documento criado. Copie o link e envie ao signatário.', backList: 'Voltar à lista',
       bk_lead: 'A Endeavor cuida da sua contabilidade com IA. Você conecta as contas; a nossa equipe categoriza as transações e publica os relatórios do mês.', bk_how: 'Como funciona', bk_s1: 'Conecte abaixo as contas bancárias e os cartões da empresa (acesso só de leitura, pelo Stripe ou Plaid).', bk_s2: 'A nossa equipe revisa e categoriza cada transação, com sugestões da IA.', bk_s3: 'Todo mês você recebe DRE (P&L), balanço e fluxo de caixa em Relatórios financeiros.', bk_s4: 'Convide o seu contador em Colaboradores para ver os relatórios.',
       bk_bank: 'Conectar conta bancária', bk_card: 'Conectar cartão de crédito', bk_accounts: 'Contas conectadas', bk_none: 'Nenhuma conta conectada ainda.', bk_tx: 'Transações recebidas', bk_review: 'Em revisão pela Endeavor', bk_sync: 'Última atualização', bk_off: 'A conexão bancária está sendo configurada pela Endeavor. Tente mais tarde ou escreva para support@endeavorbiz.com.', bk_done: 'Conectado. {n} transações importadas; as novas chegam sozinhas.', bk_reports: 'Relatórios financeiros', bk_invite: 'Convidar o meu contador', bk_noCo: 'A Endeavor está preparando a sua empresa para o bookkeeping. Volte em breve.',
-      k_checking: 'conta corrente', k_savings: 'poupança', k_credit_card: 'cartão de crédito', k_other: 'conta', loading: 'Carregando…', close: 'Fechar', generic: 'Algo deu errado. Tente de novo.'
+      k_checking: 'conta corrente', k_savings: 'poupança', k_credit_card: 'cartão de crédito', k_other: 'conta', buyOther: 'Contratar para outra empresa', ra_more: 'Pedir para outra empresa ou estado', forCo: 'Para qual empresa?', cont: 'Continuar', co_label: 'Empresa', ra_state: 'Estado de registro', ra_kind: 'O que você precisa?', ra_new: 'Serviço novo', ra_change: 'Trocar o registro para a Endeavor', ra_cur: 'Registered agent atual (nome)', ra_cov: 'Pedido recebido. Ele já está coberto pelo seu serviço ativo.', ra_dup: 'Já existe um pedido igual para esta empresa.', ra_noco: 'Adicione uma empresa antes, em Minhas empresas.', ra_state_off: 'Este serviço ainda não está disponível nesse estado.', e_company_required: 'Escolha a empresa.', e_invalid_company: 'Informe o nome que você quer para a empresa.', e_not_available: 'Isto não está disponível agora.', nc_title: 'Adicionar nova empresa', nc_lead: 'Escolha o pacote de abertura. Depois do pagamento, a empresa aparece em Minhas empresas com o questionário de abertura para preencher.', nc_pkg: 'Pacote de abertura', nc_name: 'Nome que você quer para a empresa', nc_who: 'Quem é dono da empresa?', nc_single: 'Só eu (LLC single member)', nc_multi: 'Eu e sócio(s)', nc_go: 'Ir para o pagamento', nc_none: 'Nenhum pacote de abertura está à venda agora. Escreva para support@endeavorbiz.com.', nc_setup: 'abertura', nc_mo: '/mês', nc_done: 'Pagamento confirmado. A empresa nova está em Minhas empresas; o questionário também foi por e-mail.', loading: 'Carregando…', close: 'Fechar', generic: 'Algo deu errado. Tente de novo.'
     },
     es: {
       nav_addons: 'Add-ons', ad_title: 'Add-ons', ad_lead: 'Herramientas y servicios para agregar a su cuenta, con el mismo login. Los nuevos add-ons aparecen aquí a medida que se lanzan.', ad_search: 'Buscar add-ons…', ad_all: 'Todos', cat_empresa: 'Empresa', cat_vendas: 'Ventas', cat_comunicacao: 'Comunicación', cat_financeiro: 'Finanzas', cat_documentos: 'Documentos', ad_member: 'Precio de cliente', ad_plan: 'Su plan', ad_included: 'Incluido en su plan', ad_request: 'Pedir activación', ad_requested: 'Pedido enviado. Nuestro equipo lo contactará para activarlo.', ad_quote: 'A consultar', ad_none: 'Ningún add-on encontrado.', e_included_in_package: 'Este servicio es parte de su paquete y solo se cancela junto con él.', cancelledNow: 'Add-on eliminado. La parte no usada del mes queda como crédito en la próxima factura.', inPackage: 'En su paquete', x_webmeeting: 'Reuniones por video en el navegador, con sala propia, grabación y notas.', x_webinar: 'Webinars en vivo con página de inscripción, recordatorios y repetición.', x_whatsapp: 'Organice las conversaciones, grupos y respuestas automáticas de su WhatsApp.',
@@ -81,7 +81,7 @@
       copyLink: 'Copiar enlace', resend: 'Enviar de nuevo', viewDoc: 'Ver', signedDoc: 'Copia firmada', voidQ: '¿Retirar este documento? El enlace de firma deja de funcionar.', voidB: 'Retirar', mailed: 'Correo enviado a {e}.', docSent: 'Documento enviado', docSentMail: 'El enlace de firma fue enviado a {e}.', docSentLink: 'Documento creado. Copie el enlace y envíelo al firmante.', backList: 'Volver a la lista',
       bk_lead: 'Endeavor lleva su contabilidad con IA. Usted conecta las cuentas; nuestro equipo categoriza las transacciones y publica los informes del mes.', bk_how: 'Cómo funciona', bk_s1: 'Conecte abajo las cuentas bancarias y tarjetas de la empresa (acceso de solo lectura, por Stripe o Plaid).', bk_s2: 'Nuestro equipo revisa y categoriza cada transacción, con sugerencias de la IA.', bk_s3: 'Cada mes recibe estado de resultados, balance y flujo de caja en Informes financieros.', bk_s4: 'Invite a su contador en Colaboradores para ver los informes.',
       bk_bank: 'Conectar cuenta bancaria', bk_card: 'Conectar tarjeta de crédito', bk_accounts: 'Cuentas conectadas', bk_none: 'Ninguna cuenta conectada todavía.', bk_tx: 'Transacciones recibidas', bk_review: 'En revisión por Endeavor', bk_sync: 'Última actualización', bk_off: 'La conexión bancaria está siendo configurada por Endeavor. Intente más tarde o escriba a support@endeavorbiz.com.', bk_done: 'Conectado. {n} transacciones importadas; las nuevas llegan solas.', bk_reports: 'Informes financieros', bk_invite: 'Invitar a mi contador', bk_noCo: 'Endeavor está preparando su empresa para el bookkeeping. Vuelva pronto.',
-      k_checking: 'cuenta corriente', k_savings: 'ahorro', k_credit_card: 'tarjeta de crédito', k_other: 'cuenta', loading: 'Cargando…', close: 'Cerrar', generic: 'Algo salió mal. Intente de nuevo.'
+      k_checking: 'cuenta corriente', k_savings: 'ahorro', k_credit_card: 'tarjeta de crédito', k_other: 'cuenta', buyOther: 'Contratar para otra empresa', ra_more: 'Pedir para otra empresa o estado', forCo: '¿Para cuál empresa?', cont: 'Continuar', co_label: 'Empresa', ra_state: 'Estado de registro', ra_kind: '¿Qué necesita?', ra_new: 'Servicio nuevo', ra_change: 'Cambiar el registro a Endeavor', ra_cur: 'Registered agent actual (nombre)', ra_cov: 'Pedido recibido. Ya está cubierto por su servicio activo.', ra_dup: 'Ya existe un pedido igual para esta empresa.', ra_noco: 'Agregue una empresa antes, en Mis empresas.', ra_state_off: 'Este servicio aún no está disponible en ese estado.', e_company_required: 'Elija la empresa.', e_invalid_company: 'Indique el nombre que desea para la empresa.', e_not_available: 'Esto no está disponible ahora.', nc_title: 'Agregar nueva empresa', nc_lead: 'Elija el paquete de apertura. Después del pago, la empresa aparece en Mis empresas con el cuestionario de apertura para completar.', nc_pkg: 'Paquete de apertura', nc_name: 'Nombre que desea para la empresa', nc_who: '¿Quién es dueño de la empresa?', nc_single: 'Solo yo (LLC single member)', nc_multi: 'Yo y socio(s)', nc_go: 'Ir al pago', nc_none: 'Ningún paquete de apertura está a la venta ahora. Escriba a support@endeavorbiz.com.', nc_setup: 'apertura', nc_mo: '/mes', nc_done: 'Pago confirmado. La empresa nueva está en Mis empresas; el cuestionario también fue por correo.', loading: 'Cargando…', close: 'Cerrar', generic: 'Algo salió mal. Intente de nuevo.'
     }
   };
   var TOOL_VIEW = { crm: 'crm', agenda: 'agenda', esign: 'assinaturas', bookkeeping: 'bookkeeping', telefone: 'telefonia' };
@@ -150,10 +150,12 @@
     ((res[3] && res[3].data) || []).forEach(function (p) { prod[p.code] = p; });
     // pacotes criados no Admin entram na lista de pacotes, com o nome que veio da tabela
     Object.keys(prod).forEach(function (c) { var p = prod[c]; if (p.kind !== 'package') return; if (PACOTES.indexOf(c) < 0) PACOTES.push(c); if (p.name && window.EStore && EStore.register) EStore.register(p, []); });
-    var by = {}; res[1].forEach(function (x) { if (x.status !== 'canceled') by[x.product_code] = x; });
+    var by = {}; LINHAS = res[1].filter(function (x) { return x.status !== 'canceled'; }); LINHAS.forEach(function (x) { if (!by[x.product_code]) by[x.product_code] = x; });
     var member = !!(res[2] && res[2].data), plan = PACOTES.filter(function (c) { return by[c]; })[0];
+    var varias = empresas().length > 1, deQuem = function (s) { var c = varias && empresas().filter(function (e) { return e.id === (s.company_id || primeira()); })[0]; return c ? '<p class="ad-cat portal-muted sv-co">' + esc(c.legal_name) + '</p>' : ''; };
     // em Meu plano, só o card do pacote e o que foi contratado à parte (o que é do pacote já está na descrição dele)
-    var meus = res[1].filter(function (x) { return x.status !== 'canceled' && PACOTES.indexOf(x.product_code) < 0 && !x.included_in; });
+    // com mais de uma empresa: o pacote de cada empresa nova e os add-ons de cada uma viram cards próprios, com o nome da empresa
+    var meus = LINHAS.filter(function (x) { return x !== by[plan] && !x.included_in; });
     var aba = forcarAba || C.param('tab') || (plan || meus.length ? 'plano' : 'addons'); if (aba !== 'addons') aba = 'plano';
     var info = function (code) { return (window.EStore && EStore.info(code, L)) || { name: code, lead: '', feats: [] }; };
     var q = '', cat = '', pag = 0, medida = { cols: 0, rows: 0, n: 0 };
@@ -173,21 +175,23 @@
       // a lista do que o pacote inclui vem da descrição do pacote; sem ela, os serviços incluídos ligados na conta
       var itens = (i.feats && i.feats.length ? i.feats : inc.map(function (x) { return svcName(x.product_code); }));
       return '<section class="portal-card tl-card tl-card--on sv-card sv-card--plano' + (medida.cols >= 2 ? ' sv-card--largo' : '') + (medida.cols >= 2 && medida.rows >= 2 ? ' sv-card--alto' : '') + '"><div class="sv-top"><h2 class="portal-h2">' + esc(svcName(plan)) + '</h2><span class="pill pill--report">' + t(by[plan].status === 'past_due' ? 'past_due' : 'active') + '</span></div>' +
-        '<p class="ad-cat portal-muted">' + t('ad_plan') + '</p>' + (p.price_cents != null ? '<p class="tl-price"><strong>' + EStore.money(p.price_cents) + '</strong> <span class="portal-muted">' + esc(EStore.interval(p.interval, L)) + '</span></p>' : '') +
+        '<p class="ad-cat portal-muted">' + t('ad_plan') + '</p>' + deQuem(by[plan]) + (p.price_cents != null ? '<p class="tl-price"><strong>' + EStore.money(p.price_cents) + '</strong> <span class="portal-muted">' + esc(EStore.interval(p.interval, L)) + '</span></p>' : '') +
         (i.lead ? '<p class="sv-lead">' + esc(i.lead) + '</p>' : '') +
         (itens.length ? '<h3 class="sv-inc-t">' + t('ad_included') + '</h3><ul class="sv-inc" role="list">' + itens.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
     }
     function cardMeu(s) {
       var code = s.product_code, p = prod[code] || {}, i = info(code);
       return '<section class="portal-card tl-card tl-card--on sv-card"><div class="sv-top"><h2 class="portal-h2">' + esc(i.name) + '</h2><span class="pill pill--report">' + (s.included_in ? t('inPackage') : t(s.status === 'past_due' ? 'past_due' : 'active')) + '</span></div>' +
-        '<p class="sv-lead">' + esc(i.lead) + '</p>' + (s.included_in || p.price_cents == null ? '' : '<p class="tl-price"><strong>' + EStore.money(p.price_cents) + '</strong> <span class="portal-muted">' + esc(EStore.interval(p.interval, L)) + '</span></p>') +
+        deQuem(s) + '<p class="sv-lead">' + esc(i.lead) + '</p>' + (s.included_in || p.price_cents == null ? '' : '<p class="tl-price"><strong>' + EStore.money(p.price_cents) + '</strong> <span class="portal-muted">' + esc(EStore.interval(p.interval, L)) + '</span></p>') +
         '<div class="portal-btn-row">' + (TOOL_VIEW[code] ? '<a class="btn btn--navy btn--sm" href="#/' + TOOL_VIEW[code] + '">' + t('open') + '</a>' : '') +
-        (s.included_in || p.interval === 'once' ? '' : '<button class="btn btn--ghost btn--sm" type="button" data-cancel="' + code + '" aria-label="' + t('cancelSub') + ': ' + esc(i.name) + '">' + t('cancelShort') + '</button>') + '</div></section>';
+        (s.included_in || p.interval === 'once' ? '' : '<button class="btn btn--ghost btn--sm" type="button" data-cancel="' + code + '" data-sid="' + s.id + '" aria-label="' + t('cancelSub') + ': ' + esc(i.name) + '">' + t('cancelShort') + '</button>') + '</div></section>';
     }
     function cardAddon(x) {
       var on = !!x.mine || x.lib, soon = x.p.status === 'coming_soon', tela = x.lib ? x.code : TOOL_VIEW[x.code];
       if (x.abre) return '<section class="portal-card tl-card sv-card" data-addon="' + x.code + '"><div class="sv-top"><h2 class="portal-h2">' + esc(x.name) + '</h2></div><p class="portal-muted ad-cat">' + t('cat_' + x.cat) + '</p><p class="sv-lead">' + esc(x.lead) + '</p><div class="portal-btn-row"><a class="btn btn--navy btn--sm" href="#/' + x.abre + '">' + t('open') + '</a></div></section>';
-      var btn = on ? (tela ? '<a class="btn btn--navy btn--sm" href="#/' + tela + '">' + t('open') + '</a>' : '')
+      // já contratado para uma empresa: com mais de uma empresa, dá para contratar para as outras
+      var outra = !!x.mine && !x.lib && !soon && x.p.kind !== 'addon' && (RA_LOJA[x.code] ? empresas().length : varias && faltam(x.code).length) ? '<button class="btn btn--gold btn--sm" type="button" data-buy="' + x.code + '">' + t(RA_LOJA[x.code] ? 'ra_more' : 'buyOther') + '</button>' : '';
+      var btn = on ? (tela ? '<a class="btn btn--navy btn--sm" href="#/' + tela + '">' + t('open') + '</a>' : '') + outra
         : soon ? '' : '<button class="btn btn--gold btn--sm" type="button" data-buy="' + x.code + '">' + t('buy') + '</button>';
       var pill = on ? '<span class="pill pill--report">' + t('active') + '</span>' : soon ? '<span class="pill">' + t('soon') + '</span>' : '';
       var price = (x.mine && x.mine.included_in) ? '' :
@@ -227,7 +231,7 @@
       grid.querySelectorAll('[data-cancel]').forEach(function (b) { b.onclick = async function () {
         if (!confirm(t('cancelQ', { p: svcName(b.dataset.cancel) }))) return;
         b.disabled = true;
-        try { var rc = await fn('payments', { action: 'store_cancel', client_id: cid, product: b.dataset.cancel }); C.msg(m, t(rc.now ? 'cancelledNow' : 'cancelled'), 'ok'); if (rc.now) setTimeout(function () { C.reload(); }, 1500); }
+        try { var rc = await fn('payments', { action: 'store_cancel', client_id: cid, product: b.dataset.cancel, service_id: b.dataset.sid }); C.msg(m, t(rc.now ? 'cancelledNow' : 'cancelled'), 'ok'); if (rc.now) setTimeout(function () { C.reload(); }, 1500); }
         catch (e) { b.disabled = false; C.msg(m, e.message, 'error'); }
       }; });
     }
@@ -250,19 +254,87 @@
     requestAnimationFrame(medir);
     if (orderBack) waitOrder(orderBack, null);
   }
+  /* ----- serviços por empresa ----- */
+  var LINHAS = [], RA_LOJA = { registered_agent: 1, virtual_address: 1 };
+  function empresas() { return C.S.companies || []; }
+  function primeira() { var c = empresas().slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); })[0]; return c ? c.id : null; }
+  // empresas que ainda não têm o serviço (a compra antiga, sem empresa, vale para a primeira empresa da conta)
+  function faltam(code) { var p = primeira(), tem = LINHAS.filter(function (x) { return x.product_code === code; }).map(function (x) { return x.company_id || p; }); return empresas().filter(function (c) { return tem.indexOf(c.id) < 0; }); }
+  function gaveta(titulo, corpo) {
+    var o = C.openOverlay('<div class="drawer__head"><h2 class="portal-h2" style="margin:0">' + esc(titulo) + '</h2><button class="close-x" type="button" aria-label="' + t('close') + '">×</button></div>' + corpo + '<div class="portal-alert" id="tl-com" role="alert"></div>');
+    o.querySelector('.close-x').onclick = C.closeOverlay; return o;
+  }
+  var opcoes = function (cos) { return cos.map(function (c) { return '<option value="' + c.id + '">' + esc(c.legal_name) + '</option>'; }).join(''); };
   async function buy(code) {
+    if (RA_LOJA[code]) return pedirRA(code);
+    var cos = faltam(code);
+    // com mais de uma empresa na conta, a escolha aparece sempre (mesmo com uma opção só), para o dono ver para qual empresa está pagando
+    if (empresas().length < 2 || !cos.length) return pagar(code, { company_id: cos[0] ? cos[0].id : undefined });
+    var o = gaveta(svcName(code), '<form class="portal-form" id="tl-qual" novalidate><div class="field"><label for="tl-emp">' + t('forCo') + '</label><select id="tl-emp">' + opcoes(cos) + '</select></div><div class="portal-btn-row"><button class="btn btn--navy" type="submit">' + t('cont') + '</button></div></form>');
+    o.querySelector('#tl-qual').onsubmit = function (e) { e.preventDefault(); pagar(code, { company_id: o.querySelector('#tl-emp').value }); };
+  }
+  // Registered Agent e Business Address: empresa, estado e o que precisa (serviço novo ou trocar o registro para a Endeavor); depois o pagamento
+  async function pedirRA(code) {
+    var cos = empresas();
+    if (!cos.length) { var v = gaveta(svcName(code), '<p class="portal-muted">' + t('ra_noco') + '</p>'); return v; }
+    var o = gaveta(svcName(code), '<div id="tl-ra"><p class="portal-muted">' + t('loading') + '</p></div>'), box = o.querySelector('#tl-ra'), m = o.querySelector('#tl-com'), ov;
+    try { ov = await fn('regagent', { action: 'overview', client_id: C.S.client.id }); } catch (e) { box.innerHTML = ''; return C.msg(m, e.message, 'error'); }
+    var item = (ov.catalog || []).filter(function (c) { return c.store_code === code; })[0];
+    if (!item) { box.innerHTML = ''; return C.msg(m, t('e_not_available'), 'error'); }
+    box.innerHTML = '<form class="portal-form" id="tl-raf" novalidate><div class="portal-grid2"><div class="field"><label for="tl-emp">' + t('co_label') + '</label><select id="tl-emp">' + opcoes(cos) + '</select></div>' +
+      '<div class="field"><label for="tl-st">' + t('ra_state') + '</label><select id="tl-st"></select></div></div>' +
+      '<div class="field"><label for="tl-k">' + t('ra_kind') + '</label><select id="tl-k"><option value="new">' + t('ra_new') + '</option><option value="change">' + t('ra_change') + '</option></select></div>' +
+      '<div class="field" id="tl-cur-box" hidden><label for="tl-cur">' + t('ra_cur') + '</label><input id="tl-cur" type="text" maxlength="200"></div>' +
+      '<div class="portal-btn-row"><button class="btn btn--navy" type="submit">' + t('cont') + '</button></div></form>';
+    var $ = function (s) { return box.querySelector(s); }, falta = faltam(code);
+    if (falta.length) $('#tl-emp').value = falta[0].id;
+    var estados = function () { var co = cos.filter(function (x) { return x.id === $('#tl-emp').value; })[0], sts = (item.states || []).length ? item.states : (ov.states || []), pref = co && /^[A-Z]{2}$/.test(co.state || '') ? co.state : 'FL';
+      $('#tl-st').innerHTML = sts.map(function (s) { return '<option' + (s === pref ? ' selected' : '') + '>' + s + '</option>'; }).join(''); };
+    $('#tl-emp').onchange = estados; estados();
+    $('#tl-k').onchange = function () { $('#tl-cur-box').hidden = this.value !== 'change'; };
+    var chave = crypto.randomUUID();   // a mesma chave em cliques repetidos: o pedido entra uma única vez
+    $('#tl-raf').onsubmit = async function (e) {
+      e.preventDefault(); var b = this.querySelector('button[type=submit]'), emp = $('#tl-emp').value; b.disabled = true;
+      try {
+        var r = await fn('regagent', { action: 'order_create', client_id: C.S.client.id, service_code: item.code, company_id: emp, state: $('#tl-st').value, kind: $('#tl-k').value, current_agent: $('#tl-cur').value, key: chave });
+        if (r.status === 'paid' || r.status === 'sent' || r.status === 'active') { C.closeOverlay(); await C.reload(); return setTimeout(function () { var mm = document.getElementById('sv-m'); if (mm) C.msg(mm, t(r.duplicate ? 'ra_dup' : 'ra_cov'), r.duplicate ? 'info' : 'ok'); }, 300); }
+        pagar(code, { company_id: emp });
+      } catch (x) { b.disabled = false; C.msg(m, x.code === 'state_off' ? t('ra_state_off') : x.message, 'error'); }
+    };
+  }
+  // Minhas empresas › Adicionar nova empresa: escolhe o pacote de abertura e paga aqui mesmo; a empresa nasce na mesma conta
+  async function novaEmpresa(after) {
+    var o = gaveta(t('nc_title'), '<div id="tl-nc"><p class="portal-muted">' + t('loading') + '</p></div>'), box = o.querySelector('#tl-nc'), m = o.querySelector('#tl-com'), rows = [];
+    try { rows = await EStore.loadCatalog(C.CFG); } catch (e) { /* abaixo */ }
+    var pks = rows.filter(function (p) { return p.kind === 'package' && p.status === 'active' && p.price_cents > 0 && EStore.info(p.code, L); });
+    if (!pks.length) { box.innerHTML = '<p class="portal-muted">' + t('nc_none') + '</p>'; return; }
+    var din = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 }); };
+    box.innerHTML = '<p class="portal-muted" style="margin-top:0">' + t('nc_lead') + '</p><form class="portal-form" id="tl-ncf" novalidate>' +
+      '<fieldset class="nc-pks"><legend>' + t('nc_pkg') + '</legend>' + pks.map(function (p, i) { var inf = EStore.info(p.code, L);
+        return '<label class="nc-pk"><input type="radio" name="nc-p" value="' + p.code + '"' + (i === 0 ? ' checked' : '') + '><span><strong>' + esc(inf.name) + '</strong><span class="nc-preco">' + (p.setup_cents ? din(p.setup_cents) + ' ' + t('nc_setup') + ' + ' : '') + din(p.price_cents) + t('nc_mo') + '</span>' + (inf.lead ? '<small class="portal-muted">' + esc(inf.lead) + '</small>' : '') + '</span></label>'; }).join('') + '</fieldset>' +
+      '<div class="field"><label for="nc-n">' + t('nc_name') + '</label><input id="nc-n" maxlength="160" required autocomplete="off"></div>' +
+      '<fieldset class="send-opts"><legend>' + t('nc_who') + '</legend><label class="check-row"><input type="radio" name="nc-s" value="single" checked> ' + t('nc_single') + '</label><label class="check-row"><input type="radio" name="nc-s" value="multi"> ' + t('nc_multi') + '</label></fieldset>' +
+      '<div class="portal-btn-row"><button class="btn btn--navy" type="submit">' + t('nc_go') + '</button></div></form>';
+    box.querySelector('#tl-ncf').onsubmit = function (e) {
+      e.preventDefault(); var n = box.querySelector('#nc-n').value.trim();
+      if (n.length < 2) { C.msg(m, t('e_invalid_company'), 'error'); return box.querySelector('#nc-n').focus(); }
+      pagar(box.querySelector('input[name=nc-p]:checked').value, { new_company: n, socios: box.querySelector('input[name=nc-s]:checked').value }, after);
+    };
+  }
+  async function pagar(code, extra, after) {
     var o = C.openOverlay('<div class="drawer__head"><h2 class="portal-h2" style="margin:0">' + esc(svcName(code)) + ' · ' + t('paying') + '</h2><button class="close-x" type="button" aria-label="' + t('close') + '">×</button></div><div id="tl-co" style="min-height:24rem"><p class="portal-muted">' + t('loading') + '</p></div><div class="portal-alert" id="tl-com" role="alert"></div>');
     o.querySelector('.drawer').classList.add('drawer--wide');
     try {
-      var s = await fn('payments', { action: 'store_checkout', client_id: C.S.client.id, product: code, lang: L });
+      var corpo = { action: 'store_checkout', client_id: C.S.client.id, product: code, lang: L }; Object.keys(extra || {}).forEach(function (k) { if (extra[k] !== undefined) corpo[k] = extra[k]; });
+      var s = await fn('payments', corpo);
       var Stripe = await EStore.loadStripe();
       var box = o.querySelector('#tl-co'); box.innerHTML = '';
-      var co = await Stripe(s.publishable_key).initEmbeddedCheckout({ fetchClientSecret: function () { return Promise.resolve(s.client_secret); }, onComplete: function () { try { co.destroy(); } catch (e) { /* ignore */ } waitOrder(s.order_id, box); } });
+      var co = await Stripe(s.publishable_key).initEmbeddedCheckout({ fetchClientSecret: function () { return Promise.resolve(s.client_secret); }, onComplete: function () { try { co.destroy(); } catch (e) { /* ignore */ } waitOrder(s.order_id, box, after); } });
       co.mount(box);
       var closeBtn = o.querySelector('.close-x'); closeBtn.onclick = function () { try { co.destroy(); } catch (e) { /* ignore */ } C.closeOverlay(); };
     } catch (e) { C.msg(o.querySelector('#tl-com'), t('payErr') + ': ' + e.message, 'error'); o.querySelector('#tl-co').innerHTML = ''; }
   }
-  async function waitOrder(orderId, box) {
+  async function waitOrder(orderId, box, after) {
     var m = box || document.getElementById('sv-m');
     if (m) { if (box) box.innerHTML = '<p class="portal-muted">' + t('checking') + '</p>'; else C.msg(m, t('checking'), 'info'); }
     var r = null;
@@ -273,6 +345,7 @@
     }
     C.closeOverlay();
     await C.reload();
+    if (after) return after(r && r.status === 'fulfilled');
     if (r && r.status === 'fulfilled') setTimeout(function () { var mm = document.getElementById('sv-m'); if (mm) C.msg(mm, t('activated', { p: svcName(r.product) }), 'ok'); }, 300);
   }
 
@@ -604,7 +677,7 @@
   }
 
   window.ETools = {
-    init: init, nav: nav, has: has, overview: overview, reportsPage: reportsPage, reportsTab: reportsTab, accounts: accounts,
+    init: init, nav: nav, has: has, novaEmpresa: novaEmpresa, t: function (k) { return t(k); }, overview: overview, reportsPage: reportsPage, reportsTab: reportsTab, accounts: accounts,
     views: { servicos: services, addons: function (view) { return services(view, 'addons'); }, crm: crm, site: function (view) { return window.ESiteBuilder ? ESiteBuilder.render(view, C) : null; }, agenda: agenda, assinaturas: esign, bookkeeping: books }
   };
 })();

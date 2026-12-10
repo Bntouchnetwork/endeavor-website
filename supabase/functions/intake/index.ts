@@ -50,7 +50,9 @@ async function maybeComplete(q: Any) {
       body: `Nomes: ${(a.names || []).join(" / ")}. Sócios: ${(a.members || []).map((m: Any) => `${m.name} (${m.pct}%)`).join(", ")}.`.slice(0, 2000), link: "#/clientes?id=" + q.client_id + "&tab=abertura" });
     // pacote de abertura inclui o Registered Agent: o pedido entra em Admin > Registered Agent > Pedidos já como pago (uma vez por questionário)
     try {
-      const { data: sv } = await db.from("client_services").select("included_in").eq("client_id", q.client_id).eq("product_code", "registered_agent").in("status", ["active", "past_due"]).maybeSingle();
+      // com serviços por empresa: vale a linha desta empresa; sem ela, a linha sem empresa (compra antiga)
+      const { data: svs } = await db.from("client_services").select("included_in, company_id").eq("client_id", q.client_id).eq("product_code", "registered_agent").in("status", ["active", "past_due"]);
+      const sv = (svs || []).find((x: Any) => q.company_id && x.company_id === q.company_id) ?? (svs || []).find((x: Any) => !x.company_id) ?? ((svs || []).length === 1 ? svs![0] : null);
       if (sv?.included_in) {
         const { data: co } = q.company_id ? await db.from("companies").select("id, state").eq("id", q.company_id).maybeSingle() : { data: null };
         const st = /^[A-Z]{2}$/.test(String(co?.state || "")) ? co!.state : null;

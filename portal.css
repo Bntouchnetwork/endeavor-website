@@ -1860,3 +1860,16 @@ table.data.ad-compacta .ad-linha-pk td:first-child { white-space: nowrap; }
 .sb-inicio .field { margin-bottom: .8rem; }
 .sb-inicio .field label { font-size: .9rem; font-weight: 600; display: block; margin-bottom: .25rem; }
 .sb-nota { font-size: .84rem; background: #f2f5fa; border-left: 3px solid var(--navy-900); padding: .4rem .6rem; border-radius: 0 8px 8px 0; margin: .6rem 0 .3rem; }
+
+/* Adicionar nova empresa (pacotes de abertura no portal) e serviços por empresa */
+.nc-pks { border: 0; padding: 0; margin: 0 0 .9rem; display: grid; gap: .5rem; }
+.nc-pks legend, .send-opts legend { font-weight: 600; font-size: .9rem; padding: 0; margin-bottom: .35rem; }
+.nc-pk { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid #d5dae3; border-radius: 10px; padding: .6rem .75rem; cursor: pointer; }
+.nc-pk:has(input:checked) { border-color: #0b1f3a; box-shadow: 0 0 0 1px #0b1f3a inset; }
+.nc-pk input { margin-top: .25rem; }
+.nc-pk > span { display: grid; gap: .1rem; min-width: 0; }
+.nc-pk .nc-preco { font-size: .9rem; }
+.nc-pk small { font-size: .8rem; }
+fieldset.send-opts { border: 0; padding: 0; margin: 0 0 .9rem; }
+.sv-co { margin: 0; font-weight: 600; }
+.mb-mais { margin: .8rem 0 0; font-size: .88rem; }

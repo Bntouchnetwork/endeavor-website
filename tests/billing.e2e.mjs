@@ -320,15 +320,12 @@ try {
   p.once("dialog", (d) => d.accept()); const alvo = await p.locator("[data-shred]").first().getAttribute("data-shred"); await p.click('[data-shred="' + alvo + '"]'); await p.waitForFunction(() => document.querySelector("#mb-m").textContent.includes("shred"));
   ok(pedidos.some((x) => x.action === "mail_request" && x.kind === "shred" && x.id === alvo) && (await p.textContent('[data-id="' + alvo + '"]')).includes("Marcada para shred"), "Mailbox: Shred pede confirmação, manda o pedido e o item fica Marcada para shred");
   await p.screenshot({ path: OUT + "/mailbox-shred.png" });
-  await p.click('.subtabs a[href="#/mailbox?tab=servicos"]'); await p.waitForSelector("#mb-f");
-  const sv3 = await p.evaluate(() => ({ co: document.querySelector(".mb-co").textContent, opc: [...document.querySelectorAll("#mb-s option")].map((o) => o.textContent), st: [...document.querySelectorAll("#mb-st option")].length, sel: document.querySelector("#mb-st").value }));
-  ok(sv3.co.includes("Endeavor Business Solutions") && sv3.co.includes("Ste 4521") && sv3.co.includes("Renova em") && sv3.opc[0].includes("$149 /ano") && sv3.opc[1].includes("Preço sob consulta") && sv3.sel === "FL" && await semRolar(), "Serviços: agente, endereço com a suite e renovação de cada empresa; catálogo com preço de venda; estado da empresa já escolhido; sem rolagem (" + JSON.stringify(sv3.opc) + ")");
+  await p.click('.subtabs a[href="#/mailbox?tab=servicos"]'); await p.waitForSelector(".mb-co");
+  const sv3 = await p.evaluate(() => ({ co: document.querySelector(".mb-co").textContent, form: !!document.querySelector("#mb-f, #mb-s"), tudo: document.querySelector("#mb-svc").textContent, link: (document.querySelector(".mb-mais a") || {}).hash }));
+  ok(sv3.co.includes("Endeavor Business Solutions") && sv3.co.includes("Ste 4521") && sv3.co.includes("Renova em") && await semRolar(), "Serviços: agente, endereço com a suite e renovação de cada empresa; sem rolagem");
+  ok(!sv3.form && !/Contratar um serviço|Enviar pedido/.test(sv3.tudo) && sv3.tudo.includes("Os seus pedidos") && sv3.link === "#/servicos?tab=addons", "Registered Agent: sem o formulário de pedido; os pedidos continuam na tela, com o caminho para Serviços › Add-ons");
   ok(!/wholesale|custo/i.test(await p.textContent("#view")), "Serviços: o custo wholesale não aparece para o cliente");
-  await p.selectOption("#mb-s", "ra_change"); ok(await p.locator("#mb-st option").count() === 2, "Serviços: só os estados onde o serviço é vendido");
-  await p.selectOption("#mb-s", "ra_service"); await p.selectOption("#mb-k", "change"); await p.fill("#mb-cur", "Outro Agente Inc"); await p.screenshot({ path: OUT + "/mailbox-servicos.png" });
-  await p.click('#mb-f button[type="submit"]'); await p.waitForSelector(".mb-ord");
-  const oc = pedidos.find((x) => x.action === "order_create");
-  ok(oc && oc.service_code === "ra_service" && oc.company_id === "co1" && oc.state === "FL" && oc.kind === "change" && oc.current_agent === "Outro Agente Inc" && /^[0-9a-f-]{36}$/.test(oc.key) && (await p.textContent(".mb-ord")).includes("aguardando pagamento") && (await p.textContent("#mb-m")).includes("Pedido recebido"), "Serviços: o pedido vai com serviço, empresa, estado, troca de agente e chave única; aparece em Os seus pedidos");
+  await p.screenshot({ path: OUT + "/mailbox-servicos.png" });
   await p.setViewportSize({ width: 1366, height: 680 }); await p.waitForTimeout(300); ok(await semRolar(), "Serviços em tela de notebook (680 px): sem rolagem"); await p.setViewportSize({ width: 1366, height: 900 });
   // Marca (CRM White Label)
   await p.goto("about:blank"); await p.goto(BASE + "/client.html?lang=pt#/settings?tab=marca"); await p.waitForSelector("#mk-save");

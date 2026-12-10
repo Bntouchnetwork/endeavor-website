@@ -37,7 +37,7 @@
       k_companies: 'Companies', k_next: 'Next deadline', k_docs: 'Documents', k_reports: 'Financial reports', none: 'None',
       nextDeadlines: 'Next deadlines', recentDocs: 'Recent documents', seeAll: 'See all', quick: 'Quick actions', qUpload: 'Upload documents for your tax return', qInvite: 'Invite your accountant or bookkeeper', qQbo: 'Connect QuickBooks',
       noCompanies: 'No companies yet', noCompaniesText: 'Endeavor will add your companies here.', formed: 'Formed {d}', docNumber: 'Florida document no.', ein: 'EIN', agent: 'Registered agent', fye: 'Fiscal year end', address: 'Address',
-      st_active: 'Active', st_in_formation: 'In formation', st_inactive: 'Inactive', st_dissolved: 'Dissolved',
+      intakeBtn: 'Fill in the formation questionnaire', intakeNone: 'Questionnaire sent by email', st_active: 'Active', st_in_formation: 'In formation', st_inactive: 'Inactive', st_dissolved: 'Dissolved',
       tab_timeline: 'Timeline', tab_docs: 'Documents', tab_deadlines: 'Deadlines', tab_finance: 'Reports', back: 'My Companies',
       cat_formation: 'Formation', cat_onboarding: 'Opening documents', cat_tax_return: 'Tax return', cat_report: 'Financial report', cat_uploaded: 'Uploaded', cat_compliance: 'Compliance', cat_other: 'Other',
       allCompanies: 'All companies', allCategories: 'All categories', search: 'Search…', view: 'View', download: 'Download', print: 'Print', close: 'Close',
@@ -88,7 +88,7 @@
       k_companies: 'Empresas', k_next: 'Próximo prazo', k_docs: 'Documentos', k_reports: 'Relatórios financeiros', none: 'Nenhum',
       nextDeadlines: 'Próximos prazos', recentDocs: 'Documentos recentes', seeAll: 'Ver todos', quick: 'Ações rápidas', qUpload: 'Enviar documentos para o imposto', qInvite: 'Convidar seu contador ou bookkeeper', qQbo: 'Conectar QuickBooks',
       noCompanies: 'Nenhuma empresa ainda', noCompaniesText: 'A Endeavor vai adicionar suas empresas aqui.', formed: 'Constituída em {d}', docNumber: 'Nº do documento na Flórida', ein: 'EIN', agent: 'Registered agent', fye: 'Fim do ano fiscal', address: 'Endereço',
-      st_active: 'Ativa', st_in_formation: 'Em formação', st_inactive: 'Inativa', st_dissolved: 'Dissolvida',
+      intakeBtn: 'Preencher o questionário de abertura', intakeNone: 'Questionário enviado por e-mail', st_active: 'Ativa', st_in_formation: 'Em formação', st_inactive: 'Inativa', st_dissolved: 'Dissolvida',
       tab_timeline: 'Linha do tempo', tab_docs: 'Documentos', tab_deadlines: 'Prazos', tab_finance: 'Relatórios', back: 'Minhas empresas',
       cat_formation: 'Formação', cat_onboarding: 'Documentos de abertura', cat_tax_return: 'Declaração de imposto', cat_report: 'Relatório financeiro', cat_uploaded: 'Enviado', cat_compliance: 'Compliance', cat_other: 'Outro',
       allCompanies: 'Todas as empresas', allCategories: 'Todas as categorias', search: 'Buscar…', view: 'Ver', download: 'Baixar', print: 'Imprimir', close: 'Fechar',
@@ -139,7 +139,7 @@
       k_companies: 'Empresas', k_next: 'Próximo plazo', k_docs: 'Documentos', k_reports: 'Reportes financieros', none: 'Ninguno',
       nextDeadlines: 'Próximos plazos', recentDocs: 'Documentos recientes', seeAll: 'Ver todos', quick: 'Acciones rápidas', qUpload: 'Enviar documentos para el impuesto', qInvite: 'Invitar a su contador o bookkeeper', qQbo: 'Conectar QuickBooks',
       noCompanies: 'Aún no hay empresas', noCompaniesText: 'Endeavor agregará sus empresas aquí.', formed: 'Constituida el {d}', docNumber: 'N.º de documento en Florida', ein: 'EIN', agent: 'Registered agent', fye: 'Cierre del año fiscal', address: 'Dirección',
-      st_active: 'Activa', st_in_formation: 'En constitución', st_inactive: 'Inactiva', st_dissolved: 'Disuelta',
+      intakeBtn: 'Completar el cuestionario de apertura', intakeNone: 'Cuestionario enviado por correo', st_active: 'Activa', st_in_formation: 'En constitución', st_inactive: 'Inactiva', st_dissolved: 'Disuelta',
       tab_timeline: 'Línea de tiempo', tab_docs: 'Documentos', tab_deadlines: 'Plazos', tab_finance: 'Reportes', back: 'Mis empresas',
       cat_formation: 'Constitución', cat_onboarding: 'Documentos de constitución', cat_tax_return: 'Declaración de impuestos', cat_report: 'Reporte financiero', cat_uploaded: 'Enviado', cat_compliance: 'Cumplimiento', cat_other: 'Otro',
       allCompanies: 'Todas las empresas', allCategories: 'Todas las categorías', search: 'Buscar…', view: 'Ver', download: 'Descargar', print: 'Imprimir', close: 'Cerrar',
@@ -702,11 +702,13 @@
     view.innerHTML = head(t('nav_companies'), '', addBtn) + '<div class="sv-fit co-fit">' +
       '<section class="portal-card co-topo"><div class="co-topo__l">' +
         (S.companies.length > 1 ? '<select id="co-sel" aria-label="' + t('company') + '">' + S.companies.map(function (c) { return '<option value="' + c.id + '"' + (c.id === co.id ? ' selected' : '') + '>' + esc(c.legal_name) + '</option>'; }).join('') + '</select>' : '<h2 class="portal-h2" id="co-nome" style="margin:0">' + esc(co.legal_name) + '</h2>') +
-        '<span class="portal-muted">' + esc(meta) + '</span><span class="pill' + (co.status === 'active' ? ' pill--done' : '') + '">' + esc(t('st_' + co.status)) + '</span></div>' +
+        '<span class="portal-muted">' + esc(meta) + '</span><span class="pill' + (co.status === 'active' ? ' pill--done' : '') + '">' + esc(t('st_' + co.status)) + '</span>' +
+        (co.status === 'in_formation' && S.perms.owner && !PARTNER ? '<button class="btn btn--gold btn--xs" type="button" id="co-intake">' + esc(t('intakeBtn')) + '</button>' : '') + '</div>' +
         (kv.length ? '<dl class="co-kv">' + kv.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '</section>' +
       '<nav class="subtabs" id="co-tabs" aria-label="' + esc(co.legal_name) + '">' + tabs.map(function (x) { return '<a href="#/companies?id=' + co.id + '&tab=' + x[0] + '"' + (x[0] === tab ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('') + '</nav>' +
       '<div id="co-body" class="co-body"></div></div>';
     liga();
+    if ($('#co-intake')) $('#co-intake').onclick = async function () { var b = this; b.disabled = true; try { var r = await payCall({ action: 'store_intake', client_id: S.client.id, company_id: co.id }); window.open(r.url, '_blank', 'noopener'); b.disabled = false; } catch (e) { b.textContent = t('intakeNone'); } };
     if ($('#co-sel')) $('#co-sel').onchange = function () { ERoute.set('#/companies?id=' + this.value + '&tab=' + tab); };
     var body = $('#co-body', view), vazio = '<section class="portal-card empty-state"><strong>' + t('noDocs') + '</strong></section>';
     if (tab === 'timeline' && window.EClientOA) {
@@ -1042,7 +1044,8 @@
     // plano: pacote da conta + add-ons mensais contratados à parte
     Object.keys(prods).forEach(function (c) { if (prods[c].kind === 'package' && PACOTES_BIL.indexOf(c) < 0) PACOTES_BIL.push(c); });   // pacotes criados no Admin
     var plano = PACOTES_BIL.filter(function (c) { return svcs.some(function (x) { return x.product_code === c; }); })[0], nomeDe = function (c) { var pr = prods[c]; if (pr && pr.name) return (L === 'en' ? pr.name_en : L === 'es' ? pr.name_es : '') || pr.name; var i = window.EStore && EStore.info(c, L); return i ? i.name : c; };
-    var pp = plano && prods[plano], base = pp && pp.interval === 'month' ? pp.price_cents : 0, extras = 0, nomesExtras = [];
+    // com mais de uma empresa, cada pacote (um por empresa) entra na mensalidade
+    var pks = svcs.filter(function (x) { var p = prods[x.product_code]; return p && p.kind === 'package'; }), pp = plano && prods[plano], base = pks.reduce(function (s, x) { var p = prods[x.product_code]; return s + (p.interval === 'month' ? p.price_cents : 0); }, 0), extras = 0, nomesExtras = [];
     svcs.forEach(function (x) { var p = prods[x.product_code]; if (!p || p.kind === 'package' || x.included_in || p.interval !== 'month') return; extras += (plano && p.member_cents != null && p.member_cents < p.price_cents) ? p.member_cents : p.price_cents; nomesExtras.push(nomeDe(x.product_code)); });
     if (!plano && !extras && S.client.monthly_cents) base = S.client.monthly_cents;
     var mensal = base + extras, temPlano = !!(plano || mensal);
@@ -1062,7 +1065,7 @@
       '<div class="sv-fit bil-fit">' +
       '<section class="portal-card bil-plano" id="bil-plan" aria-labelledby="bil-plan-t"><div class="bil-plano__top"><h2 class="portal-h2" id="bil-plan-t">' + bt('plan') + '</h2><a class="btn btn--ghost btn--xs" href="#/servicos">' + bt('manage') + '</a></div>' +
         (!temPlano ? '<p class="portal-muted" style="margin:0">' + bt('noPlan') + '</p>' : '<dl class="bil-faixa">' +
-          cel(bt('plan'), '<strong>' + esc(plano ? nomeDe(plano) : '—') + '</strong>' + (nomesExtras.length ? '<small>+ ' + esc(nomesExtras.join(', ')) + '</small>' : '')) +
+          cel(bt('plan'), '<strong>' + esc(plano ? pks.map(function (x) { return nomeDe(x.product_code); }).join(' + ') : '—') + '</strong>' + (nomesExtras.length ? '<small>+ ' + esc(nomesExtras.join(', ')) + '</small>' : '')) +
           cel(bt('monthly'), '<strong>' + esc(money(mensal)) + '</strong> ' + bt('perMonth') + (plano && extras ? '<small>' + esc(bt('plus', { p: money(base), a: money(extras) })) + '</small>' : '')) +
           cel(bt('next'), esc(sum.next_charge ? fmtDate(sum.next_charge) : '—')) +
           cel(bt('method'), esc(sum.method && sum.method.label ? sum.method.label : bt('noMethod'))) +

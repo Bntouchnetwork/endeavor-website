@@ -205,12 +205,20 @@ async function sync(actor: string) {
   } finally { running = false; }
 }
 // pedido aguardando pagamento cujo cliente já tem o serviço ativo na loja passa a "pago"
+// serviço por empresa: vale a linha da própria empresa; a linha sem empresa (compra antiga) vale para a primeira empresa da conta
+async function temNaEmpresa(clientId: string, code: string, companyId: string | null) {
+  const linhas: Row[] = (await db.from("client_services").select("company_id").eq("client_id", clientId).eq("product_code", code).in("status", ["active", "past_due"])).data ?? [];
+  if (!linhas.length) return false;
+  const primeira = ((await db.from("companies").select("id").eq("client_id", clientId).order("created_at").limit(1)).data ?? [])[0]?.id ?? null;
+  const alvo = companyId ?? primeira;
+  return linhas.some((l) => (l.company_id ?? primeira) === alvo);
+}
 async function reconcile(clientId?: string) {
-  let q = db.from("ra_orders").select("id, client_id, service_code, ra_catalog(store_code)").in("status", ["requested", "awaiting_payment"]);
+  let q = db.from("ra_orders").select("id, client_id, company_id, service_code, ra_catalog(store_code)").in("status", ["requested", "awaiting_payment"]);
   if (clientId) q = q.eq("client_id", clientId);
   for (const o of ((await q).data ?? []) as Row[]) {
     const sc = o.ra_catalog?.store_code; if (!sc) continue;
-    const { data: has } = await db.rpc("client_has_service", { p_client: o.client_id, p_code: sc });
+    const has = await temNaEmpresa(o.client_id, sc, o.company_id ?? null);
     if (has) await db.from("ra_orders").update({ status: "paid", updated_at: new Date().toISOString() }).eq("id", o.id);
   }
 }
@@ -285,7 +293,7 @@ Deno.serve(async (req) => {
         const rcs: Row[] = cos.length ? (await db.from("ra_companies").select("id, company_id, address").in("company_id", cos.map((c) => c.id)).eq("gone", false)).data ?? [] : [];
         const vs: Row[] = rcs.length ? (await db.from("ra_vendor_services").select("ra_company_id, kind, jurisdiction, status, renewal_date, started_on").in("ra_company_id", rcs.map((r) => r.id)).eq("gone", false)).data ?? [] : [];
         const orders: Row[] = (await db.from("ra_orders").select("id, company_id, service_code, state, kind, status, price_cents, billing, created_at, details").eq("client_id", cid).order("created_at", { ascending: false }).limit(50)).data ?? [];
-        const store: Row[] = (await db.from("client_services").select("product_code, status, included_in, started_at").eq("client_id", cid).in("product_code", ["registered_agent", "virtual_address"]).in("status", ["active", "past_due"])).data ?? [];
+        const store: Row[] = (await db.from("client_services").select("product_code, status, included_in, started_at, company_id").eq("client_id", cid).in("product_code", ["registered_agent", "virtual_address"]).in("status", ["active", "past_due"])).data ?? [];
         return json({ catalog: await catalogForClient(), companies: cos.map((c) => ({ ...c, vendor_address: rcs.find((r) => r.company_id === c.id)?.address || null })), states: STATES, store,
           services: vs.map((v) => ({ company_id: rcs.find((r) => r.id === v.ra_company_id)?.company_id, kind: v.kind, jurisdiction: v.jurisdiction, status: v.status, renewal_date: v.renewal_date, started_on: v.started_on })),
           orders: orders.map((o) => ({ ...o, details: { current_agent: o.details?.current_agent || "", covered_by: o.details?.covered_by || "" } })) });
@@ -301,7 +309,7 @@ Deno.serve(async (req) => {
       const dup = (await db.from("ra_orders").select("id, status").eq("idempotency_key", key).maybeSingle()).data
         ?? (await db.from("ra_orders").select("id, status").eq("company_id", co.id).eq("service_code", code).eq("state", state).in("status", ["requested", "awaiting_payment", "paid", "sent"]).maybeSingle()).data;
       if (dup) return json({ ok: true, id: dup.id, status: dup.status, duplicate: true });
-      const covered = svc.store_code ? !!(await db.rpc("client_has_service", { p_client: cid, p_code: svc.store_code })).data : false;
+      const covered = svc.store_code ? await temNaEmpresa(cid, svc.store_code, co.id) : false;
       const ins = await db.from("ra_orders").insert({ client_id: cid, company_id: co.id, service_code: code, state, kind, status: covered ? "paid" : "requested", price_cents: svc.price_cents, billing: svc.billing, idempotency_key: key, created_by: me.id,
         details: { current_agent: String(body.current_agent || "").trim().slice(0, 200), covered_by: covered ? svc.store_code : "" } }).select("id, status").single();
       if (ins.error) return /duplicate|unique/i.test(ins.error.message) ? json({ ok: true, duplicate: true }) : json({ error: "db" }, 500);

@@ -50,3 +50,9 @@ export const primeiroAno = (c: { hoje: number; mensal: number }) => c.hoje + 11 
 
 /** Preço na página Add-ons: cliente com pacote paga o preço de cliente, quando houver. */
 export const precoCliente = (p: Produto, membro: boolean) => (membro && p.member_cents != null && p.member_cents < p.price_cents ? p.member_cents : p.price_cents);
+
+/** Serviço por empresa: a linha da própria empresa cobre; a linha sem empresa (compra antiga) vale para a primeira empresa da conta. */
+export function coberto(linhas: { company_id?: string | null }[], empresa: string | null, primeira: string | null): boolean {
+  const alvo = empresa ?? primeira;
+  return linhas.some((l) => (l.company_id ?? primeira) === alvo);
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serviços por empresa (teste)</title>
+<link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../../portal.css">
+</head><body class="portal app-shell">
+<!-- Página só para os testes automáticos: o portal e o banco são simulados; payments e regagent são interceptados pelo Playwright. -->
+<div id="app"><div class="console" id="console"><nav class="console__nav" aria-label="menu"></nav><main class="console__content" id="view" tabindex="-1"></main></div></div>
+<div class="overlay" id="overlay" hidden></div>
+<script src="../../fit-layout.js"></script>
+<script src="../../store-catalog.js"></script>
+<script src="../../client-tools.js"></script>
+<script src="../../client-projects.js"></script>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UMA = /cos=1/.test(location.search);
+  const COS = [{ id: 'co1', legal_name: 'Alfa LLC', state: 'FL', created_at: '2026-01-01' }].concat(UMA ? [] : [{ id: 'co2', legal_name: 'Beta LLC', state: 'TX', created_at: '2026-06-01' }]);
+  // compra antiga (sem empresa) vale para a primeira empresa; a Beta comprou outro pacote pelo portal
+  const DATA = { client_services: [
+    { id: 's1', client_id: 'c1', product_code: 'pkg_essencial', status: 'active', included_in: null, company_id: null },
+    { id: 's2', client_id: 'c1', product_code: 'registered_agent', status: 'active', included_in: 'pkg_essencial', company_id: null },
+    { id: 's3', client_id: 'c1', product_code: 'crm', status: 'active', included_in: null, company_id: null }].concat(UMA ? [] : [
+    { id: 's4', client_id: 'c1', product_code: 'pkg_essencial', status: 'active', included_in: null, company_id: 'co2' },
+    { id: 's5', client_id: 'c1', product_code: 'registered_agent', status: 'active', included_in: 'pkg_essencial', company_id: 'co2' }]) };
+  function q(table) { const o = { _t: table, select() { return o; }, in() { return o; }, neq() { return o; }, eq() { return o; }, order() { return o; },
+    then(res) { const p = table === 'store_products' ? fetch('/rest/v1/store_products').then(r => r.json()).then(d => ({ data: d })) : Promise.resolve({ data: DATA[table] || [] }); return p.then(res); } }; return o; }
+  const ov = document.getElementById('overlay');
+  const C = {
+    sb: { from: q, rpc: async (n) => ({ data: n === 'client_is_member' }), auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) } },
+    CFG: { functionsUrl: location.origin + '/functions/v1', supabaseUrl: location.origin, supabaseKey: 'anon' }, L: 'pt', esc, q: async p => (await p).data,
+    head: (a, b) => '<h1>' + esc(a) + '</h1><p>' + esc(b) + '</p>', msg: (el, t) => { el.textContent = t; el.hidden = false; }, t: k => k, param: k => new URLSearchParams((location.hash.split('?')[1] || '')).get(k),
+    S: { client: { id: 'c1', name: 'ACME' }, services: ['pkg_essencial'], companies: COS, perms: { owner: true }, waOn: false, meetOn: false },
+    openOverlay: (h) => { ov.innerHTML = '<div class="drawer" role="dialog">' + h + '</div>'; ov.hidden = false; return ov; }, closeOverlay() { ov.hidden = true; ov.innerHTML = ''; }, reload: async () => { window.__reloads = (window.__reloads || 0) + 1; }
+  };
+  ETools.init(C);
+  const go = () => ETools.views.servicos(document.getElementById('view')).catch(e => { document.getElementById('view').textContent = 'ERRO ' + e.message; });
+  window.addEventListener('hashchange', go); go();
+  window.novaEmpresa = () => EProjects.addCompany(Object.assign({ $: (s, r) => (r || document).querySelector(s) }, C), (okPago) => { window.__depois = okPago; });
+</script>
+</body></html>

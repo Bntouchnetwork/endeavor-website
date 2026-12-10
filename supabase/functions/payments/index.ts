@@ -198,12 +198,15 @@ async function afterProposalPaid(r: any) {
   await ensureIntake(r.client_id, r.proposal_id, lang, false);
 }
 // opening documents request (secure link, no login)
-async function ensureIntake(clientId: string, proposalId: string | null, lang: string, resend: boolean) {
-  let { data: q } = await admin.from("intake_requests").select("*").eq("client_id", clientId).neq("status", "closed").order("created_at", { ascending: false }).limit(1).maybeSingle();
+async function ensureIntake(clientId: string, proposalId: string | null, lang: string, resend: boolean, companyId: string | null = null) {
+  // companyId: empresa nova comprada pelo portal (cada empresa tem o seu questionário)
+  let qq = admin.from("intake_requests").select("*").eq("client_id", clientId).neq("status", "closed");
+  if (companyId) qq = qq.eq("company_id", companyId);
+  let { data: q } = await qq.order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: cl } = await admin.from("clients").select("name, primary_email, email2, phone, language").eq("id", clientId).single();
   if (!cl) throw new Fail("not_found", 404);
   if (!q) {
-    let { data: co } = await admin.from("companies").select("id").eq("client_id", clientId).eq("status", "in_formation").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    let { data: co } = companyId ? { data: { id: companyId } } : await admin.from("companies").select("id").eq("client_id", clientId).eq("status", "in_formation").order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (!co) { const ins = await admin.from("companies").insert({ client_id: clientId, legal_name: "Nova empresa (em formação)", status: "in_formation", entity_type: "llc_foreign", state: "FL" }).select("id").single(); co = ins.data; }
     const ins = await admin.from("intake_requests").insert({ client_id: clientId, company_id: co?.id || null, proposal_id: proposalId, token: newToken(), language: lang || cl.language || "pt" }).select("*").single();
     if (ins.error) throw new Fail("db_error", 500, ins.error.message);
@@ -808,7 +811,8 @@ async function storeAction(req: Request, body: any) {
   const clientId = String(body.client_id || "");
   const { data: role } = await c.user.rpc("my_client_role", { p_client: clientId });
   if (role !== "owner") throw new Fail("forbidden", 403);
-  if (a === "store_cancel") return await STORE().cancel(clientId, String(body.product || ""));
+  if (a === "store_cancel") return await STORE().cancel(clientId, String(body.product || ""), String(body.service_id || ""));
+  if (a === "store_intake") return await STORE().intakeLink(clientId, String(body.company_id || ""));
   if (a === "store_request") return await STORE().request(clientId, String(body.product || ""), c.email, String(body.note || ""));
   if (a === "store_checkout") {
     const { data: cl } = await admin.from("clients").select("name, language, stripe_customer_id").eq("id", clientId).single();

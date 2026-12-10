@@ -1,5 +1,5 @@
 // Pacotes de abertura: deno test --allow-read --no-lock tests/pacotes.test.ts
-import { ErroCarrinho, montarCarrinho, PACOTES, precoCliente, primeiroAno, type Produto, regrasDe } from "../supabase/functions/payments/pacotes.ts";
+import { coberto, ErroCarrinho, montarCarrinho, PACOTES, precoCliente, primeiroAno, type Produto, regrasDe } from "../supabase/functions/payments/pacotes.ts";
 
 const eq = (a: unknown, b: unknown, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
 const P = (code: string, kind: string, price: number, setup: number, interval: string, member: number | null = null): Produto => ({ code, kind, price_cents: price, setup_cents: setup, interval, status: "active", member_cents: member });
@@ -74,4 +74,14 @@ Deno.test("Só por link: o carrinho aceita pacote com situação link; em breve 
   const cat = { ...CAT, pkg_essencial: { ...CAT.pkg_essencial, status: "link" } };
   eq(montarCarrinho("pkg_essencial", cat, []).hoje, 105800);
   for (const st of ["coming_soon", "hidden"]) eq(erro(() => montarCarrinho("pkg_essencial", { ...CAT, pkg_essencial: { ...CAT.pkg_essencial, status: st } }, [])), "not_available");
+});
+
+Deno.test("Serviço por empresa: a linha da empresa cobre só ela; a linha sem empresa vale para a primeira empresa da conta", () => {
+  eq(coberto([{ company_id: "a" }], "a", "a"), true);
+  eq(coberto([{ company_id: "a" }], "b", "a"), false);
+  eq(coberto([{ company_id: null }], "a", "a"), true, "compra antiga cobre a primeira empresa");
+  eq(coberto([{ company_id: null }], "b", "a"), false, "compra antiga não cobre a segunda empresa");
+  eq(coberto([{ company_id: null }], null, null), true, "conta sem empresa");
+  eq(coberto([{ company_id: "a" }], null, "a"), true, "sem empresa escolhida vale a primeira");
+  eq(coberto([], "a", "a"), false);
 });
