@@ -6,6 +6,7 @@
   var EXTRA = [['webmeeting', 'Web Meeting'], ['webinar', 'Live Webinar'], ['whatsapp', 'WhatsApp Manager']];
   var NOMES = { crm: 'CRM', agenda: 'Agenda Online', esign: 'Assinatura Eletrônica', bookkeeping: 'Bookkeeping', operating_agreement: 'Operating Agreement', telefone: 'Telefone Comercial',
     registered_agent: 'Registered Agent', virtual_address: 'Business Address com Mailing Service' };
+  var RA = ['registered_agent', 'virtual_address'];   // estes ficam em Registered Agent › Serviços
   var SIT = { active: ['À venda', 'pill--report'], coming_soon: ['Em breve', ''], hidden: ['Escondido', 'pill--draft'] };
   var INT = { month: 'mensal', year: 'anual', once: 'pagamento único' };
   var KIND = { addon: 'Novo add-on', change: 'Mudança pequena', bugfix: 'Correção de bug' };
@@ -60,12 +61,23 @@
       '<section class="portal-card"><h2 class="portal-h2">Criações</h2>' + (builds.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Pedido</th><th>Tipo</th><th>Situação</th><th class="num">Custo</th><th>Atualizado</th></tr></thead><tbody>' + builds.map(function (b) {
         return '<tr class="row-link" data-href="#/addons?id=' + b.id + '"><td><a href="#/addons?id=' + b.id + '"><strong>' + esc(b.title) + '</strong></a></td><td>' + esc(KIND[b.kind] || b.kind) + '</td><td>' + pill(esc, b.status) + '</td><td class="num">' + usd(b.cost_usd) + '</td><td>' + esc(ctx.fmtDT(b.updated_at)) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="portal-muted">Nenhuma criação ainda. Clique em "Criar add-on" e descreva o que você quer.</p>') + '</section>' +
-      '<section class="portal-card"><h2 class="portal-h2">Add-ons existentes</h2><div class="table-wrap"><table class="data"><thead><tr><th>Add-on</th><th>Cobrança</th><th class="num">Preço</th><th class="num">Preço de cliente</th><th>Situação</th><th class="num">Clientes</th></tr></thead><tbody>' +
-        prods.map(function (p) { var s = SIT[p.status] || [p.status, '']; return '<tr><td><strong>' + esc(nome(p.code)) + '</strong><span class="sub">' + esc(p.code) + '</span></td><td>' + esc(INT[p.interval] || p.interval) + '</td><td class="num">' + money(p.price_cents) + '</td><td class="num">' + (p.member_cents != null ? money(p.member_cents) : '—') + '</td><td><span class="pill ' + s[1] + '">' + esc(s[0]) + '</span></td><td class="num">' + (usos[p.code] || 0) + '</td></tr>'; }).join('') +
+      '<section class="portal-card" id="ad-loja"><h2 class="portal-h2">Serviços no site</h2><p class="portal-muted">A chave de cada serviço decide o que aparece no site e no portal: ligada, fica <strong>À venda</strong>, com cobrança de verdade; desligada, fica <strong>Em breve</strong>, sem compra. Quem já tem o serviço continua usando. Registered Agent, Business Address e os pacotes de abertura ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p><div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço</th><th class="num">Preço de cliente</th><th>No site</th><th class="num">Clientes</th></tr></thead><tbody>' +
+        prods.filter(function (p) { return RA.indexOf(p.code) < 0; }).map(function (p) { var s = SIT[p.status] || [p.status, '']; return '<tr><td><strong>' + esc(nome(p.code)) + '</strong><span class="sub">' + esc(p.code) + '</span></td><td>' + esc(INT[p.interval] || p.interval) + '</td><td class="num">' + money(p.price_cents) + '</td><td class="num">' + (p.member_cents != null ? money(p.member_cents) : '—') + '</td><td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : '<label class="ad-chave"><input type="checkbox" role="switch" data-venda="' + p.code + '"' + (p.status === 'active' ? ' checked' : '') + '> <span>' + (p.status === 'active' ? 'À venda' : 'Em breve') + '</span></label>') + '</td><td class="num">' + (usos[p.code] || 0) + '</td></tr>'; }).join('') +
         EXTRA.map(function (x) { return '<tr><td><strong>' + esc(x[1]) + '</strong><span class="sub">liberado na ficha do cliente</span></td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="pill">Sob consulta</span></td><td class="num">—</td></tr>'; }).join('') +
       '</tbody></table></div><p class="portal-muted" style="font-size:.85rem">Para mudar preço, preço de cliente ou colocar à venda: <a href="#/pagamentos?tab=loja">Pagamentos › Loja online</a>.</p></section>';
     view.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.tagName !== 'A') ERoute.go(tr.dataset.href); }; });
     view.querySelector('#ad-new').onclick = function () { novo(ctx); };
+    // chave de venda: ligada = À venda no site e no portal; desligada = Em breve
+    view.querySelectorAll('[data-venda]').forEach(function (c) { c.onchange = async function () {
+      var on = c.checked, code = c.dataset.venda, m = view.querySelector('#ad-m');
+      if (on && !window.confirm(nome(code) + ': colocar À venda no site e no portal?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) { c.checked = false; return; }
+      c.disabled = true;
+      var r = await ctx.sb.from('store_products').update({ status: on ? 'active' : 'coming_soon', updated_at: new Date().toISOString() }).eq('code', code);
+      c.disabled = false;
+      if (r.error) { c.checked = !on; return msg(m, ctx.errText ? ctx.errText(r.error) : r.error.message, 'error'); }
+      c.parentNode.querySelector('span').textContent = on ? 'À venda' : 'Em breve';
+      msg(m, nome(code) + (on ? ': à venda no site e no portal.' : ': em breve no site e no portal. Quem já tem o serviço continua usando.'), 'ok');
+    }; });
     var lim = view.querySelector('#ad-lim');
     if (lim) lim.onsubmit = async function (ev) {
       ev.preventDefault();
