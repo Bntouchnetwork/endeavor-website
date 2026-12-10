@@ -258,7 +258,7 @@
     if (!s) return renderLogin();
     S.user = s.user;
     $('#topbar-user').hidden = false; $('#topbar-email').textContent = s.user.email;
-    if (AS) return bootComo();
+    if (AS) return bootComo().catch(function (e) { authShell('<h1 class="portal-h1">Não foi possível abrir a visualização</h1><p>' + esc((e && e.message) || 'erro') + '</p><a class="btn btn--navy" href="admin.html">Voltar ao Admin</a>'); });
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;
     S.aal1 = false;
     if (!aal || aal.currentLevel !== 'aal2') {
@@ -350,7 +350,7 @@
   async function selectClient(id) {
     S.client = (await q(sb.from('clients').select('*').eq('id', id).single()));
     // no modo de visualização do admin, vale o cadastro do titular da conta (o que o dono vê)
-    var me = AS ? ((await q(sb.from('client_users').select('*').eq('client_id', id).eq('role', 'owner').order('created_at').limit(1)))[0] || { role: 'owner' })
+    var me = AS ? ((await q(sb.from('client_users').select('*').eq('client_id', id).eq('role', 'owner').limit(1)))[0] || { role: 'owner' })
       : ((await q(sb.from('client_users').select('*').eq('client_id', id).eq('user_id', S.user.id).eq('status', 'active')))[0] || {});
     if (AS) me.role = 'owner';
     // o e-mail de login foi trocado (confirmado pelo link): o cadastro acompanha
