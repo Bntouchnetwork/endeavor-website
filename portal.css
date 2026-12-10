@@ -1806,3 +1806,27 @@ body.has-marca .console__nav a[aria-current="page"] { box-shadow: inset 3px 0 0 
 .ad-chave input:checked::after { transform: translateX(1.1rem); }
 .ad-chave input:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
 .ad-pacotes { display: grid; gap: 1rem; } @media (min-width: 1100px) { .ad-pacotes { grid-template-columns: 1fr 1fr; align-items: start; } }
+/* Admin › Add-ons: abas que cabem na tela, tabelas compactas com páginas */
+.ad-pg { display: flex; justify-content: center; align-items: center; gap: 1rem; padding-top: .6rem; min-height: 2.6rem; }
+.ad-pg span { min-width: 3.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ad-pg:empty { min-height: 0; padding: 0; }
+.ad-compacta td, .ad-compacta th { padding-top: .4rem; padding-bottom: .4rem; }
+.ad-compacta input[type="number"] { width: 6rem; min-height: 2.1rem; padding: .15rem .45rem; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; font-size: .9rem; text-align: right; background: #fff; }
+.ad-compacta select { min-height: 2.1rem; padding: 0 .4rem; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; font-size: .9rem; background: #fff; }
+.ad-compacta .sub { display: block; font-size: .78rem; color: var(--muted); }
+.ad-nota { font-size: .85rem; margin: .5rem 0; }
+.ad-pk-top { display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.ad-pk-preco { display: flex; gap: .5rem; align-items: flex-end; flex-wrap: wrap; }
+.ad-pk-preco label { display: grid; font-size: .78rem; color: var(--muted); gap: .15rem; }
+.ad-pk-preco input { width: 6.5rem; min-height: 2.2rem; padding: .15rem .45rem; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; font-size: .9rem; text-align: right; }
+.ad-pk-pe { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-top: .4rem; }
+.ad-pacotes .portal-card { margin: 0; }
+@media (min-width: 1100px) { .ad-pacotes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+table.data.ad-compacta td, table.data.ad-compacta th { padding: .3rem .7rem; }
+table.data.ad-compacta .sub { display: inline; margin-left: .5rem; }
+.ad-pk-top { margin-bottom: .5rem; }
+.ad-pacotes .portal-card { padding: 1rem 1.1rem; min-width: 0; }
+.ad-pacotes table.data { min-width: 0; width: 100%; }
+.ad-pacotes table.data th:not(:first-child), .ad-pacotes table.data td:not(:first-child) { width: 5.2rem; text-align: center; white-space: normal; padding-left: .3rem; padding-right: .3rem; }
+.ad-pacotes table.data th { font-size: .7rem; }
+.ad-pacotes table.data td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }

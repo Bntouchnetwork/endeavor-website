@@ -41,29 +41,59 @@
   }
 
   /* ---------------- lista: o que existe, o que está sendo criado e o que falta configurar ---------------- */
-  var ABAS = function (k) { return '<nav class="subtabs" aria-label="Add-ons"><a href="#/addons"' + (k === 'addons' ? ' aria-current="page"' : '') + '>Add-ons</a><a href="#/addons?aba=pacotes"' + (k === 'pacotes' ? ' aria-current="page"' : '') + '>Pacotes</a></nav>'; };
+  var ABAS = function (k) { return '<nav class="subtabs" aria-label="Add-ons">' + [['servicos', 'Serviços no site', '#/addons'], ['pacotes', 'Pacotes', '#/addons?aba=pacotes'], ['criacoes', 'Criações', '#/addons?aba=criacoes'], ['config', 'Configuração', '#/addons?aba=config']].map(function (a) { return '<a href="' + a[2] + '"' + (k === a[0] ? ' aria-current="page"' : '') + '>' + a[1] + '</a>'; }).join('') + '</nav>'; };
   var PKG = [['pkg_essencial', 'Pacote Essencial'], ['pkg_completo', 'Pacote Completo']];
+  var CAB = function (extra) { return '<div class="console__head"><div><h1>Add-ons</h1></div>' + (extra || '') + '</div>'; };
+  // no computador a tela não rola: as linhas da tabela ficam em páginas com flechas
+  var cabe = function (alturaLinha, fora, minimo) { return window.innerWidth < 1000 ? 999 : Math.max(minimo || 3, Math.floor((window.innerHeight - fora) / alturaLinha)); };
+  function paginar(linhas, porPag, nav, aoMudar) {
+    var pg = 0, n = Math.max(1, Math.ceil(linhas.length / porPag));
+    function mostra() {
+      pg = Math.max(0, Math.min(pg, n - 1));
+      linhas.forEach(function (tr, i) { tr.hidden = Math.floor(i / porPag) !== pg; });
+      if (nav) { nav.innerHTML = n > 1 ? '<button type="button" class="sv-seta" data-p="-1" aria-label="Página anterior"' + (pg === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (pg + 1) + '/' + n + '</span><button type="button" class="sv-seta" data-p="1" aria-label="Próxima página"' + (pg >= n - 1 ? ' disabled' : '') + '>›</button>' : '';
+        nav.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { pg += +b.dataset.p; mostra(); }; }); }
+      if (aoMudar) aoMudar();
+    }
+    mostra();
+  }
+  var num = function (v) { return Math.round((+String(v).replace(',', '.') || 0) * 100); };
 
-  /* ----- Pacotes: o que cada pacote de abertura liga sozinho no portal e o que oferece como extra no carrinho ----- */
+  /* ----- Pacotes: preço do pacote, o que ele liga sozinho no portal e o que oferece como extra no carrinho ----- */
   async function pacotes(view, ctx) {
     var esc = ctx.esc;
     var res = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.q(ctx.sb.from('store_package_items').select('*'))]);
     var prods = res[0].filter(function (p) { return p.kind !== 'package'; }), itens = res[1] || [], pk = res[0].filter(function (p) { return p.kind === 'package'; });
     var modo = function (pc, c) { var i = itens.filter(function (x) { return x.package_code === pc && x.product_code === c; })[0]; return i ? i.mode : ''; };
-    view.innerHTML = '<div class="console__head"><div><h1>Add-ons</h1><p class="portal-muted">O que o cliente recebe ligado no portal quando compra um pacote de abertura. Mudar a lista vale para as compras novas; quem já comprou continua com o que recebeu. O preço do pacote não muda sozinho: ele fica em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p></div></div>' + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
-      '<div class="ad-pacotes">' + PKG.map(function (k) {
+    view.innerHTML = CAB() + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
+      '<div class="ad-pacotes ad-fit">' + PKG.map(function (k) {
         var p = pk.filter(function (x) { return x.code === k[0]; })[0] || {}, ess = k[0] === 'pkg_essencial';
-        return '<section class="portal-card" data-pacote="' + k[0] + '"><h2 class="portal-h2">' + k[1] + '</h2><p class="portal-muted" style="margin-top:0">' + (p.setup_cents ? money(p.setup_cents) + ' de abertura + ' : '') + money(p.price_cents) + ' por mês · ' + (p.status === 'active' ? 'à venda' : p.status === 'hidden' ? 'escondido' : 'em breve') + '</p>' +
-          '<div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Incluído</th>' + (ess ? '<th>Oferecer como extra no carrinho</th>' : '') + '</tr></thead><tbody>' + prods.map(function (a) {
+        return '<section class="portal-card" data-pacote="' + k[0] + '"><div class="ad-pk-top"><div><h2 class="portal-h2" style="margin:0">' + k[1] + '</h2><span class="portal-muted" style="font-size:.85rem">' + (p.status === 'active' ? 'À venda' : p.status === 'hidden' ? 'Escondido' : 'Em breve') + '</span></div>' +
+          '<form class="ad-pk-preco" data-preco="' + k[0] + '" novalidate><label>Abertura (US$) <input type="number" min="0" step="0.01" name="s" value="' + ((p.setup_cents || 0) / 100).toFixed(2) + '"></label><label>Mensal (US$) <input type="number" min="0" step="0.01" name="m" value="' + ((p.price_cents || 0) / 100).toFixed(2) + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar preço</button></form></div>' +
+          '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Incluído</th>' + (ess ? '<th>Extra no carrinho</th>' : '') + '</tr></thead><tbody>' + prods.map(function (a) {
             var md = modo(k[0], a.code), anual = a.interval === 'year', esc0 = a.status === 'hidden';
-            return '<tr><td><strong>' + esc(nome(a.code)) + '</strong><span class="sub">' + money(a.price_cents) + ' ' + esc(INT[a.interval] || a.interval) + (a.status !== 'active' ? ' · ' + (esc0 ? 'escondido' : 'em breve') + ' na venda avulsa' : '') + '</span></td>' +
+            return '<tr><td><strong>' + esc(nome(a.code)) + '</strong><span class="sub">' + money(a.price_cents) + ' ' + esc(INT[a.interval] || a.interval) + (a.status !== 'active' ? ' · ' + (esc0 ? 'escondido' : 'em breve') : '') + '</span></td>' +
               '<td><input type="checkbox" data-inc="' + a.code + '"' + (md === 'included' ? ' checked' : '') + ' aria-label="' + esc(nome(a.code)) + ': incluído"></td>' +
-              (ess ? '<td>' + (anual || esc0 ? '<span class="portal-muted" style="font-size:.85rem">' + (anual ? 'Não dá: a cobrança é anual e o pacote é mensal' : 'Não dá: está escondido') + '</span>' : '<input type="checkbox" data-ext="' + a.code + '"' + (md === 'extra' ? ' checked' : '') + (md === 'included' ? ' disabled' : '') + ' aria-label="' + esc(nome(a.code)) + ': extra no carrinho">') + '</td>' : '') + '</tr>'; }).join('') +
-          '</tbody></table></div><div class="portal-btn-row" style="margin-top:.8rem"><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar ' + k[1] + '</button></div></section>'; }).join('') + '</div>' +
-      '<p class="portal-muted" style="font-size:.85rem">O texto "o que inclui" nos cartões do site é escrito à mão e não muda com esta lista. Serviço incluído é ligado na conta do cliente mesmo que esteja Em breve na venda avulsa. Web Meeting, Live Webinar e WhatsApp Manager ainda precisam ser liberados na ficha do cliente depois da compra.</p>';
+              (ess ? '<td>' + (anual || esc0 ? '<span class="portal-muted" style="font-size:.8rem" title="' + (anual ? 'A cobrança é anual e o pacote é mensal' : 'Está escondido') + '">Não dá</span>' : '<input type="checkbox" data-ext="' + a.code + '"' + (md === 'extra' ? ' checked' : '') + (md === 'included' ? ' disabled' : '') + ' aria-label="' + esc(nome(a.code)) + ': extra no carrinho">') + '</td>' : '') + '</tr>'; }).join('') +
+          '</tbody></table></div><div class="ad-pk-pe"><div class="ad-pg" data-pg></div><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar a lista</button></div></section>'; }).join('') + '</div>' +
+      '<p class="portal-muted ad-nota">Incluído = ligado sozinho no portal quando o cliente compra. Vale para as compras novas. O texto "o que inclui" do cartão no site é escrito à mão. Web Meeting, Live Webinar e WhatsApp Manager ainda precisam ser liberados na ficha do cliente.</p>';
+    var porPag = cabe(42, 570, 3);
     view.querySelectorAll('[data-pacote]').forEach(function (sec) {
+      // as caixas de todas as páginas continuam no formulário: a página só esconde as linhas
+      paginar([].slice.call(sec.querySelectorAll('tbody tr')), porPag, sec.querySelector('[data-pg]'));
       // um serviço incluído não pode ser também extra
       sec.querySelectorAll('[data-inc]').forEach(function (c) { c.onchange = function () { var e = sec.querySelector('[data-ext="' + c.dataset.inc + '"]'); if (e) { e.disabled = c.checked; if (c.checked) e.checked = false; } }; });
+      sec.querySelector('[data-preco]').onsubmit = async function (ev) {
+        ev.preventDefault();
+        var f = this, code = f.dataset.preco, m = view.querySelector('#ad-m'), p = pk.filter(function (x) { return x.code === code; })[0] || {}, u = { setup_cents: num(f.s.value), price_cents: num(f.m.value), updated_at: new Date().toISOString() };
+        if (!u.price_cents) return msg(m, 'Preencha a mensalidade do pacote.', 'error');
+        if (u.setup_cents === p.setup_cents && u.price_cents === p.price_cents) return msg(m, 'O preço não mudou.', 'info');
+        if (p.status === 'active' && !window.confirm(nome(code) + ': mudar para ' + money(u.setup_cents) + ' de abertura + ' + money(u.price_cents) + ' por mês?\n\nO pacote está à venda: o preço novo aparece no site na hora e vale para as compras novas.')) return;
+        var r = await ctx.sb.from('store_products').update(u).eq('code', code);
+        if (r.error) return msg(m, r.error.message, 'error');
+        p.setup_cents = u.setup_cents; p.price_cents = u.price_cents;
+        msg(m, nome(code) + ': preço salvo. O site já mostra ' + money(u.setup_cents) + ' + ' + money(u.price_cents) + '/mês.', 'ok');
+      };
       sec.querySelector('[data-salvar]').onclick = async function () {
         var b = this, code = sec.dataset.pacote, m = view.querySelector('#ad-m'), linhas = [];
         sec.querySelectorAll('[data-inc]').forEach(function (c) { if (c.checked) linhas.push({ package_code: code, product_code: c.dataset.inc, mode: 'included' }); });
@@ -81,46 +111,75 @@
     });
   }
 
+  /* ----- Serviços no site (abre primeiro), Criações e Configuração: uma aba para cada, para a tela não rolar ----- */
   async function lista(view, ctx) {
-    var esc = ctx.esc;
+    var esc = ctx.esc, aba = param('aba') === 'criacoes' ? 'criacoes' : param('aba') === 'config' ? 'config' : 'servicos';
     var chave = function (p, col) { var on = (p[col] || p.status) === 'active'; return '<label class="ad-chave"><input type="checkbox" role="switch" data-venda="' + p.code + '" data-col="' + col + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(nome(p.code)) + (col === 'status' ? ': no site' : ': no portal') + '"> <span>' + (on ? 'À venda' : 'Em breve') + '</span></label>'; };
-    var res = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.sb.rpc('addon_usage_counts'),
-      ctx.q(ctx.sb.from('addon_builds').select('id, title, kind, status, cost_usd, updated_at, product_code').order('updated_at', { ascending: false }).limit(50)),
-      call(ctx, { action: 'status' }).catch(function (e) { return { erro: e.message }; })]);
-    var usos = {}; ((res[1] && res[1].data) || []).forEach(function (u) { usos[u.product_code] = u.clientes; });
-    var prods = res[0].filter(function (p) { return p.kind !== 'package'; }), builds = res[2], st = res[3];
-    var faltam = st.falta || [];
-    var bloqueio = !st.erro && (!st.ai || !st.github || !st.hook);
-    view.innerHTML = '<div class="console__head"><div><h1>Add-ons</h1><p class="portal-muted">Crie add-ons, mudanças pequenas e correções com IA: criar, gerar, testar e publicar. Nada vai para o site sem a sua aprovação. Preço e venda ficam em <a href="#/pagamentos?tab=loja">Pagamentos › Loja online</a>.</p></div>' +
-      '<button class="btn btn--gold" id="ad-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar add-on</button></div>' +
-      ABAS('addons') + '<div id="ad-m" hidden></div>' +
-      (st.erro ? '<div class="portal-alert portal-alert--error">Não foi possível ler a configuração: ' + esc(st.erro) + '</div>' :
+    var criar = '<button class="btn btn--gold" id="ad-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar add-on</button>';
+
+    if (aba === 'servicos') {
+      var rs = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.sb.rpc('addon_usage_counts')]);
+      var usos = {}; ((rs[1] && rs[1].data) || []).forEach(function (u) { usos[u.product_code] = u.clientes; });
+      var prods = rs[0].filter(function (p) { return p.kind !== 'package' && RA.indexOf(p.code) < 0; });
+      view.innerHTML = CAB(criar) + ABAS('servicos') + '<div id="ad-m" hidden></div>' +
+        '<section class="portal-card ad-fit" id="ad-loja"><p class="portal-muted ad-nota" style="margin-top:0">Preço e chaves de cada serviço. <strong>No site</strong> e <strong>No portal</strong>: ligada, fica À venda (cobrança de verdade); desligada, fica Em breve. O preço novo vale para as compras novas. Registered Agent e Business Address ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p>' +
+        '<div class="table-wrap"><table class="data ad-compacta"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço (US$)</th><th class="num">Preço de cliente (US$)</th><th>No site</th><th>No portal</th><th class="num">Clientes</th><th><span class="sr-only">Salvar</span></th></tr></thead><tbody>' +
+        prods.map(function (p) { var s = SIT[p.status] || [p.status, ''], n = esc(nome(p.code));
+          return '<tr data-linha="' + p.code + '"><td><strong>' + n + '</strong></td>' +
+            '<td><select data-int="' + p.code + '" aria-label="' + n + ': cobrança">' + Object.keys(INT).map(function (k) { return '<option value="' + k + '"' + (p.interval === k ? ' selected' : '') + '>' + INT[k] + '</option>'; }).join('') + '</select></td>' +
+            '<td class="num"><input type="number" min="0" step="0.01" data-preco="' + p.code + '" value="' + (p.price_cents / 100).toFixed(2) + '" aria-label="' + n + ': preço"></td>' +
+            '<td class="num"><input type="number" min="0" step="0.01" data-membro="' + p.code + '" value="' + (p.member_cents != null ? (p.member_cents / 100).toFixed(2) : '') + '" placeholder="—" aria-label="' + n + ': preço de cliente"></td>' +
+            '<td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : chave(p, 'status')) + '</td><td>' + (p.status === 'hidden' ? '—' : chave(p, 'portal_status')) + '</td><td class="num">' + (usos[p.code] || 0) + '</td>' +
+            '<td><button class="btn btn--navy btn--xs" type="button" data-salva="' + p.code + '">Salvar</button></td></tr>'; }).join('') +
+        '</tbody></table></div><div class="ad-pg" id="ad-loja-pg"></div></section>';
+      paginar([].slice.call(view.querySelectorAll('#ad-loja tbody tr')), cabe(50, 500, 4), view.querySelector('#ad-loja-pg'));
+      view.querySelectorAll('[data-salva]').forEach(function (b) { b.onclick = async function () {
+        var code = b.dataset.salva, m = view.querySelector('#ad-m'), p = prods.filter(function (x) { return x.code === code; })[0], tr = view.querySelector('[data-linha="' + code + '"]');
+        var mv = tr.querySelector('[data-membro]').value.trim(), u = { price_cents: num(tr.querySelector('[data-preco]').value), member_cents: mv === '' ? null : num(mv), interval: tr.querySelector('[data-int]').value, updated_at: new Date().toISOString() };
+        if (u.member_cents != null && u.member_cents > u.price_cents) return msg(m, 'O preço de cliente não pode ser maior que o preço.', 'error');
+        if (u.price_cents === p.price_cents && u.member_cents === (p.member_cents == null ? null : p.member_cents) && u.interval === p.interval) return msg(m, nome(code) + ': nada mudou.', 'info');
+        var vende = p.status === 'active' || p.portal_status === 'active';
+        if (vende && !window.confirm(nome(code) + ': mudar o preço para ' + money(u.price_cents) + ' (' + INT[u.interval] + ')?\n\nO serviço está à venda: o preço novo aparece na hora e vale para as compras novas.')) return;
+        b.disabled = true; var r = await ctx.sb.from('store_products').update(u).eq('code', code); b.disabled = false;
+        if (r.error) return msg(m, r.error.message, 'error');
+        Object.assign(p, u); msg(m, nome(code) + ': preço salvo (' + money(u.price_cents) + ', ' + INT[u.interval] + '). O site e o portal já mostram o valor novo.', 'ok');
+      }; });
+      // chaves de venda: "No site" grava status; "No portal" grava portal_status. Ligada = À venda; desligada = Em breve
+      view.querySelectorAll('[data-venda]').forEach(function (c) { c.onchange = async function () {
+        var on = c.checked, code = c.dataset.venda, col = c.dataset.col, onde = col === 'status' ? 'no site' : 'no portal do cliente', m = view.querySelector('#ad-m');
+        if (on && !window.confirm(nome(code) + ': colocar À venda ' + onde + '?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) { c.checked = false; return; }
+        c.disabled = true;
+        var u = { updated_at: new Date().toISOString() }; u[col] = on ? 'active' : 'coming_soon';
+        var r = await ctx.sb.from('store_products').update(u).eq('code', code);
+        c.disabled = false;
+        if (r.error) { c.checked = !on; return msg(m, ctx.errText ? ctx.errText(r.error) : r.error.message, 'error'); }
+        var pp = prods.filter(function (x) { return x.code === code; })[0]; if (pp) pp[col] = u[col];
+        c.parentNode.querySelector('span').textContent = on ? 'À venda' : 'Em breve';
+        msg(m, nome(code) + (on ? ': à venda ' + onde + '.' : ': em breve ' + onde + '. Quem já tem o serviço continua usando.'), 'ok');
+      }; });
+      view.querySelector('#ad-new').onclick = function () { novo(ctx); };
+      return;
+    }
+
+    if (aba === 'criacoes') {
+      var builds = await ctx.q(ctx.sb.from('addon_builds').select('id, title, kind, status, cost_usd, updated_at, product_code').order('updated_at', { ascending: false }).limit(50));
+      view.innerHTML = CAB(criar) + ABAS('criacoes') + '<div id="ad-m" hidden></div>' + '<section class="portal-card ad-fit"><h2 class="portal-h2">Criações</h2>' + (builds.length ? '<div class="table-wrap"><table class="data" id="ad-cri"><thead><tr><th>Pedido</th><th>Tipo</th><th>Situação</th><th class="num">Custo</th><th>Atualizado</th></tr></thead><tbody>' + builds.map(function (b) {
+        return '<tr class="row-link" data-href="#/addons?id=' + b.id + '"><td><a href="#/addons?id=' + b.id + '"><strong>' + esc(b.title) + '</strong></a></td><td>' + esc(KIND[b.kind] || b.kind) + '</td><td>' + pill(esc, b.status) + '</td><td class="num">' + usd(b.cost_usd) + '</td><td>' + esc(ctx.fmtDT(b.updated_at)) + '</td></tr>';
+      }).join('') + '</tbody></table></div><div class="ad-pg" id="ad-cri-pg"></div>' : '<p class="portal-muted">Nenhuma criação ainda. Clique em "Criar add-on" e descreva o que você quer.</p>') + '</section>';
+      if (view.querySelector('#ad-cri')) paginar([].slice.call(view.querySelectorAll('#ad-cri tbody tr')), cabe(50, 470, 4), view.querySelector('#ad-cri-pg'));
+      view.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.tagName !== 'A') ERoute.go(tr.dataset.href); }; });
+      view.querySelector('#ad-new').onclick = function () { novo(ctx); };
+      return;
+    }
+
+    var st = await call(ctx, { action: 'status' }).catch(function (e) { return { erro: e.message }; });
+    var faltam = st.falta || [], bloqueio = !st.erro && (!st.ai || !st.github || !st.hook);
+    view.innerHTML = CAB() + ABAS('config') + '<div id="ad-m" hidden></div><p class="portal-muted ad-nota">Criar add-ons, mudanças pequenas e correções com IA: criar, gerar, testar e publicar. Nada vai para o site sem a sua aprovação.</p>' + (st.erro ? '<div class="portal-alert portal-alert--error">Não foi possível ler a configuração: ' + esc(st.erro) + '</div>' :
         '<section class="portal-card ad-cfg"><div class="ad-cfg__top"><div><h2 class="portal-h2" style="margin:0">Configuração</h2><p class="portal-muted" style="margin:.25rem 0 0">' +
           [['IA (Hub AI)', st.ai], ['GitHub', st.github], ['Chave do gancho', st.hook], ['Workflows', st.workflow]].map(function (x) { return '<span class="ad-ok ' + (x[1] ? 'is-on' : 'is-off') + '">' + (x[1] ? '✓ ' : '✗ ') + x[0] + '</span>'; }).join('') + '</p></div>' +
           '<div class="ad-gasto"><span>Custo da IA no mês</span><strong>' + usd(st.gasto_mes) + '</strong><small>de ' + usd(st.limites.mes) + ' (' + st.situacao.pct + '%)</small><div class="tel-barra' + (st.situacao.bloqueado ? ' cheio' : st.situacao.alerta ? ' alerta' : '') + '"><i style="width:' + Math.min(100, st.situacao.pct) + '%"></i></div></div></div>' +
           (faltam.length ? '<details class="ad-falta"' + (bloqueio ? ' open' : '') + '><summary>O que falta configurar (' + faltam.length + ')</summary><ol>' + faltam.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ol><p class="portal-muted">Chaves e tokens você mesmo digita no Supabase ou no GitHub; nunca no chat.</p></details>' : '') +
-          '<form class="ad-lim" id="ad-lim"><label>Limite por tarefa (US$) <input type="number" min="1" max="500" step="1" name="t" value="' + st.limites.tarefa + '"></label><label>Limite por mês (US$) <input type="number" min="5" max="5000" step="1" name="m" value="' + st.limites.mes + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar limites</button></form></section>') +
-      '<section class="portal-card"><h2 class="portal-h2">Criações</h2>' + (builds.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Pedido</th><th>Tipo</th><th>Situação</th><th class="num">Custo</th><th>Atualizado</th></tr></thead><tbody>' + builds.map(function (b) {
-        return '<tr class="row-link" data-href="#/addons?id=' + b.id + '"><td><a href="#/addons?id=' + b.id + '"><strong>' + esc(b.title) + '</strong></a></td><td>' + esc(KIND[b.kind] || b.kind) + '</td><td>' + pill(esc, b.status) + '</td><td class="num">' + usd(b.cost_usd) + '</td><td>' + esc(ctx.fmtDT(b.updated_at)) + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<p class="portal-muted">Nenhuma criação ainda. Clique em "Criar add-on" e descreva o que você quer.</p>') + '</section>' +
-      '<section class="portal-card" id="ad-loja"><h2 class="portal-h2">Serviços no site</h2><p class="portal-muted">Cada serviço tem duas chaves. <strong>No site</strong>: ligada, fica À venda no site; desligada, fica Em breve. <strong>No portal</strong>: ligada, o cliente pode contratar dentro do portal; desligada, fica Em breve no portal. Ligada é cobrança de verdade. Quem já tem o serviço continua usando. Registered Agent, Business Address e os pacotes de abertura ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p><div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço</th><th class="num">Preço de cliente</th><th>No site</th><th>No portal</th><th class="num">Clientes</th></tr></thead><tbody>' +
-        prods.filter(function (p) { return RA.indexOf(p.code) < 0; }).map(function (p) { var s = SIT[p.status] || [p.status, '']; return '<tr><td><strong>' + esc(nome(p.code)) + '</strong><span class="sub">' + esc(p.code) + '</span></td><td>' + esc(INT[p.interval] || p.interval) + '</td><td class="num">' + money(p.price_cents) + '</td><td class="num">' + (p.member_cents != null ? money(p.member_cents) : '—') + '</td><td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : chave(p, 'status')) + '</td><td>' + (p.status === 'hidden' ? '—' : chave(p, 'portal_status')) + '</td><td class="num">' + (usos[p.code] || 0) + '</td></tr>'; }).join('') +
-        EXTRA.map(function (x) { return '<tr><td><strong>' + esc(x[1]) + '</strong><span class="sub">liberado na ficha do cliente</span></td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="pill">Sob consulta</span></td><td class="num">—</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="portal-muted" style="font-size:.85rem">Para mudar preço, preço de cliente ou colocar à venda: <a href="#/pagamentos?tab=loja">Pagamentos › Loja online</a>.</p></section>';
-    view.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.tagName !== 'A') ERoute.go(tr.dataset.href); }; });
-    view.querySelector('#ad-new').onclick = function () { novo(ctx); };
-    // chaves de venda: "No site" grava status; "No portal" grava portal_status. Ligada = À venda; desligada = Em breve
-    view.querySelectorAll('[data-venda]').forEach(function (c) { c.onchange = async function () {
-      var on = c.checked, code = c.dataset.venda, col = c.dataset.col, onde = col === 'status' ? 'no site' : 'no portal do cliente', m = view.querySelector('#ad-m');
-      if (on && !window.confirm(nome(code) + ': colocar À venda ' + onde + '?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) { c.checked = false; return; }
-      c.disabled = true;
-      var u = { updated_at: new Date().toISOString() }; u[col] = on ? 'active' : 'coming_soon';
-      var r = await ctx.sb.from('store_products').update(u).eq('code', code);
-      c.disabled = false;
-      if (r.error) { c.checked = !on; return msg(m, ctx.errText ? ctx.errText(r.error) : r.error.message, 'error'); }
-      c.parentNode.querySelector('span').textContent = on ? 'À venda' : 'Em breve';
-      msg(m, nome(code) + (on ? ': à venda ' + onde + '.' : ': em breve ' + onde + '. Quem já tem o serviço continua usando.'), 'ok');
-    }; });
+          '<form class="ad-lim" id="ad-lim"><label>Limite por tarefa (US$) <input type="number" min="1" max="500" step="1" name="t" value="' + st.limites.tarefa + '"></label><label>Limite por mês (US$) <input type="number" min="5" max="5000" step="1" name="m" value="' + st.limites.mes + '"></label><button class="btn btn--ghost btn--sm" type="submit">Salvar limites</button></form></section>');
     var lim = view.querySelector('#ad-lim');
     if (lim) lim.onsubmit = async function (ev) {
       ev.preventDefault();
