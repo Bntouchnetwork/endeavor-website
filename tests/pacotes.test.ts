@@ -1,5 +1,5 @@
 // Pacotes de abertura: deno test --allow-read --no-lock tests/pacotes.test.ts
-import { ErroCarrinho, montarCarrinho, PACOTES, precoCliente, primeiroAno, type Produto } from "../supabase/functions/payments/pacotes.ts";
+import { ErroCarrinho, montarCarrinho, PACOTES, precoCliente, primeiroAno, type Produto, regrasDe } from "../supabase/functions/payments/pacotes.ts";
 
 const eq = (a: unknown, b: unknown, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
 const P = (code: string, kind: string, price: number, setup: number, interval: string, member: number | null = null): Produto => ({ code, kind, price_cents: price, setup_cents: setup, interval, status: "active", member_cents: member });
@@ -42,4 +42,18 @@ Deno.test("carrinho recusa item que não é add-on do pacote e pacote fora de ve
 Deno.test("abertura nunca sozinha; preço de cliente só para quem tem pacote", () => {
   for (const k of Object.keys(PACOTES)) for (const x of ["registered_agent", "virtual_address"]) if (!PACOTES[k].incluidos.includes(x)) throw new Error(k + " sem " + x);
   eq(precoCliente(CAT.crm, true), 2300); eq(precoCliente(CAT.crm, false), 2900); eq(precoCliente(CAT.bookkeeping, true), 19900);
+});
+
+Deno.test("regras dos pacotes vindas do admin (Add-ons > Pacotes)", () => {
+  // sem linhas no banco vale a regra padrão
+  eq(regrasDe([]), PACOTES); eq(regrasDe(null), PACOTES);
+  const r = regrasDe([{ package_code: "pkg_essencial", product_code: "registered_agent", mode: "included" }, { package_code: "pkg_essencial", product_code: "crm", mode: "included" }, { package_code: "pkg_essencial", product_code: "agenda", mode: "extra" }]);
+  eq(r.pkg_essencial, { incluidos: ["registered_agent", "crm"], addons: ["agenda"] });
+  eq(r.pkg_completo, PACOTES.pkg_completo, "pacote sem linhas continua com o padrão");
+  const prod: Record<string, Produto> = { pkg_essencial: P("pkg_essencial", "package", 5900, 99900, "month"), agenda: P("agenda", "tool", 1900, 0, "month"), bookkeeping: P("bookkeeping", "tool", 19900, 0, "month") };
+  const c = montarCarrinho("pkg_essencial", prod, ["agenda"], r);
+  eq([c.itens, c.mensal, c.hoje], [["agenda"], 7800, 107700]);
+  // o que deixou de ser extra não entra mais no carrinho
+  let erro = ""; try { montarCarrinho("pkg_essencial", prod, ["bookkeeping"], r); } catch (e) { erro = (e as Error).message; }
+  eq(erro, "invalid_item");
 });

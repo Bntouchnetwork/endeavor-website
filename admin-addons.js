@@ -36,12 +36,54 @@
   async function render(view, ctx) {
     if (timer) { clearTimeout(timer); timer = null; }
     var id = param('id');
+    if (!id && param('aba') === 'pacotes') return pacotes(view, ctx);
     return id ? detalhe(view, ctx, id) : lista(view, ctx);
   }
 
   /* ---------------- lista: o que existe, o que está sendo criado e o que falta configurar ---------------- */
+  var ABAS = function (k) { return '<nav class="subtabs" aria-label="Add-ons"><a href="#/addons"' + (k === 'addons' ? ' aria-current="page"' : '') + '>Add-ons</a><a href="#/addons?aba=pacotes"' + (k === 'pacotes' ? ' aria-current="page"' : '') + '>Pacotes</a></nav>'; };
+  var PKG = [['pkg_essencial', 'Pacote Essencial'], ['pkg_completo', 'Pacote Completo']];
+
+  /* ----- Pacotes: o que cada pacote de abertura liga sozinho no portal e o que oferece como extra no carrinho ----- */
+  async function pacotes(view, ctx) {
+    var esc = ctx.esc;
+    var res = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.q(ctx.sb.from('store_package_items').select('*'))]);
+    var prods = res[0].filter(function (p) { return p.kind !== 'package'; }), itens = res[1] || [], pk = res[0].filter(function (p) { return p.kind === 'package'; });
+    var modo = function (pc, c) { var i = itens.filter(function (x) { return x.package_code === pc && x.product_code === c; })[0]; return i ? i.mode : ''; };
+    view.innerHTML = '<div class="console__head"><div><h1>Add-ons</h1><p class="portal-muted">O que o cliente recebe ligado no portal quando compra um pacote de abertura. Mudar a lista vale para as compras novas; quem já comprou continua com o que recebeu. O preço do pacote não muda sozinho: ele fica em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p></div></div>' + ABAS('pacotes') + '<div id="ad-m" hidden></div>' +
+      '<div class="ad-pacotes">' + PKG.map(function (k) {
+        var p = pk.filter(function (x) { return x.code === k[0]; })[0] || {}, ess = k[0] === 'pkg_essencial';
+        return '<section class="portal-card" data-pacote="' + k[0] + '"><h2 class="portal-h2">' + k[1] + '</h2><p class="portal-muted" style="margin-top:0">' + (p.setup_cents ? money(p.setup_cents) + ' de abertura + ' : '') + money(p.price_cents) + ' por mês · ' + (p.status === 'active' ? 'à venda' : p.status === 'hidden' ? 'escondido' : 'em breve') + '</p>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Incluído</th>' + (ess ? '<th>Oferecer como extra no carrinho</th>' : '') + '</tr></thead><tbody>' + prods.map(function (a) {
+            var md = modo(k[0], a.code), anual = a.interval === 'year', esc0 = a.status === 'hidden';
+            return '<tr><td><strong>' + esc(nome(a.code)) + '</strong><span class="sub">' + money(a.price_cents) + ' ' + esc(INT[a.interval] || a.interval) + (a.status !== 'active' ? ' · ' + (esc0 ? 'escondido' : 'em breve') + ' na venda avulsa' : '') + '</span></td>' +
+              '<td><input type="checkbox" data-inc="' + a.code + '"' + (md === 'included' ? ' checked' : '') + ' aria-label="' + esc(nome(a.code)) + ': incluído"></td>' +
+              (ess ? '<td>' + (anual || esc0 ? '<span class="portal-muted" style="font-size:.85rem">' + (anual ? 'Não dá: a cobrança é anual e o pacote é mensal' : 'Não dá: está escondido') + '</span>' : '<input type="checkbox" data-ext="' + a.code + '"' + (md === 'extra' ? ' checked' : '') + (md === 'included' ? ' disabled' : '') + ' aria-label="' + esc(nome(a.code)) + ': extra no carrinho">') + '</td>' : '') + '</tr>'; }).join('') +
+          '</tbody></table></div><div class="portal-btn-row" style="margin-top:.8rem"><button class="btn btn--navy btn--sm" type="button" data-salvar="' + k[0] + '">Salvar ' + k[1] + '</button></div></section>'; }).join('') + '</div>' +
+      '<p class="portal-muted" style="font-size:.85rem">O texto "o que inclui" nos cartões do site é escrito à mão e não muda com esta lista. Serviço incluído é ligado na conta do cliente mesmo que esteja Em breve na venda avulsa. Web Meeting, Live Webinar e WhatsApp Manager ainda precisam ser liberados na ficha do cliente depois da compra.</p>';
+    view.querySelectorAll('[data-pacote]').forEach(function (sec) {
+      // um serviço incluído não pode ser também extra
+      sec.querySelectorAll('[data-inc]').forEach(function (c) { c.onchange = function () { var e = sec.querySelector('[data-ext="' + c.dataset.inc + '"]'); if (e) { e.disabled = c.checked; if (c.checked) e.checked = false; } }; });
+      sec.querySelector('[data-salvar]').onclick = async function () {
+        var b = this, code = sec.dataset.pacote, m = view.querySelector('#ad-m'), linhas = [];
+        sec.querySelectorAll('[data-inc]').forEach(function (c) { if (c.checked) linhas.push({ package_code: code, product_code: c.dataset.inc, mode: 'included' }); });
+        sec.querySelectorAll('[data-ext]').forEach(function (c) { if (c.checked && !c.disabled) linhas.push({ package_code: code, product_code: c.dataset.ext, mode: 'extra' }); });
+        if (!linhas.some(function (l) { return l.mode === 'included'; })) return msg(m, 'Marque pelo menos um serviço como incluído.', 'error');
+        if (!window.confirm('Salvar a lista deste pacote?\n\nAs próximas compras passam a ligar no portal exatamente os serviços marcados como incluídos.')) return;
+        b.disabled = true;
+        var up = await ctx.sb.from('store_package_items').upsert(linhas.map(function (l) { return Object.assign({ updated_at: new Date().toISOString() }, l); }), { onConflict: 'package_code,product_code' });
+        var manter = linhas.map(function (l) { return l.product_code; });
+        var del = up.error ? up : await ctx.sb.from('store_package_items').delete().eq('package_code', code).not('product_code', 'in', '(' + manter.join(',') + ')');
+        b.disabled = false;
+        if (up.error || del.error) return msg(m, (up.error || del.error).message, 'error');
+        msg(m, 'Lista salva: ' + linhas.filter(function (l) { return l.mode === 'included'; }).length + ' incluído(s)' + (code === 'pkg_essencial' ? ' e ' + linhas.filter(function (l) { return l.mode === 'extra'; }).length + ' extra(s) no carrinho' : '') + '. Vale para as compras novas.', 'ok');
+      };
+    });
+  }
+
   async function lista(view, ctx) {
     var esc = ctx.esc;
+    var chave = function (p, col) { var on = (p[col] || p.status) === 'active'; return '<label class="ad-chave"><input type="checkbox" role="switch" data-venda="' + p.code + '" data-col="' + col + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(nome(p.code)) + (col === 'status' ? ': no site' : ': no portal') + '"> <span>' + (on ? 'À venda' : 'Em breve') + '</span></label>'; };
     var res = await Promise.all([ctx.q(ctx.sb.from('store_products').select('*').order('sort')), ctx.sb.rpc('addon_usage_counts'),
       ctx.q(ctx.sb.from('addon_builds').select('id, title, kind, status, cost_usd, updated_at, product_code').order('updated_at', { ascending: false }).limit(50)),
       call(ctx, { action: 'status' }).catch(function (e) { return { erro: e.message }; })]);
@@ -51,7 +93,7 @@
     var bloqueio = !st.erro && (!st.ai || !st.github || !st.hook);
     view.innerHTML = '<div class="console__head"><div><h1>Add-ons</h1><p class="portal-muted">Crie add-ons, mudanças pequenas e correções com IA: criar, gerar, testar e publicar. Nada vai para o site sem a sua aprovação. Preço e venda ficam em <a href="#/pagamentos?tab=loja">Pagamentos › Loja online</a>.</p></div>' +
       '<button class="btn btn--gold" id="ad-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Criar add-on</button></div>' +
-      '<div id="ad-m" hidden></div>' +
+      ABAS('addons') + '<div id="ad-m" hidden></div>' +
       (st.erro ? '<div class="portal-alert portal-alert--error">Não foi possível ler a configuração: ' + esc(st.erro) + '</div>' :
         '<section class="portal-card ad-cfg"><div class="ad-cfg__top"><div><h2 class="portal-h2" style="margin:0">Configuração</h2><p class="portal-muted" style="margin:.25rem 0 0">' +
           [['IA (Hub AI)', st.ai], ['GitHub', st.github], ['Chave do gancho', st.hook], ['Workflows', st.workflow]].map(function (x) { return '<span class="ad-ok ' + (x[1] ? 'is-on' : 'is-off') + '">' + (x[1] ? '✓ ' : '✗ ') + x[0] + '</span>'; }).join('') + '</p></div>' +
@@ -61,22 +103,23 @@
       '<section class="portal-card"><h2 class="portal-h2">Criações</h2>' + (builds.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Pedido</th><th>Tipo</th><th>Situação</th><th class="num">Custo</th><th>Atualizado</th></tr></thead><tbody>' + builds.map(function (b) {
         return '<tr class="row-link" data-href="#/addons?id=' + b.id + '"><td><a href="#/addons?id=' + b.id + '"><strong>' + esc(b.title) + '</strong></a></td><td>' + esc(KIND[b.kind] || b.kind) + '</td><td>' + pill(esc, b.status) + '</td><td class="num">' + usd(b.cost_usd) + '</td><td>' + esc(ctx.fmtDT(b.updated_at)) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="portal-muted">Nenhuma criação ainda. Clique em "Criar add-on" e descreva o que você quer.</p>') + '</section>' +
-      '<section class="portal-card" id="ad-loja"><h2 class="portal-h2">Serviços no site</h2><p class="portal-muted">A chave de cada serviço decide o que aparece no site e no portal: ligada, fica <strong>À venda</strong>, com cobrança de verdade; desligada, fica <strong>Em breve</strong>, sem compra. Quem já tem o serviço continua usando. Registered Agent, Business Address e os pacotes de abertura ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p><div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço</th><th class="num">Preço de cliente</th><th>No site</th><th class="num">Clientes</th></tr></thead><tbody>' +
-        prods.filter(function (p) { return RA.indexOf(p.code) < 0; }).map(function (p) { var s = SIT[p.status] || [p.status, '']; return '<tr><td><strong>' + esc(nome(p.code)) + '</strong><span class="sub">' + esc(p.code) + '</span></td><td>' + esc(INT[p.interval] || p.interval) + '</td><td class="num">' + money(p.price_cents) + '</td><td class="num">' + (p.member_cents != null ? money(p.member_cents) : '—') + '</td><td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : '<label class="ad-chave"><input type="checkbox" role="switch" data-venda="' + p.code + '"' + (p.status === 'active' ? ' checked' : '') + '> <span>' + (p.status === 'active' ? 'À venda' : 'Em breve') + '</span></label>') + '</td><td class="num">' + (usos[p.code] || 0) + '</td></tr>'; }).join('') +
+      '<section class="portal-card" id="ad-loja"><h2 class="portal-h2">Serviços no site</h2><p class="portal-muted">Cada serviço tem duas chaves. <strong>No site</strong>: ligada, fica À venda no site; desligada, fica Em breve. <strong>No portal</strong>: ligada, o cliente pode contratar dentro do portal; desligada, fica Em breve no portal. Ligada é cobrança de verdade. Quem já tem o serviço continua usando. Registered Agent, Business Address e os pacotes de abertura ficam em <a href="#/regagent?aba=servicos">Registered Agent › Serviços</a>.</p><div class="table-wrap"><table class="data"><thead><tr><th>Serviço</th><th>Cobrança</th><th class="num">Preço</th><th class="num">Preço de cliente</th><th>No site</th><th>No portal</th><th class="num">Clientes</th></tr></thead><tbody>' +
+        prods.filter(function (p) { return RA.indexOf(p.code) < 0; }).map(function (p) { var s = SIT[p.status] || [p.status, '']; return '<tr><td><strong>' + esc(nome(p.code)) + '</strong><span class="sub">' + esc(p.code) + '</span></td><td>' + esc(INT[p.interval] || p.interval) + '</td><td class="num">' + money(p.price_cents) + '</td><td class="num">' + (p.member_cents != null ? money(p.member_cents) : '—') + '</td><td>' + (p.status === 'hidden' ? '<span class="pill ' + s[1] + '">' + esc(s[0]) + '</span>' : chave(p, 'status')) + '</td><td>' + (p.status === 'hidden' ? '—' : chave(p, 'portal_status')) + '</td><td class="num">' + (usos[p.code] || 0) + '</td></tr>'; }).join('') +
         EXTRA.map(function (x) { return '<tr><td><strong>' + esc(x[1]) + '</strong><span class="sub">liberado na ficha do cliente</span></td><td>—</td><td class="num">—</td><td class="num">—</td><td><span class="pill">Sob consulta</span></td><td class="num">—</td></tr>'; }).join('') +
       '</tbody></table></div><p class="portal-muted" style="font-size:.85rem">Para mudar preço, preço de cliente ou colocar à venda: <a href="#/pagamentos?tab=loja">Pagamentos › Loja online</a>.</p></section>';
     view.querySelectorAll('tr[data-href]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.tagName !== 'A') ERoute.go(tr.dataset.href); }; });
     view.querySelector('#ad-new').onclick = function () { novo(ctx); };
-    // chave de venda: ligada = À venda no site e no portal; desligada = Em breve
+    // chaves de venda: "No site" grava status; "No portal" grava portal_status. Ligada = À venda; desligada = Em breve
     view.querySelectorAll('[data-venda]').forEach(function (c) { c.onchange = async function () {
-      var on = c.checked, code = c.dataset.venda, m = view.querySelector('#ad-m');
-      if (on && !window.confirm(nome(code) + ': colocar À venda no site e no portal?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) { c.checked = false; return; }
+      var on = c.checked, code = c.dataset.venda, col = c.dataset.col, onde = col === 'status' ? 'no site' : 'no portal do cliente', m = view.querySelector('#ad-m');
+      if (on && !window.confirm(nome(code) + ': colocar À venda ' + onde + '?\n\nA compra passa a ser de verdade, com cobrança no cartão do cliente.')) { c.checked = false; return; }
       c.disabled = true;
-      var r = await ctx.sb.from('store_products').update({ status: on ? 'active' : 'coming_soon', updated_at: new Date().toISOString() }).eq('code', code);
+      var u = { updated_at: new Date().toISOString() }; u[col] = on ? 'active' : 'coming_soon';
+      var r = await ctx.sb.from('store_products').update(u).eq('code', code);
       c.disabled = false;
       if (r.error) { c.checked = !on; return msg(m, ctx.errText ? ctx.errText(r.error) : r.error.message, 'error'); }
       c.parentNode.querySelector('span').textContent = on ? 'À venda' : 'Em breve';
-      msg(m, nome(code) + (on ? ': à venda no site e no portal.' : ': em breve no site e no portal. Quem já tem o serviço continua usando.'), 'ok');
+      msg(m, nome(code) + (on ? ': à venda ' + onde + '.' : ': em breve ' + onde + '. Quem já tem o serviço continua usando.'), 'ok');
     }; });
     var lim = view.querySelector('#ad-lim');
     if (lim) lim.onsubmit = async function (ev) {

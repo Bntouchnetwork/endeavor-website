@@ -1805,3 +1805,4 @@ body.has-marca .console__nav a[aria-current="page"] { box-shadow: inset 3px 0 0 
 .ad-chave input:checked { background: #1e6b3a; }
 .ad-chave input:checked::after { transform: translateX(1.1rem); }
 .ad-chave input:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+.ad-pacotes { display: grid; gap: 1rem; } @media (min-width: 1100px) { .ad-pacotes { grid-template-columns: 1fr 1fr; align-items: start; } }

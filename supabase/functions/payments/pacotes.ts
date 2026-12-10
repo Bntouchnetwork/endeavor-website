@@ -10,12 +10,22 @@ export const PACOTES: Record<string, { incluidos: string[]; addons: string[] }> 
   pkg_completo: { incluidos: ["registered_agent", "virtual_address", "operating_agreement", "bookkeeping", "telefone"], addons: [] },
 };
 export const ehPacote = (code: string) => Object.prototype.hasOwnProperty.call(PACOTES, code);
+export type Regras = Record<string, { incluidos: string[]; addons: string[] }>;
+/** Regras a partir da tabela store_package_items (Admin > Add-ons > Pacotes). Pacote sem linha nenhuma usa a regra padrão. */
+export function regrasDe(rows: { package_code: string; product_code: string; mode: string }[] | null | undefined): Regras {
+  const r: Regras = {};
+  for (const k of Object.keys(PACOTES)) {
+    const meus = (rows || []).filter((x) => x.package_code === k);
+    r[k] = meus.length ? { incluidos: meus.filter((x) => x.mode === "included").map((x) => x.product_code), addons: meus.filter((x) => x.mode === "extra").map((x) => x.product_code) } : PACOTES[k];
+  }
+  return r;
+}
 
 export class ErroCarrinho extends Error {}
 
 /** Monta as linhas do Stripe e os totais. "hoje" = abertura + 1º mês + add-ons de pagamento único. */
-export function montarCarrinho(pacote: string, produtos: Record<string, Produto>, itens: unknown) {
-  const pk = PACOTES[pacote], p = produtos[pacote];
+export function montarCarrinho(pacote: string, produtos: Record<string, Produto>, itens: unknown, regras: Regras = PACOTES) {
+  const pk = regras[pacote], p = produtos[pacote];
   if (!pk || !p || p.kind !== "package" || p.status !== "active") throw new ErroCarrinho("not_available");
   const lista = Array.isArray(itens) ? [...new Set(itens.map(String))] : [];
   for (const c of lista) if (!pk.addons.includes(c)) throw new ErroCarrinho("invalid_item");

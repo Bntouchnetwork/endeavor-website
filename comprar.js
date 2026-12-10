@@ -185,6 +185,13 @@
   function PT(k, v) { var s = PD[L][k] != null ? PD[L][k] : PD.en[k]; if (v && typeof s === 'string') Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
   var ADDONS = { pkg_essencial: ['operating_agreement', 'bookkeeping', 'telefone'], pkg_completo: [] };
   var INCLUDED_EXTRA = ['operating_agreement', 'bookkeeping', 'telefone']; // o que o Completo tem a mais
+  // a lista de extras de cada pacote vem do Admin › Add-ons › Pacotes; se a leitura falhar, vale a lista padrão acima
+  var REGRAS = (window.fetch ? fetch(CFG.supabaseUrl + '/rest/v1/store_package_items?select=package_code,product_code,mode', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
+    .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      Object.keys(ADDONS).forEach(function (k) { var meus = (rows || []).filter(function (x) { return x.package_code === k; }); if (meus.length) ADDONS[k] = meus.filter(function (x) { return x.mode === 'extra'; }).map(function (x) { return x.product_code; }); });
+      var inc = function (k) { return (rows || []).filter(function (x) { return x.package_code === k && x.mode === 'included'; }).map(function (x) { return x.product_code; }); }, e = inc('pkg_essencial'), c = inc('pkg_completo');
+      if (c.length) INCLUDED_EXTRA = c.filter(function (x) { return e.indexOf(x) < 0; });
+    }).catch(function () { /* lista padrão */ }) : Promise.resolve());
   function name(c) { return (EStore.info(c, L) || { name: c }).name; }
   // mesmas contas do servidor (payments/pacotes.ts): hoje = abertura + 1º mês + únicos
   function totals(pk, items) {
@@ -192,7 +199,8 @@
     items.forEach(function (c) { var a = PACK.by[c]; if (!a) return; if (a.interval === 'month') { mes += a.price_cents; hoje += a.price_cents; } else hoje += a.price_cents; });
     return { hoje: hoje, mes: mes, ano: hoje + 11 * mes };
   }
-  function packageStart(p, rows) {
+  function packageStart(p, rows) { REGRAS.then(function () { packageStart0(p, rows); }); }
+  function packageStart0(p, rows) {
     var by = {}; rows.forEach(function (r) { by[r.code] = r; });
     PACK = { code: p.code, p: p, by: by, socios: saved.socios || 'single', items: [], step: -1, offered: false, yes: [] };
     PACK.sum = cartHtml;

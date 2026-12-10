@@ -3,7 +3,7 @@
 // automatically: client + owner login + the contracted service. The access e-mail (create password, authenticator steps,
 // portal link and "forgot my password") goes out right after the payment.
 import { sendMail } from "./access-mail.ts";
-import { ErroCarrinho, ehPacote, montarCarrinho, PACOTES, precoCliente, type Produto } from "./pacotes.ts";
+import { ErroCarrinho, ehPacote, montarCarrinho, precoCliente, type Produto, regrasDe } from "./pacotes.ts";
 
 type Any = any; // deno-lint-ignore no-explicit-any
 export type StoreDeps = {
@@ -37,27 +37,33 @@ async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", 
 export function store(d: StoreDeps) {
   const { admin, stripe, Fail, SITE, PK } = d;
 
-  async function product(code: string) {
+  // a venda tem duas chaves (Admin > Add-ons): status vale para o site, portal_status para o portal do cliente
+  async function product(code: string, noPortal = false) {
     const { data: p } = await admin.from("store_products").select("*").eq("code", code).maybeSingle();
-    if (!p || p.status === "hidden") throw new Fail("not_found", 404);
-    if (p.status !== "active") throw new Fail("not_available", 409);
+    const sit = p ? (noPortal ? (p.portal_status ?? p.status) : p.status) : null;
+    if (!p || sit === "hidden") throw new Fail("not_found", 404);
+    if (sit !== "active") throw new Fail("not_available", 409);
     return p;
   }
+  // o que cada pacote inclui e oferece como extra (Admin > Add-ons > Pacotes)
+  async function regras() { return regrasDe((await admin.from("store_package_items").select("package_code, product_code, mode")).data as Any); }
 
   /* start a purchase. Public (site) or by the owner of a client account in the portal (upgrade). */
   async function checkout(req: Request, body: Any, portal: { clientId: string; email: string; name: string; lang: string; customer: string | null } | null) {
     if (!PK) throw new Fail("stripe_not_configured", 503);
-    const p = await product(clean(body.product, 40));
+    const p = await product(clean(body.product, 40), !!portal);
     const lang = L(portal ? portal.lang : body.lang);
     const pacote = ehPacote(p.code);
     // pacote só pelo site; add-on (ex.: Operating Agreement) só no carrinho do pacote ou no portal
     if (pacote && portal) throw new Fail("not_available", 409);
     if (!pacote && !portal && p.kind === "addon") throw new Fail("not_available", 409);
     let carrinho: ReturnType<typeof montarCarrinho> | null = null, preco = p.price_cents;
+    let rg: Awaited<ReturnType<typeof regras>> | null = null;
     if (pacote) {
-      const { data: rows } = await admin.from("store_products").select("*").in("code", [p.code, ...PACOTES[p.code].addons]);
+      rg = await regras();
+      const { data: rows } = await admin.from("store_products").select("*").in("code", [p.code, ...rg[p.code].addons]);
       const by: Record<string, Produto> = {}; (rows || []).forEach((r: Any) => { by[r.code] = r; });
-      try { carrinho = montarCarrinho(p.code, by, body.items); } catch (e) { if (e instanceof ErroCarrinho) throw new Fail(e.message, 409); throw e; }
+      try { carrinho = montarCarrinho(p.code, by, body.items, rg); } catch (e) { if (e instanceof ErroCarrinho) throw new Fail(e.message, 409); throw e; }
     }
     let o: Any;
     if (portal) {
@@ -83,7 +89,7 @@ export function store(d: StoreDeps) {
       const { data: owners } = await admin.from("client_users").select("client_id").eq("role", "owner").neq("status", "revoked").ilike("email", email);
       for (const ow of owners ?? []) { const { data: has } = await admin.rpc("client_has_service", { p_client: ow.client_id, p_code: p.code }); if (has) throw new Fail("already_active", 409); }
       o = { product_code: p.code, email, name, phone, company, lang, source: "site", amount_cents: carrinho ? carrinho.hoje : p.price_cents, ip_hash: ipHash };
-      if (carrinho) Object.assign(o, { items: carrinho.itens, setup_cents: carrinho.abertura, monthly_cents: carrinho.mensal, options: { socios: body.socios === "multi" ? "multi" : "single" } });
+      if (carrinho) Object.assign(o, { items: carrinho.itens, setup_cents: carrinho.abertura, monthly_cents: carrinho.mensal, options: { socios: body.socios === "multi" ? "multi" : "single", incluidos: rg ? rg[p.code].incluidos : [] } });   // o que o pacote inclui fica gravado no pedido: mudar a lista depois não muda esta compra
     }
     const { data: order, error } = await admin.from("store_orders").insert(o).select("*").single();
     if (error) throw new Fail("db_error", 500, error.message);
@@ -131,7 +137,8 @@ export function store(d: StoreDeps) {
     const o = claimed;
     const pacote = ehPacote(o.product_code);
     // tudo o que a compra liga na conta: o pacote, o que ele inclui e os add-ons do carrinho
-    const extras: string[] = pacote ? [...PACOTES[o.product_code].incluidos, ...((o.items || []) as string[])] : [];
+    const incl: string[] = !pacote ? [] : Array.isArray(o.options?.incluidos) && o.options.incluidos.length ? o.options.incluidos : (await regras())[o.product_code].incluidos;
+    const extras: string[] = pacote ? [...incl, ...((o.items || []) as string[])] : [];
     const todos = [o.product_code, ...extras];
     try {
       let clientId: string | null = o.client_id, newAccount = false, ownerUserId: string | null = null;
@@ -167,7 +174,7 @@ export function store(d: StoreDeps) {
             for (const it of sub.items?.data || []) { const code = it.price?.product?.metadata?.product; if (code && it.price?.product?.metadata?.setup !== "1") itemDe[code] = it.id; }
           } catch (e) { console.error("store sub items", e); }
         }
-        const agora = new Date().toISOString(), inc = PACOTES[o.product_code].incluidos;
+        const agora = new Date().toISOString(), inc = incl;
         const rows = todos.map((code) => ({ client_id: clientId, product_code: code, status: "active", order_id: o.id, started_at: agora, canceled_at: null,
           stripe_subscription_id: code === "operating_agreement" && !inc.includes(code) ? null : (s.subscription || null),
           included_in: inc.includes(code) ? o.product_code : null, stripe_item_id: code !== o.product_code && !inc.includes(code) ? (itemDe[code] || null) : null }));

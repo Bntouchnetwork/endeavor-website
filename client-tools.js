@@ -193,6 +193,8 @@
       return '<section class="portal-card tl-card sv-card' + (on ? ' tl-card--on' : '') + '"><div class="sv-top"><h2 class="portal-h2">' + esc(x.name) + '</h2>' + pill + '</div>' +
         '<p class="portal-muted ad-cat">' + t('cat_' + x.cat) + '</p><p class="sv-lead">' + esc(x.lead) + '</p>' + price + '<div class="portal-btn-row">' + btn + '</div></section>';
     }
+    // dentro do portal vale a chave "No portal" de cada serviço (Admin › Add-ons)
+    res[0].forEach(function (p) { if (p.portal_status) p.status = p.portal_status; });
     var catalogo = res[0].filter(function (p) { return p.kind !== 'package'; }).map(function (p) {
       var i = info(p.code), price = member && p.member_cents != null && p.member_cents < p.price_cents ? p.member_cents : p.price_cents;
       return { code: p.code, name: i.name, lead: i.lead, cat: p.category || 'empresa', p: p, price: price, full: price < p.price_cents ? p.price_cents : null, mine: by[p.code], lib: !!(LIBERADO[p.code] && C.S[LIBERADO[p.code]]) };

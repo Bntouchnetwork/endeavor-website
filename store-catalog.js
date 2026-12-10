@@ -92,7 +92,7 @@
     money: function (cents) { return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0 }); },
     interval: function (i, lang) { return (INT[L(lang)] || INT.en)[i] || ''; },
     loadCatalog: function (CFG) {
-      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,kind,price_cents,setup_cents,member_cents,category,interval,status,sort&order=sort', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
+      return fetch(CFG.supabaseUrl + '/rest/v1/store_products?select=code,kind,price_cents,setup_cents,member_cents,category,interval,status,portal_status,sort&order=sort', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
         .then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); });
     },
     loadStripe: function () {
