@@ -129,7 +129,7 @@
      No computador a página não rola: os cards vêm em páginas (flechas e "1/3"), e a quantidade por página é
      calculada pelo tamanho da tela. No celular os cards ficam um embaixo do outro, com rolagem normal. */
   /* Web Meeting, Live Webinar e WhatsApp Manager são produtos da loja; quem já tem o acesso liberado pela Endeavor vê "Ativo". */
-  var LIBERADO = { webmeeting: 'meetOn', webinar: 'meetOn', whatsapp: 'waOn' };
+  var LIBERADO = { webmeeting: 'meetOn', webinar: 'webinarOn', whatsapp: 'waOn' };
   var CATS = ['empresa', 'vendas', 'comunicacao', 'financeiro', 'documentos'];
   var PACOTES = ['pkg_holding', 'pkg_completo', 'pkg_essencial'];
   var CARD_W = 224, CARD_H = 216, CARD_MAX = 280, GAP = 16, svObs = null;

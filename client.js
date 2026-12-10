@@ -324,7 +324,9 @@
     S.kind = S.client.portal_kind === 'tools' ? 'tools' : 'full';
     // Web Meeting habilitado pela Endeavor na ficha do cliente
     var ma = await sb.from('meet_access').select('enabled').eq('client_id', id).maybeSingle();
-    S.meetOn = !!(ma.data && ma.data.enabled);
+    // ...ou comprado na loja: Web Meeting e Live Webinar são produtos separados (um não depende do outro)
+    S.meetOn = !!(ma.data && ma.data.enabled) || S.services.indexOf('webmeeting') > -1;
+    S.webinarOn = !!(ma.data && ma.data.enabled) || S.services.indexOf('webinar') > -1;
     // WhatsApp Manager liberado pela Endeavor na ficha do cliente
     var wa = await sb.from('wa_access').select('enabled').eq('client_id', id).maybeSingle();
     S.waOn = !!(wa.data && wa.data.enabled);
@@ -458,7 +460,7 @@
       if (S.books) m.push(['reports', 'nav_reports', 'i-chart']);
       if (S.perms.owner && window.ETools) ETools.nav().forEach(function (x) { m.push([x[0], x[1], x[2], 1]); });
       if (S.meetOn && window.EMeetPanel) m.push(['webmeeting', 'Web Meeting', 'i-video', 1]);
-      if (S.meetOn && window.EWebinarPanel) m.push(['webinar', 'Live Webinar', 'i-live', 1]);
+      if (S.webinarOn && window.EWebinarPanel) m.push(['webinar', 'Live Webinar', 'i-live', 1]);
       if (S.waOn && window.EWaPanel) m.push(['whatsapp', 'WhatsApp Manager', 'i-wa', 1]);
       if (S.liOn && window.ELiPanel) m.push(['linkedin', 'LinkedIn Manager', 'i-linkedin', 1]);
       if (S.telOn && window.ETelPortal) m.push(['telefonia', 'Telefonia', 'i-phone', 1]);
@@ -476,7 +478,7 @@
     if (window.EAttorney) n.push(['advogados', 'nav_attorneys', 'i-law']);
     if (S.perms.owner && !PARTNER && window.ETools) ETools.nav().forEach(function (x) { n.push([x[0], x[1], x[2], 1]); });
     if (S.meetOn && !PARTNER && window.EMeetPanel) n.push(['webmeeting', 'Web Meeting', 'i-video', 1]);
-    if (S.meetOn && !PARTNER && window.EWebinarPanel) n.push(['webinar', 'Live Webinar', 'i-live', 1]);
+    if (S.webinarOn && !PARTNER && window.EWebinarPanel) n.push(['webinar', 'Live Webinar', 'i-live', 1]);
     if (S.waOn && !PARTNER && window.EWaPanel) n.push(['whatsapp', 'WhatsApp Manager', 'i-wa', 1]);
     if (S.liOn && !PARTNER && window.ELiPanel) n.push(['linkedin', 'LinkedIn Manager', 'i-linkedin', 1]);
     if (S.telOn && !PARTNER && window.ETelPortal) n.push(['telefonia', 'Telefonia', 'i-phone', 1]);
@@ -535,7 +537,7 @@
     if (window.ELiPanel && S.client && S.liOn && !PARTNER) V.linkedin = function (view) { return ELiPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id }); };
     if (window.EWaPanel && S.client && S.waOn && !PARTNER) V.whatsapp = function (view) { return EWaPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id }); };
     if (window.ETelPortal && S.client && S.telOn && !PARTNER) V.telefonia = function (view) { return ETelPortal.render(view, refCtx(), { clientId: S.client.id }); };
-    if (window.EWebinarPanel && S.client && S.meetOn && !PARTNER) V.webinar = function (view) { return EWebinarPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id, clientName: S.client.name }); };
+    if (window.EWebinarPanel && S.client && S.webinarOn && !PARTNER) V.webinar = function (view) { return EWebinarPanel.render(view, refCtx(), { scope: 'client', clientId: S.client.id, clientName: S.client.name }); };
     if (window.ETools && S.client && !PARTNER) {
       Object.assign(V, ETools.views);
       if (S.kind === 'tools') V.overview = ETools.overview;

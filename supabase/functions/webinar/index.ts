@@ -69,8 +69,10 @@ async function podeEmpresa(u: U, clientId: string | null) {
   if (!clientId) return false;
   const { data: papel } = await u.user.rpc("my_client_role", { p_client: clientId });
   if (!papel) return false;
+  // habilitado pela Endeavor na ficha do cliente (vale para Web Meeting e Live Webinar) ou Live Webinar comprado na loja
   const { data: a } = await db.from("meet_access").select("enabled").eq("client_id", clientId).maybeSingle();
-  return !!a?.enabled;
+  if (a?.enabled) return true;
+  return !!(await db.rpc("client_has_service", { p_client: clientId, p_code: "webinar" })).data;
 }
 async function webinarDoPainel(u: U, id: unknown) {
   const { data: w } = await db.from("lw_webinars").select("*").eq("id", uuid(id) || NADA).is("deleted_at", null).maybeSingle();

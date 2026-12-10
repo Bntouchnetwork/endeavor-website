@@ -74,9 +74,15 @@ async function usuario(req: Request, jwtExplicito?: string) {
 }
 type U = NonNullable<Awaited<ReturnType<typeof usuario>>>;
 async function papelNoCliente(u: U, clientId: string) { const { data } = await u.user.rpc("my_client_role", { p_client: clientId }); return data as string | null; }
-async function acesso(clientId: string) {
+// O Web Meeting vale para a empresa de dois jeitos: habilitado pela Endeavor na ficha do cliente (meet_access)
+// ou comprado na loja (serviço "webmeeting" ativo). Quem comprou usa os limites da ficha, se houver, ou o padrão.
+// "webinar" = true aceita também quem comprou só o Live Webinar (o Presentation Studio serve aos dois produtos).
+async function acesso(clientId: string, webinar = false) {
   const { data } = await db.from("meet_access").select("*").eq("client_id", clientId).maybeSingle();
-  return data;
+  if (data?.enabled) return data;
+  let comprou = !!(await db.rpc("client_has_service", { p_client: clientId, p_code: "webmeeting" })).data;
+  if (!comprou && webinar) comprou = !!(await db.rpc("client_has_service", { p_client: clientId, p_code: "webinar" })).data;
+  return comprou ? { recording_allowed: true, streaming_allowed: false, ...(data || {}), client_id: clientId, enabled: true } : data;
 }
 async function sala(slug: string) {
   const { data } = await db.from("meet_rooms").select("*, clients(name, status)").eq("slug", salaBase(slug)).maybeSingle();
@@ -416,7 +422,7 @@ Deno.serve(async (req) => {
       case "studio_status": case "studio_listar": case "studio_criar": case "studio_obter": case "studio_salvar": case "studio_ia":
       case "studio_publicar": case "studio_duplicar": case "studio_apagar": case "voz_listar": case "voz_criar": case "voz_apagar":
       case "narrar": case "narracoes": case "abertura_upload_url": case "abertura_confirmar": case "abertura_url": case "abertura_apagar":
-        return json(await studio(req, b, { db, usuario, papelNoCliente, acesso, Erro }));
+        return json(await studio(req, b, { db, usuario, papelNoCliente, acesso: (id: string) => acesso(id, true), Erro }));
       default: return json(await acaoAnfitriao(req, b));
     }
   } catch (e) {

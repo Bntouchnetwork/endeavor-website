@@ -26,6 +26,8 @@ export const PRODUCTS: Record<string, { pt: string; en: string; es: string }> = 
   pkg_completo: { pt: "Pacote Completo de Abertura", en: "Complete Formation Package", es: "Paquete Completo de Apertura" },
   operating_agreement: { pt: "Operating Agreement", en: "Operating Agreement", es: "Operating Agreement" },
   telefone: { pt: "Telefone Comercial (número americano)", en: "Business Phone (U.S. number)", es: "Teléfono Comercial (número estadounidense)" },
+  webmeeting: { pt: "Web Meeting", en: "Web Meeting", es: "Web Meeting" },
+  webinar: { pt: "Live Webinar", en: "Live Webinar", es: "Live Webinar" },
 };
 const ABERTURA = { pt: "abertura", en: "setup", es: "apertura" };
 const L = (l: unknown) => (["pt", "en", "es"].includes(String(l)) ? String(l) as "pt" | "en" | "es" : "pt");
