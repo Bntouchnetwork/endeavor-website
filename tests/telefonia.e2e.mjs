@@ -65,7 +65,7 @@ try {
 
   await page.click("#tl-abrir");
   await page.waitForSelector(".tp .tp-grade");
-  ok(await page.locator(".tp-grade .tp-app").count() === 6, "telefone: 6 ícones (Telefone, Recentes, Contatos, Mensagens, Voicemail, WhatsApp)");
+  ok(await page.locator(".tp-grade .tp-app").count() === 7, "telefone: 7 ícones (Telefone, Recentes, Contatos, Mensagens, Voicemail, WhatsApp, Saudações)");
   ok((await page.textContent(".tp-status")).includes("Demonstração"), "telefone: marcado como demonstração");
   ok((await page.textContent(".tp-saudacao")).includes("(407) 555-0100"), "telefone: mostra o número da empresa");
   await page.screenshot({ path: OUT + "/tel-portal-telefone.png" });
