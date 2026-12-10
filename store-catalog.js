@@ -79,9 +79,9 @@
       es: { name: 'Site Builder', lead: 'El sitio de su negocio, listo en minutos, conectado a su CRM.', feats: ['10 plantillas para inmuebles, construcción y limpieza', 'Paletas de colores en un clic y su logo', 'Botón de WhatsApp, chat con IA y formulario de contacto', 'Páginas de Términos de Uso y Política de Privacidad incluidas'] }
     },
     virtual_address: {
-      en: { name: 'Virtual Address', lead: 'A professional business address in Orlando, Florida.', feats: ['Business mailing address in Orlando, FL', 'Mail scanned and notified in your portal', 'Forwarding on request'] },
-      pt: { name: 'Endereço Virtual', lead: 'Um endereço comercial profissional em Orlando, na Flórida.', feats: ['Endereço comercial em Orlando, FL', 'Correspondência digitalizada e avisada no seu portal', 'Reenvio sob pedido'] },
-      es: { name: 'Dirección Virtual', lead: 'Una dirección comercial profesional en Orlando, Florida.', feats: ['Dirección comercial en Orlando, FL', 'Correspondencia digitalizada y avisada en su portal', 'Reenvío a pedido'] }
+      en: { name: 'Virtual Address with Mailing Service', lead: 'A professional business address, with your mail scanned and notified in your portal.', feats: ['Business mailing address in Orlando, FL', 'Mail scanned and notified in your portal', 'Forwarding on request'] },
+      pt: { name: 'Virtual Address com Mailing Service', lead: 'Um endereço comercial profissional, com a correspondência digitalizada e avisada no seu portal.', feats: ['Endereço comercial em Orlando, FL', 'Correspondência digitalizada e avisada no seu portal', 'Reenvio sob pedido'] },
+      es: { name: 'Virtual Address con Mailing Service', lead: 'Una dirección comercial profesional, con la correspondencia digitalizada y avisada en su portal.', feats: ['Dirección comercial en Orlando, FL', 'Correspondencia digitalizada y avisada en su portal', 'Reenvío a pedido'] }
     }
   };
   var INT = { en: { month: '/month', year: '/year', once: 'one-time' }, pt: { month: '/mês', year: '/ano', once: 'pagamento único' }, es: { month: '/mes', year: '/año', once: 'pago único' } };

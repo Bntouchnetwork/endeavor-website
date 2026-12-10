@@ -1798,3 +1798,4 @@ body.has-marca .console__nav a[aria-current="page"] { box-shadow: inset 3px 0 0 
 }
 .ra-ocultas { margin-top: 1rem; }
 .ra-ocultas summary { cursor: pointer; font-weight: 600; }
+.ra-pl { display: block; font-size: .8rem; color: var(--muted); white-space: nowrap; margin-bottom: .2rem; }
