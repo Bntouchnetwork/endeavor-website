@@ -248,3 +248,9 @@
 .tp-nota { margin: 0 0 4px; font-size: 12px; color: #6b6b72; }
 .tp-rodape label.tp-link { display: inline-block; }
 .tp-rodape label.tp-link:has(+ input:focus-visible) { outline: 2px solid #0a64d8; outline-offset: 2px; border-radius: 6px; }
+/* app no celular: tocar não amplia a tela (toque duplo e foco em campo de texto com letra pequena fazem o iPhone dar zoom) */
+.tp--app, .tp--app * { touch-action: manipulation; }
+.tp--app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+.tp--app input, .tp--app textarea, .tp--app select { font-size: 16px; }
+.tp--app .tp-visor { font-size: 30px; }
+.tp--app button { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }

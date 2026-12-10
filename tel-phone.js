@@ -84,9 +84,14 @@
     S.el = el; S.tela_el = el.querySelector('.tp-tela');
     if (S.modo === 'app') {
       // app no celular: o telefone é desenhado em 330 x 640 e ampliado para a tela do aparelho (tamanho real, sem rolagem)
+      var ultW = 0, ultH = 0;
       var encaixa = function () {
         if (!document.body.contains(el)) return window.removeEventListener('resize', encaixa);
-        var w = window.innerWidth, h = window.innerHeight, k = Math.max(0.8, Math.min(1.35, w / 330, h / 640));
+        var w = window.innerWidth, h = window.innerHeight, a = document.activeElement;
+        // teclado do celular aberto (um campo em foco) encolhe a janela: o telefone não muda de tamanho por causa disso
+        if (w === ultW && h < ultH && a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+        ultW = w; ultH = h;
+        var k = Math.max(0.8, Math.min(1.35, w / 330, h / 640));
         el.style.setProperty('--tp-k', k); el.style.setProperty('--tp-w', (w / k) + 'px'); el.style.setProperty('--tp-h', (h / k) + 'px');
       };
       encaixa(); window.addEventListener('resize', encaixa); window.addEventListener('orientationchange', function () { setTimeout(encaixa, 250); });
