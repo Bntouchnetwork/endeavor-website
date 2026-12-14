@@ -7,7 +7,8 @@
   var ST = { connected: ['Conectado', 'pill--done'], ready_to_connect: ['Falta testar', ''], error: ['Com erro', 'pill--draft'], disabled: ['Desligado', 'pill--draft'], active: ['Ativo', 'pill--done'], inactive: ['Inativo', 'pill--draft'], suspended: ['Suspenso', 'pill--draft'], revoked: ['Revogada', 'pill--draft'], rotated: ['Trocada', 'pill--draft'], expired: ['Vencida', 'pill--draft'] };
   var ROTA = { '': 'Padrão da plataforma', balanced: 'Equilibrado', cost: 'Menor custo', speed: 'Mais rápido', capability: 'Mais capaz' };
   function param(k) { var m = ERoute.get().match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : null; }
-  function base(ctx) { return String(ctx.CFG.hubUrl || 'https://ciqmeyngbbpjowmsjxhj.supabase.co/functions/v1/hub').replace(/\/$/, ''); }
+  // o motor mora no próprio projeto da Endeavor (função hub), ao lado das outras funções
+  function base(ctx) { return String(ctx.CFG.hubUrl || (ctx.CFG.functionsUrl + '/hub')).replace(/\/$/, ''); }
   var usd = function (n) { return n == null || n === '' ? '—' : 'US$ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var pill = function (st) { var s = ST[st] || [st || '—', '']; return '<span class="pill ' + s[1] + '">' + s[0] + '</span>'; };
   async function api(ctx, method, path, body) {
