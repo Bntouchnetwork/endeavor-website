@@ -86,7 +86,7 @@
     es: {
       nav: 'Capital', title: 'Financiamiento Empresarial', lead: 'Solicite financiamiento para su empresa y compare las ofertas de nuestros lenders aliados.',
       d_broker: 'Endeavor es un broker, no un lender. Las ofertas las hacen los lenders aliados.', d_fee: 'Sin cargo anticipado. Endeavor solo cobra cuando el préstamo se cierra.',
-      h_title: 'Capital para tu empresa', h_sub: 'Una sola solicitud, enviada a los lenders aliados. Usted compara las ofertas lado a lado y elige, sin cargo anticipado.',
+      h_title: 'Capital para su empresa', h_sub: 'Una sola solicitud, enviada a los lenders aliados. Usted compara las ofertas lado a lado y elige, sin cargo anticipado.',
       apply: 'Solicitar financiamiento', mine: 'Mis solicitudes', back: 'Volver', next: 'Continuar', prev: 'Anterior', pages: 'Páginas', save: 'Guardar', close: 'Cerrar',
       pr_title: 'Productos', pr_loc: 'Línea de crédito', pr_loc_d: 'Un límite aprobado que usa cuando lo necesita. Paga solo sobre lo que use.',
       pr_term: 'Term loan', pr_term_d: 'Un monto recibido de una vez, pagado en cuotas fijas durante un plazo definido.',
