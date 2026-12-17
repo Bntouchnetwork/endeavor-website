@@ -150,6 +150,19 @@ async function handle(req: Request, b: Any) {
     await apptMails("cancelled", r, r.ct_booking_pages, L(b.lang || r.ct_booking_pages?.clients?.language), "owner");
     return { ok: true };
   }
+  // Admin › Teste de e-mails: o pedido de assinatura com dados de exemplo, para o endereço digitado. Nada é gravado.
+  if (a === "email_test") {
+    const user = createClient(SUPABASE_URL, ANON, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } }, auth: { persistSession: false } });
+    if ((await user.rpc("is_admin")).data !== true) throw new Fail("forbidden", 403);
+    const to = String(b.to || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) throw new Fail("invalid_email", 400);
+    const lang = L(b.lang), t = T[lang], c = "Exemplo LLC", titulo = lang === "en" ? "Service agreement (example)" : lang === "es" ? "Contrato de servicios (ejemplo)" : "Contrato de serviços (exemplo)";
+    const link = `${SITE}/index.html?lang=${lang}#teste`;
+    const exp = new Intl.DateTimeFormat(LOC[lang], { day: "numeric", month: "long", year: "numeric" }).format(new Date(Date.now() + 14 * 864e5));
+    await sendMail(to, "[TESTE] " + t.esT(c, titulo), layout(`<p>${esc(t.hi("Maria"))}</p><p>${t.esLead(esc(c), esc(titulo))}</p>${btn(link, t.esBtn)}<p style="font-size:13px;color:#6b7280">${esc(t.esExp(exp))}</p>`),
+      `${t.esLead(c, titulo).replace(/<[^>]+>/g, "")}\n${link}\n${t.esExp(exp)}`);
+    return { ok: true };
+  }
   if (a === "esign_mail") {
     const { data: e } = await db.from("envelopes").select("*, clients(name, primary_email)").eq("id", String(b.envelope_id || "")).maybeSingle();
     if (!e?.client_id) throw new Fail("not_found", 404);

@@ -89,6 +89,15 @@ async function painel(req: Request, b: Any) {
   const u = await usuario(req);
   if (!u) throw new Erro("Entre no painel para usar o Live Webinar.", 401);
   switch (b.acao) {
+    // Admin › Teste de e-mails: a confirmação de inscrição com dados de exemplo, para o endereço digitado. Nada é gravado.
+    case "lw_email_teste": {
+      if (!u.admin) throw new Erro("Somente o admin pode enviar testes.", 403);
+      const to = String(b.to || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) throw new Erro("Digite um e-mail válido.", 400);
+      if (!mailOn()) throw new Erro("E-mail não configurado no servidor.", 503);
+      await emailInscricao({ title: "Webinar de exemplo", starts_at: new Date(Date.now() + 7 * 864e5).toISOString(), timezone: "America/New_York" }, to, "Maria Exemplo", `${SITE}/index.html#teste`, "[TESTE] ");
+      return { ok: true };
+    }
     case "lw_listar": {
       let q = db.from("lw_webinars").select("id, client_id, slug, title, starts_at, timezone, status, playback, content->slides, narration, ritmo, intro, studio_version, clients(name)").is("deleted_at", null).order("starts_at", { ascending: false }).limit(200);
       const c = String(b.client_id || "");
@@ -485,9 +494,9 @@ async function publico(req: Request, b: Any) {
   throw new Erro("Ação desconhecida.");
 }
 
-async function emailInscricao(w: Any, email: string, nome: string, link: string) {
+async function emailInscricao(w: Any, email: string, nome: string, link: string, teste = "") {
   const qd = quando(w.starts_at, w.timezone);
-  await enviarEmail([email], `Inscrição confirmada: ${w.title}`,
+  await enviarEmail([email], `${teste}Inscrição confirmada: ${w.title}`,
     `Olá, ${nome.split(/\s+/)[0]}.\n\nSua inscrição no webinar "${w.title}" está confirmada.\nQuando: ${qd}\nSeu link pessoal (não compartilhe): ${link}\n\nA apresentação é pré-gravada com a voz autorizada do organizador, e o chat tem um assistente de IA identificado como tal. A equipe acompanha as mensagens.`,
     moldura("Inscrição confirmada", `<p>Olá, ${esc(nome.split(/\s+/)[0])}.</p><p>Sua inscrição no webinar <b>${esc(w.title)}</b> está confirmada.</p><p><b>Quando:</b> ${esc(qd)}</p><p style="font-size:13px;color:#6b7280">A apresentação é pré-gravada com a voz autorizada do organizador, e o chat tem um assistente de IA identificado como tal. O link abaixo é pessoal; não compartilhe.</p>`, { rot: "Entrar no webinar", url: link }));
 }

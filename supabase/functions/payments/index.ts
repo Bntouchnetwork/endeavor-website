@@ -818,6 +818,7 @@ async function handle(req: Request, body: any) {
       access_reset: () => accessEmail({ lang: l, kind: "client", reset: true, name, clientName: "Exemplo LLC", link: ex, page: "client.html" }),
       team: () => teamEmail("Compra pela loja (exemplo)", [["Cliente", name], ["Produto", "Pacote Essencial de Abertura"], ["Valor", "$1,054.00"]], { url: SITE + "/admin.html#/pagamentos", label: "Abrir no admin" }),
     };
+    if (key === "addon_active") { await STORE().activatedMail({ lang: l, product_code: "crm", name, email: to }, "[TESTE] "); return { ok: true }; }
     if (!make[key]) throw new Fail("unknown_email", 404);
     const m = make[key]();
     await sendMail(to, "[TESTE] " + m.subject, m.html, m.text);

@@ -28,21 +28,23 @@
     ['crm', 'master_paid', 'Master: pagamento de indicação de um parceiro dele', 'Quando o cliente de um parceiro do master paga a abertura.', 'Master', 'parceiros'],
     ['crm', 'followup_1', 'Follow-up 1 do lead', 'Dias depois do contato pelo site, se o lead não agendou.', 'Lead', 'crm'],
     ['crm', 'followup_2', 'Follow-up 2 do lead', 'Segundo lembrete para o lead que não agendou.', 'Lead', 'crm'],
-    [null, 'agenda', 'Confirmação e lembretes de agendamento', 'Teste em Agenda › Disponibilidade › Enviar e-mail de teste.', 'Cliente / lead', 'outros', '#/agenda'],
+    ['payments', 'addon_active', 'Serviço ativado no portal', 'Depois da compra de um add-on pela loja.', 'Cliente', 'compra'],
+    ['regagent', 'correio', 'Correspondência recebida (Registered Agent)', 'Quando chega carta para a empresa do cliente.', 'Cliente', 'outros'],
+    ['tools', 'esign', 'Pedido de assinatura eletrônica', 'Quando um documento é enviado para assinar.', 'Signatário', 'outros'],
+    ['webinar', 'webinar', 'Live Webinar: inscrição confirmada', 'Quando alguém se inscreve num webinar. Sai sempre em português.', 'Inscrito', 'outros'],
+    ['booking-notify', 'agenda', 'Agenda: teste de envio', 'Confere se os e-mails da Agenda estão saindo. Vai para o e-mail de avisos da Agenda, não para o endereço digitado.', 'Equipe', 'outros'],
     [null, 'marketing', 'Campanhas de marketing', 'Teste dentro de cada campanha, em Marketing.', 'Lista da campanha', 'outros', '#/marketing'],
-    [null, 'addon', 'Serviço ativado no portal', 'Depois da compra de um add-on. Ainda sem botão de teste.', 'Cliente', 'outros'],
-    [null, 'correio', 'Correspondência recebida (Registered Agent)', 'Quando chega carta para a empresa do cliente. Ainda sem botão de teste.', 'Cliente', 'outros'],
-    [null, 'esign', 'Pedido de assinatura eletrônica', 'Quando um documento é enviado para assinar. Ainda sem botão de teste.', 'Signatário', 'outros'],
-    [null, 'meet', 'Convites de Web Meeting e Live Webinar', 'Quando uma reunião ou um webinar é marcado. Ainda sem botão de teste.', 'Convidados', 'outros']
+    [null, 'meet', 'Web Meeting: e-mails do painel de ações', 'Enviados à mão pelo anfitrião durante a reunião (convite, contrato, documentos). Não são automáticos.', 'Convidados', 'outros']
   ];
-  var GRUPOS = [['', 'Todos os e-mails'], ['compra', 'Compra pela loja'], ['cobranca', 'Faturas e cobrança'], ['acesso', 'Portal e documentos'], ['parceiros', 'Parceiros'], ['crm', 'Leads (CRM)'], ['outros', 'Testados em outra tela ou ainda sem teste']];
+  var GRUPOS = [['', 'Todos os e-mails'], ['compra', 'Compra pela loja'], ['cobranca', 'Faturas e cobrança'], ['acesso', 'Portal e documentos'], ['parceiros', 'Parceiros'], ['crm', 'Leads (CRM)'], ['outros', 'Outros módulos']];
   var ERRO = { invalid_email: 'Digite um e-mail válido no campo "Enviar para".', mail_not_configured: 'O envio de e-mail não está configurado nesta função.', unknown_email: 'Este e-mail ainda não tem teste. Recarregue a página.', forbidden: 'Somente o admin pode enviar testes.', unauthorized: 'Sessão vencida. Entre de novo.' };
   var M = window.__emailsTeste = window.__emailsTeste || { to: '', lang: 'pt', g: '', feitos: {} };
   async function enviar(ctx, fn, key) {
     var sess = (await ctx.sb.auth.getSession()).data.session;
-    var r = await fetch(ctx.CFG.functionsUrl + '/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ctx.CFG.supabaseKey, Authorization: 'Bearer ' + sess.access_token }, body: JSON.stringify({ action: 'email_test', key: key, to: M.to, lang: M.lang }) });
+    var r = await fetch(ctx.CFG.functionsUrl + '/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ctx.CFG.supabaseKey, Authorization: 'Bearer ' + sess.access_token }, body: JSON.stringify(fn === 'booking-notify' ? { action: 'test' } : fn === 'webinar' ? { acao: 'lw_email_teste', to: M.to } : { action: 'email_test', key: key, to: M.to, lang: M.lang }) });
     var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || j.error) { var e = new Error(ERRO[j.error] || j.detail || j.error || ('Erro ' + r.status)); throw e; }
+    var falha = j.error || j.erro || (j.email === false ? 'mail_not_configured' : '');
+    if (!r.ok || falha) { var e = new Error(ERRO[falha] || j.detail || falha || ('Erro ' + r.status)); throw e; }
     return j;
   }
   async function render(view, ctx) {
@@ -66,9 +68,9 @@
             : (x[6] ? '<a class="btn btn--ghost btn--xs" href="' + x[6] + '">Abrir a tela</a>' : '<span class="portal-muted">Sem teste</span>')) + '</td></tr>';
       });
       var ligar = function () { box.querySelectorAll('[data-et]').forEach(function (b) { b.onclick = async function () {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(M.to)) { ctx.msg(m, ERRO.invalid_email, 'error'); return to.focus(); }
+        if (b.dataset.fn !== 'booking-notify' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(M.to)) { ctx.msg(m, ERRO.invalid_email, 'error'); return to.focus(); }
         var st = box.querySelector('[data-st="' + b.dataset.et + '"]'); b.disabled = true; st.textContent = 'Enviando…';
-        try { await enviar(ctx, b.dataset.fn, b.dataset.et); M.feitos[b.dataset.et] = 'Enviado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); st.textContent = M.feitos[b.dataset.et]; ctx.msg(m, 'Teste enviado para ' + M.to + '. Olhe a caixa de entrada e também o spam.', 'ok'); }
+        try { var r = await enviar(ctx, b.dataset.fn, b.dataset.et); M.feitos[b.dataset.et] = 'Enviado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); st.textContent = M.feitos[b.dataset.et]; ctx.msg(m, 'Teste enviado para ' + ((r && r.to && b.dataset.fn === 'booking-notify') ? r.to : M.to) + '. Olhe a caixa de entrada e também o spam.', 'ok'); }
         catch (e) { st.textContent = 'Não saiu'; ctx.msg(m, 'O teste não saiu: ' + (e.message || 'erro'), 'error'); }
         b.disabled = false;
       }; }); };

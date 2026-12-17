@@ -82,20 +82,22 @@ const MAIL: Record<Lang, Row> = {
   en: { s: "New mail", u: "URGENT: legal document received", h: "You have new mail", p: "We received mail for {co}.", c: "Type", u2: "This document may have a short deadline. Open it as soon as possible.", b: "Open in the portal", f: "For security, the content is shown only inside the portal." },
   es: { s: "Nueva correspondencia", u: "URGENTE: documento legal recibido", h: "Llegó una correspondencia", p: "Recibimos una correspondencia para {co}.", c: "Tipo", u2: "Este documento puede tener un plazo corto. Ábralo cuanto antes.", b: "Abrir en el portal", f: "Por seguridad, el contenido solo aparece dentro del portal." },
 };
-async function notify(item: Row) {
+async function notify(item: Row, teste?: { to: string; lang: string }) {
   const P = "margin:0 0 12px;font:16px/1.6 Arial,sans-serif;color:#1f2937";
   const urgent = item.priority === "urgent";
   try {
     if (item.client_id) {
-      const cl: Row | null = (await db.from("clients").select("name, primary_email, email2, language").eq("id", item.client_id).maybeSingle()).data;
-      const co: Row | null = item.company_id ? (await db.from("companies").select("legal_name").eq("id", item.company_id).maybeSingle()).data : null;
-      const to = clientTo(cl);
+      // teste (Admin › Teste de e-mails): dados de exemplo, vai só para o endereço digitado e não grava nada
+      const cl: Row | null = teste ? { name: "Maria Exemplo", language: teste.lang } : (await db.from("clients").select("name, primary_email, email2, language").eq("id", item.client_id).maybeSingle()).data;
+      const co: Row | null = teste ? { legal_name: "Exemplo LLC" } : item.company_id ? (await db.from("companies").select("legal_name").eq("id", item.company_id).maybeSingle()).data : null;
+      const to = teste ? teste.to : clientTo(cl);
       if (cl && to) {
         const l = lang(cl.language), T = MAIL[l], nome = co?.legal_name || cl.name || "", link = `${SITE}/client.html?lang=${l}#/mailbox`;
         const html = layout(`<h1 style="margin:0 0 14px;font:700 22px/1.3 Georgia,serif;color:#0b1f3a">${esc(T.h)}</h1><p style="${P}">${esc(T.p.replace("{co}", nome))}</p><p style="${P}"><strong>${esc(T.c)}:</strong> ${esc(CAT_NAME[l][item.category])}</p>${urgent ? `<p style="${P};color:#b42318"><strong>${esc(T.u2)}</strong></p>` : ""}${btn(link, T.b)}<p style="margin:14px 0 0;font:13px/1.5 Arial,sans-serif;color:#6b7280">${esc(T.f)}</p>`);
-        await sendMail(to, (urgent ? T.u : T.s) + ": " + nome, html, `${T.h}\n\n${T.p.replace("{co}", nome)}\n${T.c}: ${CAT_NAME[l][item.category]}\n${urgent ? T.u2 + "\n" : ""}\n${link}\n\n${T.f}`);
+        await sendMail(to, (teste ? "[TESTE] " : "") + (urgent ? T.u : T.s) + ": " + nome, html, `${T.h}\n\n${T.p.replace("{co}", nome)}\n${T.c}: ${CAT_NAME[l][item.category]}\n${urgent ? T.u2 + "\n" : ""}\n${link}\n\n${T.f}`);
       }
     }
+    if (teste) return;
     // documento legal ou sem empresa ligada: alerta para a equipe
     if (urgent || !item.client_id) {
       const titulo = urgent ? "URGENTE: documento legal recebido pelo Registered Agent" : "Correspondência sem empresa ligada";
@@ -103,7 +105,7 @@ async function notify(item: Row) {
       await sendMail(SUPPORT, titulo, html, `${titulo}\n\nTítulo: ${item.title}\nCategoria: ${CAT_NAME.pt[item.category]}\n\n${SITE}/admin.html#/regagent?aba=correio`);
     }
     await db.from("mail_items").update({ notified_at: new Date().toISOString() }).eq("id", item.id);
-  } catch (e) { console.error("regagent notify", (e as Error)?.message); }
+  } catch (e) { if (teste) throw e; console.error("regagent notify", (e as Error)?.message); }
 }
 // IA (HUB AI, agente mail-triage): classifica, resume e aponta prazos de uma correspondência que tem texto
 async function triage(item: Row, text: string, aiOn: boolean) {
@@ -324,6 +326,12 @@ Deno.serve(async (req) => {
     const { data: isAdmin } = await user.rpc("is_admin");
     if (!isAdmin) return json({ error: "forbidden" }, 403);
     const actor = me.email ?? "admin";
+    if (a === "email_test") {
+      const to = String(body.to || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) return json({ error: "invalid_email" }, 400);
+      await notify({ client_id: "teste", company_id: null, priority: "normal", category: "government", title: "Carta de exemplo" }, { to, lang: String(body.lang || "pt") });
+      return json({ ok: true });
+    }
     const audit = (action: string, details: Row = {}) => user.rpc("audit_event", { p_action: action, p_entity_type: "regagent", p_entity_id: "admin", p_company: null, p_details: details }).then(() => {}, () => {});
     if (a === "status") {
       const S = await settings();

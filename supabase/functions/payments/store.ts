@@ -273,7 +273,7 @@ export function store(d: StoreDeps) {
     }
   }
 
-  async function activatedMail(o: Any) {
+  async function activatedMail(o: Any, teste = "") {
     const l = L(o.lang), name = productName(o.product_code, l), first = String(o.name || "").split(/\s+/)[0];
     const url = `${SITE}/client.html?lang=${l}`;
     const T = {
@@ -282,7 +282,8 @@ export function store(d: StoreDeps) {
       es: { s: `${name} activado en su portal`, h: `¡Hola, ${first}!`, b: `Recibimos su pago y ${name} ya está disponible en su Portal del Cliente.`, btn: "Abrir el portal" },
     }[l];
     const html = `<div style="font:15px/1.6 Arial,sans-serif;color:#1f2937;max-width:560px"><p>${T.h}</p><p>${T.b}</p><p><a href="${url}" style="display:inline-block;background:#0b1f3a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700">${T.btn}</a></p><p style="color:#6b7280;font-size:13px">Endeavor Business Hub · support@endeavorbiz.com</p></div>`;
-    await sendMail(o.email, T.s, html, `${T.h}\n\n${T.b}\n${url}`).catch((e) => console.error("activated mail", e));
+    const envio = sendMail(o.email, teste + T.s, html, `${T.h}\n\n${T.b}\n${url}`);
+    if (teste) await envio; else await envio.catch((e) => console.error("activated mail", e));
   }
 
   async function subscriptionChanged(sub: Any) {
@@ -343,5 +344,5 @@ export function store(d: StoreDeps) {
     return { url: `${SITE}/intake.html?t=${q.token}&lang=${q.language}`, status: q.status };
   }
 
-  return { checkout, status, fulfill, subscriptionChanged, cancel, request, intakeLink };
+  return { checkout, status, fulfill, subscriptionChanged, cancel, request, intakeLink, activatedMail };
 }

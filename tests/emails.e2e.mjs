@@ -26,7 +26,7 @@ for (const alt of [800, 640]) {
   const v = await p.evaluate(() => ({ n: document.querySelector("#et-n").textContent, linhas: document.querySelectorAll("#et-box tbody tr").length, pg: document.querySelector("#et-box [data-pg] span").textContent, total: AdminEmails.lista.length, comBotao: AdminEmails.lista.filter((x) => x[0]).length }));
   ok(!(await rola()) && v.linhas < v.total && /^1\/\d+$/.test(v.pg), `Tela fixa em ${alt}px: ${v.linhas} e-mails por página (${v.pg}), sem rolagem`);
   if (alt === 800) {
-    ok(v.total === 30 && v.comBotao === 24 && v.n === "30 e-mails", "A lista traz 30 e-mails automáticos; 24 têm o botão Enviar teste");
+    ok(v.total === 31 && v.comBotao === 29 && v.n === "31 e-mails", "A lista traz 31 e-mails; 29 têm o botão Enviar teste");
     await p.screenshot({ path: OUT + "/emails-teste.png" });
     await p.click("#et-box [data-et]"); ok((await p.textContent("#et-m")).includes("Digite um e-mail válido") && ped.length === 0, "Sem endereço, nada é enviado e a tela pede o e-mail");
     await p.fill("#et-to", "Eu@Exemplo.com"); await p.selectOption("#et-lang", "en"); await p.click('#et-box [data-et="receipt"]'); await p.waitForFunction(() => /Enviado às/.test(document.querySelector('[data-st="receipt"]').textContent));
@@ -40,8 +40,13 @@ for (const alt of [800, 640]) {
     await p.selectOption("#et-g", "cobranca"); await p.waitForSelector('#et-box [data-et="failed"]'); await p.click('#et-box [data-et="failed"]'); await p.waitForFunction(() => document.querySelector('[data-st="failed"]').textContent === "Não saiu");
     ok((await p.textContent("#et-m")).includes("O envio de e-mail não está configurado"), "Quando a função recusa, a linha mostra Não saiu e a tela diz o motivo");
     await p.selectOption("#et-g", "outros"); await p.waitForTimeout(100);
-    const o = await p.evaluate(() => ({ botoes: document.querySelectorAll("#et-box [data-et]").length, telas: [...document.querySelectorAll("#et-box a.btn")].map((a) => a.getAttribute("href")).join(","), sem: document.querySelectorAll("#et-box tbody tr").length }));
-    ok(o.botoes === 0 && o.telas === "#/agenda,#/marketing", "Agenda e Marketing apontam para a tela onde já existe o teste; os outros aparecem como Sem teste");
+    const o = await p.evaluate(() => ({ botoes: document.querySelectorAll("#et-box [data-et]").length, telas: [...document.querySelectorAll("#et-box a.btn")].map((a) => a.getAttribute("href")).join(","), sem: document.querySelector("#et-n").textContent }));
+    ok(o.botoes === 4 && o.sem === "6 e-mails", "Outros módulos: correspondência, assinatura, webinar e Agenda têm botão; Marketing aponta para a tela dele; Web Meeting fica sem teste");
+    await p.fill("#et-to", "eu@exemplo.com"); const n0 = ped.length;
+    for (const k of ["correio", "esign", "webinar", "agenda"]) { await p.click('#et-box [data-et="' + k + '"]'); await p.waitForFunction((x) => /Enviado às/.test(document.querySelector('[data-st="' + x + '"]').textContent), k); }
+    const u = ped.slice(n0);
+    ok(u[0].fn === "regagent" && u[0].action === "email_test" && u[1].fn === "tools" && u[1].action === "email_test" && u[2].fn === "webinar" && u[2].acao === "lw_email_teste" && u[2].to === "eu@exemplo.com" && u[3].fn === "booking-notify" && u[3].action === "test", "Cada um vai para a função certa: regagent, tools, webinar e booking-notify");
+    await p.selectOption("#et-g", "compra"); await p.waitForSelector('#et-box [data-et]'); ok(await p.evaluate(() => AdminEmails.lista.some((x) => x[0] === "payments" && x[1] === "addon_active" && x[5] === "compra")), "Serviço ativado (add-on) entrou no grupo Compra pela loja, com botão");
   }
   await p.context().close();
 }
