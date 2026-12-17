@@ -47,16 +47,16 @@
   }
   // número para o link do WhatsApp: só dígitos, com o código do país (10 dígitos sem "+" = número dos EUA)
   function waNum(v) { var t = String(v || '').trim(), d = t.replace(/\D/g, ''); if (d.length === 10 && t.charAt(0) !== '+') d = '1' + d; return d.length >= 8 && d.length <= 15 ? d : ''; }
-  // contatos do perfil, sempre no mesmo lugar e na mesma ordem: telefone e WhatsApp (clicáveis), endereço, licença e site. Campo vazio não aparece.
+  // contatos do perfil, um embaixo do outro, sempre na mesma ordem: telefone e WhatsApp (clicáveis), site, licença e endereço. Campo vazio não aparece.
   function contact(p, l) {
     var tel = String(p.phone || '').trim(), num = tel.replace(/[^\d+]/g, ''), cidade = [p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     var end = p.address ? [p.address, cidade].filter(Boolean).join(', ') : '', wa = String(p.whatsapp || '').trim(), wn = waNum(wa), s = site(p.website);
     var li = [];
     if (tel) li.push('<div><dt>' + esc(tx(l, 'phone')) + '</dt><dd>' + (num.replace(/\D/g, '').length >= 7 ? '<a href="tel:' + esc(num) + '">' + esc(tel) + '</a>' : esc(tel)) + '</dd></div>');
     if (wa) li.push('<div class="cm-dados__wa"><dt>' + esc(tx(l, 'whatsapp')) + '</dt><dd>' + (wn ? '<a href="https://wa.me/' + wn + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(wa) + '<span class="cm-sr"> (' + esc(tx(l, 'waOpen')) + ')</span></a>' : esc(wa)) + '</dd></div>');
-    if (end) li.push('<div class="cm-dados__end"><dt>' + esc(tx(l, 'address')) + '</dt><dd>' + esc(end) + '</dd></div>');
-    if (p.license) li.push('<div><dt>' + esc(tx(l, 'license')) + '</dt><dd>' + esc(p.license) + '</dd></div>');
     if (s) li.push('<div><dt>' + esc(tx(l, 'site')) + '</dt><dd><a href="' + esc(s) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) + '</a></dd></div>');
+    if (p.license) li.push('<div><dt>' + esc(tx(l, 'license')) + '</dt><dd>' + esc(p.license) + '</dd></div>');
+    if (end) li.push('<div class="cm-dados__end"><dt>' + esc(tx(l, 'address')) + '</dt><dd>' + esc(end) + '</dd></div>');
     return li.length ? '<dl class="cm-dados">' + li.join('') + '</dl>' : '';
   }
   window.ECommunity = { card: card, profileHead: profileHead, contact: contact, stars: stars, img: img, esc: esc, site: site };

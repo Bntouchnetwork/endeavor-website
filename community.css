@@ -137,3 +137,10 @@ body.cm-page { background: #f5f6fa; }
 }
 @media (max-width: 420px) { .cm-dados { grid-template-columns: 1fr; } .cm-dados > .cm-dados__end { grid-column: auto; } }
 .pf-prev .cm-card--ban .cm-card__txt { -webkit-line-clamp: 1; }
+/* contatos um embaixo do outro, cada um numa linha (rótulo à esquerda, valor à direita) */
+.cm-dados { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid #e3e7ee; }
+.cm-dados > div, .cm-dados > .cm-dados__end { grid-column: auto; display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; align-items: baseline; padding: .5rem 0; border: 0; border-bottom: 1px solid #e3e7ee; border-radius: 0; background: none; }
+.cm-dados__wa { background: none !important; border-color: #e3e7ee !important; }
+.cm-dados dt { margin: 0; }
+@media (max-width: 700px) { .cm-dados { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .cm-dados > div { grid-template-columns: 1fr; gap: 0; } }

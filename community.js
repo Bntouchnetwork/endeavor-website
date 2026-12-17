@@ -85,7 +85,7 @@
         '<div id="cm-rf" style="margin-top:.6rem"><button class="cm-btn cm-btn--claro" type="button" id="cm-rb">' + esc(T('rate')) + '</button></div><p class="cm-msg" id="cm-rmsg" role="status"></p></div></div></div></div>';
     $('.cm-fechar', veu).onclick = fechar; veu.onclick = function (e) { if (e.target === veu) fechar(); };
     document.addEventListener('keydown', tecla); $('.cm-fechar', veu).focus();
-    var aba = function (qual) { ['c', 'r'].forEach(function (k) { $('#cm-t-' + k).setAttribute('aria-selected', String(k === qual)); $('#cm-p-' + k).hidden = k !== qual; }); };
+    var aba = function (qual) { var jan = $('.cm-perfil', veu); if (jan && window.innerWidth >= 860) jan.style.minHeight = Math.max(parseFloat(jan.style.minHeight) || 0, jan.offsetHeight) + 'px'; /* a janela não encolhe ao trocar de aba */ ['c', 'r'].forEach(function (k) { $('#cm-t-' + k).setAttribute('aria-selected', String(k === qual)); $('#cm-p-' + k).hidden = k !== qual; }); };
     $('#cm-t-c').onclick = function () { aba('c'); }; $('#cm-t-r').onclick = function () { aba('r'); };
     function lista() {
       var pags = Math.max(1, Math.ceil(rv.length / RPP)); rp = Math.max(0, Math.min(rp, pags - 1));
