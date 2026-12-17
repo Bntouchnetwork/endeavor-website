@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20270233">
+  <link rel="stylesheet" href="styles.css?v=20270236">
 
   <script type="application/ld+json">
   {
@@ -109,12 +109,12 @@
       <ul class="nav__list" role="list">
         <li><a href="#top">Home</a></li>
         <li><a href="#services">Services</a></li>
-        <li><a href="#formation">Start a Business</a></li>
-        <li><a href="#registered-agent">Registered Agent</a></li>
-        <li><a href="#brazil-usa">U.S. Expansion</a></li>
-        <li><a href="#about">About</a></li>
+        <li><a class="js-pg" data-pg="formation.html" href="formation.html">Start a Business</a></li>
+        <li><a class="js-pg" data-pg="registered-agent.html" href="registered-agent.html">Registered Agent</a></li>
+        <li><a class="js-pg" data-pg="us-expansion.html" href="us-expansion.html">U.S. Expansion</a></li>
+        <li><a class="js-pg" data-pg="about.html" href="about.html">About</a></li>
         <li class="js-community-li" hidden><a class="js-community" href="community.html">Community</a></li>
-        <li class="js-loan-li" hidden><a href="#financing">Business Loan</a></li>
+        <li class="js-loan-li" hidden><a class="js-pg" data-pg="business-loan.html" href="business-loan.html">Business Loan</a></li>
         <li class="nav__partner-li"><a class="nav__partner" href="#partners">Become a Partner</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
@@ -269,6 +269,7 @@
         <h2 id="formation-title">Business Formation</h2>
         <p class="lead">Open your company in the U.S. state of your choice with the right entity, the right documents and a clean foundation from day one.</p>
         <a class="link-arrow" href="#contact" data-assist="Start a U.S. Company">Start your company <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="formation.html" href="formation.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -296,6 +297,7 @@
         <h2 id="ra-title">Registered Agent Services</h2>
         <p class="lead">Florida registered agent service at our Orlando office, and registered agent service in other states through partner agents, so official correspondence and compliance notices never go unseen.</p>
         <a class="link-arrow" href="#contact" data-assist="Registered Agent">Appoint Endeavor as your agent <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="registered-agent.html" href="registered-agent.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -319,6 +321,7 @@
         <h2 id="compliance-title">Business Compliance</h2>
         <p class="lead">Annual reports, changes and corporate records handled on time, so your company stays active and ready for banks, partners and investors.</p>
         <a class="link-arrow" href="#contact" data-assist="Annual Report / Compliance">Review my compliance <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="compliance.html" href="compliance.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -344,6 +347,7 @@
         <h2 id="tax-title">Tax &amp; Documentation Solutions</h2>
         <p class="lead">Business and individual tax coordination, EIN and ITIN application assistance and IRS form preparation, organized in one place with the right professional at each step.</p>
         <a class="link-arrow" href="#contact" data-assist="EIN / ITIN">Get help with EIN or ITIN <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="tax.html" href="tax.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -386,6 +390,7 @@
         <span class="hub__mark" aria-hidden="true">E</span>
         <p><strong>Endeavor at the center.</strong> One team coordinates every stage, every filing and every partner in a single relationship that grows with your company.</p>
         <a class="btn btn--gold" href="#contact" data-assist="Expand My Business to the U.S.">Plan my U.S. entry</a>
+        <a class="link-arrow link-more link-arrow--light js-pg" data-pg="us-expansion.html" href="us-expansion.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <p class="journey__note">We do not provide immigration or visa advice. Immigration matters are referred to licensed immigration attorneys.</p>
     </div>
@@ -469,6 +474,7 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Financing and real estate for the U.S. operation</li>
           </ul>
           <a class="btn btn--navy" href="#contact" data-assist="Expand My Business to the U.S.">Plan my U.S. branch <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="link-arrow link-more js-pg" data-pg="us-expansion.html" href="us-expansion.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
         <aside class="py-help__note" aria-labelledby="exp-consider">
           <h3 id="exp-consider">Points to evaluate</h3>
@@ -583,6 +589,7 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Banking, financing and cross-border compliance coordination</li>
           </ul>
           <a class="btn btn--navy" href="#contact" data-assist="Start Operations in Paraguay">Evaluate a Paraguay operation <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="link-arrow link-more js-pg" data-pg="paraguay.html" href="paraguay.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
         <aside class="py-help__note" aria-labelledby="py-consider">
           <h3 id="py-consider">Points to evaluate</h3>
@@ -606,6 +613,7 @@
         <h2 id="financing-title">Business Financing &amp; Capital Solutions</h2>
         <p class="lead">Referrals to licensed lenders for operations, acquisitions and real estate, matched to your company profile.</p>
         <a class="link-arrow" href="#contact" data-assist="Business Financing">Discuss financing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="business-loan.html" href="business-loan.html" data-loan-more hidden>Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -639,6 +647,7 @@
         <h2 id="re-title">Real Estate &amp; Investment Structures</h2>
         <p class="lead">Set up the entities that hold your U.S. property, with the structure chosen together with your attorney and tax advisor, including for international investors.</p>
         <a class="link-arrow" href="#contact" data-assist="Real Estate Structure">Structure my investment <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link-arrow link-more js-pg" data-pg="real-estate.html" href="real-estate.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </header>
       <div class="service__body reveal">
         <ul class="checklist" role="list">
@@ -713,6 +722,7 @@
         <p>Endeavor Business Hub was created with a simple purpose: to make building and running a business in the United States less complicated. Too often, owners and investors find themselves managing a long list of separate providers, one for formation, another for compliance, another for taxes and another for financing, with no one seeing the whole picture.</p>
         <p>Endeavor acts as a central point of coordination for business services. Our clients maintain a single relationship to organize the different needs of their company, while we bring in and coordinate the right solutions and licensed professionals at each stage.</p>
         <p class="about__tagline">One relationship. Multiple business solutions.</p>
+        <p><a class="link-arrow link-more js-pg" data-pg="about.html" href="about.html">Learn more <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       </div>
       <div class="pillars reveal" aria-label="Start. Structure. Operate. Grow.">
         <div class="pillar"><span class="pillar__word">Start.</span><span class="pillar__desc">Open the right company, correctly.</span></div>
@@ -847,12 +857,12 @@
     <nav aria-label="Services">
       <h2 class="footer__h">Services</h2>
       <ul role="list" class="footer__links">
-        <li><a href="#formation">Business Formation</a></li>
-        <li><a href="#registered-agent">Registered Agent</a></li>
-        <li><a href="#compliance">Compliance</a></li>
-        <li><a href="#tax">Tax &amp; Documentation</a></li>
-        <li><a href="#brazil-usa">Brazil to USA</a></li>
-        <li><a href="#paraguay">Operations in Paraguay</a></li>
+        <li><a class="js-pg" data-pg="formation.html" href="formation.html">Business Formation</a></li>
+        <li><a class="js-pg" data-pg="registered-agent.html" href="registered-agent.html">Registered Agent</a></li>
+        <li><a class="js-pg" data-pg="compliance.html" href="compliance.html">Compliance</a></li>
+        <li><a class="js-pg" data-pg="tax.html" href="tax.html">Tax &amp; Documentation</a></li>
+        <li><a class="js-pg" data-pg="us-expansion.html" href="us-expansion.html">Brazil to USA</a></li>
+        <li><a class="js-pg" data-pg="paraguay.html" href="paraguay.html">Operations in Paraguay</a></li>
         <li><a href="#financing">Financing</a></li>
       </ul>
     </nav>
@@ -911,7 +921,8 @@
 <script src="app-config.js?v=20261212" defer></script>
 <script src="session-keep.js?v=20261230" data-site defer></script>
 <script src="i18n.js?v=20270233" defer></script>
-<script src="script.js?v=20270233" defer></script>
+<script src="pages-i18n.js?v=20270236" defer></script>
+<script src="script.js?v=20270236" defer></script>
 <script src="site-chat.js?v=20270116" defer></script>
 </body>
 </html>

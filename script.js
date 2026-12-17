@@ -52,7 +52,9 @@
     ariaEntries.forEach(function (e) { e.el.setAttribute('aria-label', tr(e.key)); });
     doc.lang = LANGS[lang].html;
     var m = (I18N.meta && I18N.meta[lang]) || null;
-    if (m) { document.title = m.title; if (metaDesc) metaDesc.content = m.description; if (ogLocale) ogLocale.content = m.locale; }
+    // product pages (formation.html, tax.html...) carry their own title and description
+    var pgKey = document.body.getAttribute('data-page'), pm = pgKey && I18N.pages && I18N.pages[pgKey] && I18N.pages[pgKey][lang];
+    if (m) { document.title = (pm || m).title; if (metaDesc) metaDesc.content = (pm || m).description; if (ogLocale) ogLocale.content = m.locale; }
     // switcher state
     document.getElementById('lang-current-flag').setAttribute('href', LANGS[lang].flag);
     document.getElementById('lang-current-code').textContent = LANGS[lang].code;
@@ -75,6 +77,9 @@
     document.querySelectorAll('.eyebrow__num').forEach(function (n) { if (n.closest('[hidden]')) return; numSec++; n.textContent = (numSec < 10 ? '0' : '') + numSec; });
     // WhatsApp links carry a greeting in the current language
     document.querySelectorAll('.js-sched').forEach(function (l) { l.href = 'schedule.html?lang=' + lang; });
+    // links to the product pages, and from them back to a section of the home page, keep the language
+    document.querySelectorAll('.js-pg').forEach(function (l) { l.href = l.getAttribute('data-pg') + '?lang=' + lang; });
+    document.querySelectorAll('.js-home').forEach(function (l) { var a = l.getAttribute('data-assist-q'); l.href = 'index.html?lang=' + lang + (a ? '&assist=' + encodeURIComponent(a) : '') + '#' + (l.getAttribute('data-h') || 'top'); });
     document.querySelectorAll('.js-partners').forEach(function (l) { l.href = 'partners.html?lang=' + lang; });
     document.querySelectorAll('.js-partners-signup').forEach(function (l) { l.href = 'partners.html?lang=' + lang + '#cadastro'; });
     document.querySelectorAll('.js-login').forEach(function (l) { l.href = 'login.html?lang=' + lang; });
@@ -229,8 +234,10 @@
   /* ---------- Prefill "Type of Assistance" from CTAs ---------- */
   var assistSelect = document.getElementById('f-assist');
   document.querySelectorAll('[data-assist]').forEach(function (a) {
-    a.addEventListener('click', function () { assistSelect.value = a.getAttribute('data-assist'); });
+    a.addEventListener('click', function () { if (assistSelect) assistSelect.value = a.getAttribute('data-assist'); });
   });
+  // arriving from a product page: index.html?assist=EIN%20%2F%20ITIN#contact preselects the subject
+  try { var qa = new URL(window.location.href).searchParams.get('assist'); if (qa && assistSelect && Array.prototype.some.call(assistSelect.options, function (o) { return o.value === qa; })) assistSelect.value = qa; } catch (e) { /* ignore */ }
 
   /* ---------- Accessibility tools ---------- */
   var A11Y_KEY = 'endeavor-a11y';
@@ -308,12 +315,13 @@
 
   /* ---------- Business Loan: the block and the menu item appear only when the Admin switches them on ---------- */
   (function () {
-    var C = window.ENDEAVOR_CFG, box = document.getElementById('loan-site'); if (!C || !C.supabaseUrl || !box) return;
+    var C = window.ENDEAVOR_CFG, box = document.getElementById('loan-site'), onLoanPage = document.body.getAttribute('data-page') === 'business-loan'; if (!C || !C.supabaseUrl || !box) return;
     fetch(C.supabaseUrl + '/rest/v1/rpc/loan_public_info', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey }, body: '{}' })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || !d.show) return; box.hidden = false;
-        Array.prototype.forEach.call(document.querySelectorAll('.js-loan-li'), function (li) { li.hidden = false; });
-      }).catch(function () { /* stays hidden */ });
+        if (!d || !d.show) { if (onLoanPage) location.replace('index.html#financing'); return; }
+        box.hidden = false;
+        Array.prototype.forEach.call(document.querySelectorAll('.js-loan-li, [data-loan-more]'), function (li) { li.hidden = false; });
+      }).catch(function () { if (onLoanPage) location.replace('index.html#financing'); });
   })();
 
   /* ---------- Contact form validation ---------- */
@@ -328,6 +336,7 @@
     { id: 'f-assist', label: 'Type of Assistance', test: function (v) { return v !== ''; }, msg: 'errAssist' },
     { id: 'f-message', label: 'Message', test: function (v) { return v.trim().length >= 10; }, msg: 'errMessage' }
   ];
+  if (!form) rules = [];   // product pages have no contact form
   var lastFailed = null;
   var formSent = false;
 
@@ -346,7 +355,7 @@
     el.addEventListener('input', function () { if (el.getAttribute('aria-invalid') === 'true') validateField(rule); });
   });
 
-  form.addEventListener('submit', function (e) {
+  if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     statusEl.textContent = '';
     var failed = rules.filter(function (r) { return !validateField(r); });
@@ -429,7 +438,7 @@
     summary.innerHTML = '<strong>' + (n > 1 ? ui('correctN').replace('{n}', n) : ui('correct1')) + '</strong><ul>' +
       lastFailed.map(function (r) { return '<li><a href="#' + r.id + '">' + tr(r.label) + '</a></li>'; }).join('') + '</ul>';
   }
-  summary.addEventListener('click', function (e) {
+  if (summary) summary.addEventListener('click', function (e) {
     var a = e.target.closest('a');
     if (a) { e.preventDefault(); var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.focus(); }
   });
