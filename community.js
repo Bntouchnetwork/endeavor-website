@@ -67,8 +67,8 @@
     var w = grade.clientWidth, cols = Math.max(1, Math.min(3, Math.floor((w + 16) / 290)));
     grade.style.setProperty('--cols', cols);
     if (window.innerWidth < 860 || window.innerHeight <= 520) return 0;
-    var alt = 196, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
-    grade.style.setProperty('--alt', Math.floor((grade.clientHeight - (rows - 1) * 16) / rows) > 220 ? '220px' : alt + 'px');
+    var alt = 216, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
+    grade.style.setProperty('--alt', Math.floor((grade.clientHeight - (rows - 1) * 16) / rows) > 236 ? '236px' : alt + 'px');
     return cols * rows;
   }
   function desenha() {

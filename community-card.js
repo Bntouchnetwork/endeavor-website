@@ -47,14 +47,15 @@
     return '<span class="cm-avatar ' + (cls || '') + (p.kind === 'professional' ? ' cm-avatar--round' : '') + '">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : '<span aria-hidden="true">' + esc(initials(p.display_name)) + '</span>') + '</span>';
   }
   function place(p) { return [p.city, p.state].filter(Boolean).join(', '); }
-  // card do diretório, sem banner (ele aparece só no perfil aberto): logo e nome grandes, a área com a cidade, o trecho curto de descrição e as estrelas
+  // card do diretório, sem banner (ele aparece só no perfil aberto): logo e nome na mesma linha, a área embaixo do nome, o trecho curto de descrição, a cidade em cima da linha do rodapé e as estrelas
   function card(p, l, o) {
     o = o || {};
     var tag = o.preview ? 'div' : 'button', attrs = o.preview ? '' : ' type="button" data-p="' + esc(p.id) + '"';
     return '<' + tag + ' class="cm-card cm-card--mini"' + attrs + '>' + avatar(p) +
       '<span class="cm-card__top"><strong class="cm-card__nome">' + esc(p.display_name || '—') + '</strong></span>' +
-      '<span class="cm-card__meta"><span class="cm-card__onde">' + esc([areaName(p.area, l), place(p)].filter(Boolean).join(' · ')) + '</span></span>' +
+      '<span class="cm-card__meta"><span class="cm-card__onde">' + esc(areaName(p.area, l)) + '</span></span>' +
       '<span class="cm-card__txt">' + esc(p.headline || '') + '</span>' +
+      '<span class="cm-card__local">' + esc(place(p)) + '</span>' +
       '<span class="cm-card__pe"><span class="cm-card__aval">' + rating(l, p) + '</span>' + (o.preview ? '' : '<span class="cm-card__ver">' + esc(tx(l, 'view')) + ' →</span>') + '</span></' + tag + '>';
   }
   // topo do perfil: banner; logo abaixo o logo ou a foto com o nome, o segmento e as estrelas (os contatos vão depois do Sobre)

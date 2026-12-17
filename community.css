@@ -258,3 +258,9 @@ div.cm-card--breve { gap: .45rem; padding: 1rem; align-items: center; }
 .pf-prev .cm-card--mini { grid-template-columns: 2.75rem minmax(0, 1fr); }
 .pf-prev .cm-card--mini .cm-avatar { width: 2.75rem; height: 2.75rem; }
 .pf-prev .cm-card--mini .cm-card__txt { margin-top: .35rem; }
+/* card: a cidade fica embaixo do trecho de descrição, logo em cima da linha de divisão do rodapé */
+.cm-card--mini { grid-template-rows: auto auto auto 1fr auto; }
+.cm-card--mini .cm-card__local { grid-column: 1 / -1; grid-row: 4; align-self: end; margin-top: .4rem; font-size: .85rem; color: #55607a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-card--mini .cm-card__pe { grid-row: 5; margin-top: .45rem; }
+.pf-prev .cm-card--mini .cm-card__txt { -webkit-line-clamp: 1; }
+.cm-card--mini .cm-card__txt { -webkit-line-clamp: 2; }
