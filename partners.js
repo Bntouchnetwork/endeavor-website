@@ -5,6 +5,7 @@
   'use strict';
   var DICT = {
     en: {
+      state: 'State', choose: 'Select',
       cc: 'Country code', sending: 'Creating your account…', submit: 'Create my partner account',
       errName: 'Enter your full name.', errEmail: 'Enter a valid email address.', errPhone: 'Enter your WhatsApp number with the area code.', errType: 'Select your profession.', errOk: 'Please confirm to continue.',
       already_registered: 'This email is already registered in the Partner Program. Open the Partner Portal and use "Forgot password", or write to support@endeavorbiz.com.',
@@ -26,7 +27,7 @@
       formTitle: 'Quero ser parceiro', formLead: 'Leva uns 2 minutos. O seu acesso ao Portal do Parceiro é criado na hora.',
       yourDetails: 'Seus dados', name: 'Nome completo', email: 'E-mail', company: 'Empresa (se houver)', profession: 'Profissão', select: 'Selecione',
       t_accountant: 'Contador', t_realtor: 'Corretor de imóveis', t_attorney: 'Advogado', t_bookkeeping: 'Bookkeeping', t_pm: 'Administração de imóveis', t_consultant: 'Consultor / assessor', t_other: 'Outro',
-      country: 'País onde você atua', plang: 'Idioma preferido', notes: 'Conte um pouco sobre os seus clientes (opcional)',
+      country: 'País onde você atua', state: 'Estado', choose: 'Selecione', plang: 'Idioma preferido', notes: 'Conte um pouco sobre os seus clientes (opcional)',
       noSensitive: 'Não inclua SSN, ITIN, passaporte ou dados bancários. Os dados para receber são informados depois, direto no Stripe.',
       consent: 'Aceito receber e-mails e mensagens de WhatsApp sobre o Programa de Parceiros e o meu onboarding (posso parar quando quiser). A comissão padrão é de 10% e fica definida no contrato de parceria que vou assinar no portal.',
       privacy: 'Usamos os seus dados para operar o Programa de Parceiros, como descrito na nossa', pp: 'Política de Privacidade', already: 'Já é parceiro?',
@@ -56,7 +57,7 @@
       formTitle: 'Quiero ser socio', formLead: 'Toma unos 2 minutos. Su acceso al Portal de Socios se crea al instante.',
       yourDetails: 'Sus datos', name: 'Nombre completo', email: 'Correo', company: 'Empresa (si tiene)', profession: 'Profesión', select: 'Seleccione',
       t_accountant: 'Contador', t_realtor: 'Agente inmobiliario', t_attorney: 'Abogado', t_bookkeeping: 'Bookkeeping', t_pm: 'Administración de propiedades', t_consultant: 'Consultor / asesor', t_other: 'Otro',
-      country: 'País donde trabaja', plang: 'Idioma preferido', notes: 'Cuéntenos sobre sus clientes (opcional)',
+      country: 'País donde trabaja', state: 'Estado', choose: 'Seleccione', plang: 'Idioma preferido', notes: 'Cuéntenos sobre sus clientes (opcional)',
       noSensitive: 'No incluya SSN, ITIN, pasaporte ni datos bancarios. Los datos para recibir se ingresan después, directamente en Stripe.',
       consent: 'Acepto recibir correos y mensajes de WhatsApp sobre el Programa de Socios y mi onboarding (puedo detenerlos cuando quiera). La comisión estándar es de 10% y queda definida en el contrato de socio que firmaré en el portal.',
       privacy: 'Usamos sus datos para operar el Programa de Socios, como se describe en nuestra', pp: 'Política de Privacidad', already: '¿Ya es socio?',
@@ -77,6 +78,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var t0 = Date.now();
   $('p-lang').value = EP.lang;
+  var geo = EGeo.wire($('p-country'), $('p-state-box'), 'p-state', { lang: EP.lang, empty: t('choose') });
   var phone = EPhone.mount($('p-phone-box'), { id: 'p-phone', lang: EP.lang, ccLabel: t('cc'), onchange: function () { if (phone && phone.valid()) err('p-phone', ''); } });
   function err(id, text) {
     var i = $(id), e = $(id + '-err'); if (!e) return !text;
@@ -100,7 +102,7 @@
     btn.disabled = true; btn.textContent = t('sending'); m.className = 'portal-alert'; m.textContent = '';
     try {
       await EP.fn('partner-invite', { action: 'signup', name: name, email: email, phone: phone.e164(), company: $('p-company').value.trim(), partner_type: $('p-type').value,
-        country: $('p-country').value.trim(), language: $('p-lang').value, notes: $('p-notes').value.trim(), consent: true, website: $('p-web').value, elapsed: Date.now() - t0, master: (new URLSearchParams(location.search).get('m') || '').slice(0, 40) });
+        country: geo.country(), state: geo.state(), language: $('p-lang').value, notes: $('p-notes').value.trim(), consent: true, website: $('p-web').value, elapsed: Date.now() - t0, master: (new URLSearchParams(location.search).get('m') || '').slice(0, 40) });
       $('pf').hidden = true; $('done').hidden = false;
       $('done-text').textContent = t('doneText').replace('{email}', email);
       $('done').focus();

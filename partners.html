@@ -77,7 +77,8 @@
               <option value="referral" data-t="t_consultant">Consultant / advisor</option>
               <option value="other" data-t="t_other">Other</option>
             </select><p class="field__error" id="p-type-err"></p></div>
-          <div class="field"><label for="p-country" data-t="country">Country where you work</label><input id="p-country" autocomplete="country-name" maxlength="100"></div>
+          <div class="field"><label for="p-country" data-t="country">Country where you work</label><select id="p-country" autocomplete="country"></select></div>
+          <div class="field"><label for="p-state" data-t="state">State</label><div id="p-state-box"></div></div>
           <div class="field"><label for="p-lang" data-t="plang">Preferred language</label><select id="p-lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>
         </div>
         <div class="field"><label for="p-notes" data-t="notes">Tell us about your clients (optional)</label><textarea id="p-notes" rows="3" maxlength="1500"></textarea>
@@ -109,7 +110,8 @@
 <script src="app-config.js?v=20261212"></script>
 <script src="portal-common.js?v=20261212"></script>
 <script src="phone-intl.js?v=20261212"></script>
-<script src="partners.js?v=20270218"></script>
+<script src="geo.js?v=20270221"></script>
+<script src="partners.js?v=20270221"></script>
 <script src="site-chat.js?v=20270116" defer></script>
 </body>
 </html>

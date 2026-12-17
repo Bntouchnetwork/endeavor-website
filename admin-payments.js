@@ -94,6 +94,10 @@
   }
 
   /* ================= Parceiros ================= */
+  // país e estado do parceiro por extenso (o cadastro guarda o código do país e a sigla do estado)
+  var paisDe = function (p) { return p && p.country ? (window.EGeo ? EGeo.countryName(p.country, 'pt') : p.country) : ''; };
+  var ufDe = function (p) { return p && p.state ? (window.EGeo ? EGeo.stateName(p.country, p.state) : p.state) : ''; };
+  var stripeOk = function (p) { return p.payout_method === 'global_payouts' ? p.global_payouts_status === 'ready' : !!p.stripe_transfers_active; };
   var semAcento = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   async function partnersList(view, ctx) {
     var esc = ctx.esc, sb = ctx.sb;
@@ -105,17 +109,17 @@
       '<div class="kpis" style="margin-bottom:1.25rem">' + kpi(esc, 'Parceiros ativos', parts.filter(function (p) { return p.status === 'active' && p.program_status !== 'pending'; }).length) + kpi(esc, 'Aguardando aprovação', parts.filter(function (p) { return p.program_status === 'pending'; }).length) + kpi(esc, 'Indicações', refs.length) +
       kpi(esc, 'Viraram clientes', refs.filter(function (r) { return ['onboarding', 'in_process', 'completed'].indexOf(r.status) > -1; }).length) + kpi(esc, 'Repasses pendentes', money(pendingAll)) + '</div>' +
       (parts.length ? '<div class="toolbar" style="gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem"><label class="sr-only" for="pt-q">Buscar parceiro por nome</label><input id="pt-q" type="search" placeholder="Buscar por nome" autocomplete="off" style="max-width:18rem">' +
-        '<label class="sr-only" for="pt-lv">Filtrar por nível</label><select id="pt-lv" style="max-width:12rem"><option value="">Todos os níveis</option><option value="master">Master Partner</option><option value="partner">Partner</option></select><span class="portal-muted" id="pt-n" aria-live="polite"></span></div>' +
-        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Tipo</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+        '<label class="sr-only" for="pt-lv">Filtrar por nível</label><select id="pt-lv" style="max-width:12rem"><option value="">Todos os níveis</option><option value="master">Master</option><option value="partner">Partner</option></select><label class="sr-only" for="pt-pais">Filtrar por país</label><select id="pt-pais" style="max-width:12rem"></select><label class="sr-only" for="pt-uf">Filtrar por estado</label><select id="pt-uf" style="max-width:12rem"></select><span class="portal-muted" id="pt-n" aria-live="polite"></span></div>' +
+        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Tipo</th><th>País</th><th>Estado</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
         parts.map(function (p) {
           var n = refs.filter(function (r) { return r.partner_id === p.id; }).length;
           var ms = p.master_id ? parts.find(function (x) { return x.id === p.master_id; }) : null;
-          return '<tr data-id="' + p.id + '" data-lv="' + (p.is_master ? 'master' : 'partner') + '" data-q="' + esc(semAcento([p.name, p.company].filter(Boolean).join(' '))) + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td>' +
-            '<td>' + (p.is_master ? '<span class="badge badge--client">Master Partner</span>' : 'Partner' + (ms ? '<span class="sub">Master: ' + esc(ms.name) + '</span>' : '')) + '</td><td>' + esc(TYPE[p.partner_type]) + '</td>' +
-            '<td>' + pBadge(p) + '</td><td class="num">' + esc(pctOf(p)) + '</td><td>' + stripeOf(p) + '</td>' +
+          return '<tr data-id="' + p.id + '" data-lv="' + (p.is_master ? 'master' : 'partner') + '" data-pais="' + esc(p.country || '') + '" data-uf="' + esc(p.state || '') + '" data-q="' + esc(semAcento([p.name, p.company].filter(Boolean).join(' '))) + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td>' +
+            '<td>' + (p.is_master ? '<span class="badge badge--client">Master</span>' : 'Partner' + (ms ? '<span class="sub">Master: ' + esc(ms.name) + '</span>' : '')) + '</td><td>' + esc(TYPE[p.partner_type]) + '</td><td>' + esc(paisDe(p) || '—') + '</td><td>' + esc(ufDe(p) || '—') + '</td>' +
+            '<td>' + pBadge(p) + '</td><td class="num">' + esc(pctOf(p)) + '</td><td style="white-space:nowrap">' + (stripeOk(p) ? pill('stripe-st', 'ok', 'Conectado') : pill('stripe-st', 'none', 'Não conectado')) + '</td>' +
             '<td class="num">' + n + '</td><td class="num">' + esc(money(total(p.id, function (i) { return i.transfer_status === 'paid'; }))) + '</td><td class="num">' + esc(money(total(p.id, function (i) { return ['scheduled', 'pending', 'failed'].indexOf(i.transfer_status) > -1 && i.status !== 'void'; }))) + '</td>' +
             '<td class="row-actions"><button type="button" class="btn btn--ghost btn--xs act-dots" data-menu="' + p.id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Ações do parceiro" title="Ações">⋯</button></td></tr>';
-        }).join('') + '</tbody></table></div><p class="portal-muted" id="pt-vazio" hidden>Nenhum parceiro com esse nome ou nível.</p>'
+        }).join('') + '</tbody></table></div><p class="portal-muted" id="pt-vazio" hidden>Nenhum parceiro com esse nome, nível, país ou estado.</p>'
         : '<div class="empty-state portal-card"><strong>Nenhum parceiro ainda</strong><p>Convide contadores, corretores, advogados e outros parceiros que indicam clientes.</p></div>');
     view.querySelectorAll('tr[data-id]').forEach(function (tr) {
       var go = function () { ERoute.go('#/parceiros?id=' + tr.dataset.id); };
@@ -124,13 +128,18 @@
     });
     // busca por nome e filtro por nível (ficam guardados enquanto o Admin está aberto)
     if (ctx.$('#pt-q')) {
-      var F = window.__ptFiltro = window.__ptFiltro || { q: '', lv: '' }, iq = ctx.$('#pt-q'), il = ctx.$('#pt-lv'); iq.value = F.q; il.value = F.lv;
+      var F = window.__ptFiltro = window.__ptFiltro || { q: '', lv: '', pais: '', uf: '' }, iq = ctx.$('#pt-q'), il = ctx.$('#pt-lv'), ip = ctx.$('#pt-pais'), iu = ctx.$('#pt-uf'); iq.value = F.q; il.value = F.lv;
+      // os filtros de país e de estado trazem só o que existe na lista; o de estado segue o país escolhido
+      var unicos = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
+      var ops = function (sel, rot, vals, nome, v) { sel.innerHTML = '<option value="">' + rot + '</option>' + vals.map(function (x) { return [x, nome(x)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'pt'); }).map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join(''); sel.value = vals.indexOf(v) > -1 ? v : ''; };
+      var ufs = function () { ops(iu, 'Todos os estados', unicos(parts.filter(function (p) { return !ip.value || p.country === ip.value; }).map(function (p) { return p.state; })), function (u) { var p = parts.find(function (x) { return x.state === u && (!ip.value || x.country === ip.value); }); return ufDe(p); }, F.uf); };
+      ops(ip, 'Todos os países', unicos(parts.map(function (p) { return p.country; })), function (c) { return paisDe({ country: c }); }, F.pais); ufs();
       var filtra = function () {
-        F.q = iq.value; F.lv = il.value; var q = semAcento(F.q.trim()), n = 0;
-        view.querySelectorAll('tr[data-id]').forEach(function (tr) { var ok = (!q || tr.dataset.q.indexOf(q) > -1) && (!F.lv || tr.dataset.lv === F.lv); tr.hidden = !ok; if (ok) n++; });
-        ctx.$('#pt-vazio').hidden = n > 0; view.querySelector('table.data--partners').hidden = n === 0; ctx.$('#pt-n').textContent = q || F.lv ? n + ' de ' + parts.length : '';
+        F.q = iq.value; F.lv = il.value; F.pais = ip.value; F.uf = iu.value; var q = semAcento(F.q.trim()), n = 0;
+        view.querySelectorAll('tr[data-id]').forEach(function (tr) { var ok = (!q || tr.dataset.q.indexOf(q) > -1) && (!F.lv || tr.dataset.lv === F.lv) && (!F.pais || tr.dataset.pais === F.pais) && (!F.uf || tr.dataset.uf === F.uf); tr.hidden = !ok; if (ok) n++; });
+        ctx.$('#pt-vazio').hidden = n > 0; view.querySelector('table.data--partners').hidden = n === 0; ctx.$('#pt-n').textContent = q || F.lv || F.pais || F.uf ? n + ' de ' + parts.length : '';
       };
-      iq.oninput = filtra; il.onchange = filtra; filtra();
+      iq.oninput = filtra; il.onchange = filtra; iu.onchange = filtra; ip.onchange = function () { F.uf = ''; ufs(); filtra(); }; filtra();
     }
     // per-row menu (fixed popover so the table scroll does not cut it)
     var closeMenu = function () { var m = document.getElementById('pt-menu'); if (m) m.remove(); view.querySelectorAll('[data-menu][aria-expanded=true]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); };
@@ -243,8 +252,9 @@
       '<div class="portal-grid2"><div class="field"><label for="pf-company">Empresa</label><input id="pf-company" maxlength="200" value="' + esc(p.company || '') + '"></div><div class="field"><label for="pf-phone">Telefone</label><input id="pf-phone" maxlength="50" value="' + esc(p.phone || '') + '"></div>' +
       '<div class="field"><label for="pf-type">Tipo</label><select id="pf-type">' + Object.keys(TYPE).map(function (k) { return '<option value="' + k + '"' + (p.partner_type === k ? ' selected' : '') + '>' + TYPE[k] + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label for="pf-pct">Comissão na abertura (%)</label><input id="pf-pct" type="number" min="0" max="100" step="0.5" value="' + (p.default_share_pct == null ? '' : esc(String(+p.default_share_pct))) + '"' + (p.program_status === 'pending' ? ' placeholder="A definir na aprovação"' : '') + '></div>' +
+      '<div class="field"><label for="pf-country">País</label><select id="pf-country"></select></div><div class="field"><label for="pf-state">Estado</label><div id="pf-state-box"></div></div>' +
       '<div class="field"><label for="pf-mpct">Comissão na mensalidade (%)</label><input id="pf-mpct" type="number" min="0" max="100" step="0.5" value="' + esc(String(p.monthly_pct == null ? 10 : +p.monthly_pct)) + '"></div>' +
-      '<div class="field"><label for="pf-level">Nível</label><select id="pf-level"><option value="partner">Partner</option><option value="master"' + (p.is_master ? ' selected' : '') + '>Master Partner</option></select></div>' +
+      '<div class="field"><label for="pf-level">Nível</label><select id="pf-level"><option value="partner">Partner</option><option value="master"' + (p.is_master ? ' selected' : '') + '>Master</option></select></div>' +
       '<div class="field" id="pf-master-f"><label for="pf-master">Master deste parceiro</label><select id="pf-master"><option value="">Sem master</option></select></div>' +
       '<div class="field" id="pf-mspct-f"><label for="pf-mspct">Comissão de master (%)</label><input id="pf-mspct" type="number" min="0" max="100" step="0.5" value="' + esc(String(p.master_pct == null ? 5 : +p.master_pct)) + '"></div>' +
       '<div class="field"><label for="pf-lang">Idioma</label><select id="pf-lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>' +
@@ -253,7 +263,8 @@
       (edit ? '' : '<p class="portal-muted" style="font-size:.88rem">O parceiro recebe por e-mail o passo a passo para criar a senha e ativar o código do Google Authenticator.</p>') +
       '<div class="portal-alert" id="pf-msg" role="alert"></div><button class="btn btn--navy" type="submit">' + (edit ? 'Salvar' : 'Criar e enviar convite') + '</button></form>');
     ctx.$('#pf-lang', o).value = p.language || 'pt';
-    // Master Partner: um nível só. Quem é master não tem master; a lista traz só quem é master.
+    var geo = window.EGeo ? EGeo.wire(ctx.$('#pf-country', o), ctx.$('#pf-state-box', o), 'pf-state', { lang: 'pt', country: p.country, state: p.state, empty: 'Não informado' }) : null;
+    // Master: um nível só. Quem é master não tem master; a lista traz só quem é master.
     var nivel = function () { var m = ctx.$('#pf-level', o).value === 'master'; ctx.$('#pf-master-f', o).hidden = m; ctx.$('#pf-mspct-f', o).hidden = !m; };
     ctx.$('#pf-level', o).onchange = nivel; nivel();
     ctx.sb.from('partners').select('id, name, company').eq('is_master', true).order('name').then(function (r) {
@@ -266,6 +277,7 @@
       var v = function (id) { return ctx.$('#' + id, o).value.trim(); };
       var row = { name: v('pf-name'), email: v('pf-email').toLowerCase(), company: v('pf-company') || null, phone: v('pf-phone') || null, partner_type: v('pf-type'), default_share_pct: v('pf-pct') === '' && p.program_status === 'pending' ? null : Number(v('pf-pct')), language: v('pf-lang'), notes: v('pf-notes') || null };
       if (edit) row.status = v('pf-status');
+      if (geo) { row.country = geo.country() || null; row.state = geo.state() || null; }
       row.is_master = v('pf-level') === 'master'; row.master_id = row.is_master ? null : (v('pf-master') || null);
       row.monthly_pct = Number(v('pf-mpct') || 0); row.master_pct = Number(v('pf-mspct') || 0);
       if (!(row.monthly_pct >= 0 && row.monthly_pct <= 100) || !(row.master_pct >= 0 && row.master_pct <= 100)) return ctx.msg(ctx.$('#pf-msg', o), 'Comissão entre 0 e 100%.', 'error');
@@ -274,7 +286,7 @@
       var form = this, btn = form.querySelector('button[type=submit]'), m = ctx.$('#pf-msg', o), label = btn.textContent;
       btn.disabled = true; btn.textContent = edit ? 'Salvando…' : 'Enviando convite…';
       var r = edit ? await ctx.sb.from('partners').update(row).eq('id', p.id) : await ctx.sb.from('partners').insert(row).select('id').single();
-      if (r.error) { btn.disabled = false; btn.textContent = label; return ctx.msg(m, /master_cannot_have_master|master_invalid/.test(r.error.message) ? 'Só um nível: quem tem master não pode ser master, e o master escolhido precisa ser um Master Partner sem master.' : /duplicate|unique/i.test(r.error.message) ? 'Já existe um parceiro com este e-mail.' : ctx.errText(r.error), 'error'); }
+      if (r.error) { btn.disabled = false; btn.textContent = label; return ctx.msg(m, /master_cannot_have_master|master_invalid/.test(r.error.message) ? 'Só um nível: quem tem master não pode ser master, e o master escolhido precisa ser um Master sem master.' : /duplicate|unique/i.test(r.error.message) ? 'Já existe um parceiro com este e-mail.' : ctx.errText(r.error), 'error'); }
       if (edit) { ctx.closeOverlay(); ctx.route(); return; }
       var ok = await sendInvite(ctx, Object.assign({ id: r.data.id }, row));
       if (p.lead_id) await ctx.sb.from('leads').update({ kind: 'partner', status: 'partner', partner_id: r.data.id }).eq('id', p.lead_id);
@@ -302,7 +314,7 @@
       '<div class="portal-btn-row row-actions--head">' + rowActions(esc, p).replace(/<button[^>]*data-act="open"[^>]*>Abrir<\/button>/, '') + '</div>') +
       (param('invite') === 'erro' ? '<div class="portal-alert portal-alert--error" style="display:block">O parceiro foi criado, mas o e-mail de convite não saiu. Use "Reenviar convite".</div>' : '') +
       '<p style="display:flex;gap:.5rem;flex-wrap:wrap">' + pBadge(p) + stripeOf(p) + '<span class="badge badge--new">Comissão ' + esc(pctOf(p)) + '</span><span class="badge badge--new">Mensalidade ' + esc(String(+p.monthly_pct)) + '% · 12 meses</span>' +
-      (p.is_master ? '<span class="badge badge--client">Master Partner · ' + esc(String(+p.master_pct)) + '%</span>' : '') + (mestre ? '<a class="badge badge--contacted" href="#/parceiros?id=' + mestre.id + '&tab=rede">Master: ' + esc(mestre.name) + '</a>' : '') + (p.contract_status !== 'none' ? '<span class="badge badge--' + (p.contract_status === 'signed' ? 'client' : 'contacted') + '">Contrato: ' + CTS[p.contract_status] + '</span>' : '') + '</p>' +
+      (p.is_master ? '<span class="badge badge--client">Master · ' + esc(String(+p.master_pct)) + '%</span>' : '') + (mestre ? '<a class="badge badge--contacted" href="#/parceiros?id=' + mestre.id + '&tab=rede">Master: ' + esc(mestre.name) + '</a>' : '') + (p.contract_status !== 'none' ? '<span class="badge badge--' + (p.contract_status === 'signed' ? 'client' : 'contacted') + '">Contrato: ' + CTS[p.contract_status] + '</span>' : '') + '</p>' +
       '<nav class="subtabs" aria-label="Seções">' + tabs.map(function (t) { return '<a href="#/parceiros?id=' + id + '&tab=' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav><div id="pd-body"></div>';
     var counts = await Promise.all([sb.from('referrals').select('id', { count: 'exact', head: true }).eq('partner_id', id), sb.from('invoices').select('id', { count: 'exact', head: true }).eq('partner_id', id)]);
     view.querySelectorAll('.row-actions--head [data-act]').forEach(function (b) {
@@ -315,7 +327,7 @@
     if (tab === 'stripe') return tabStripe(body, ctx, p);
     if (tab === 'contrato') return tabContract(body, ctx, p);
     body.innerHTML = '<section class="portal-card"><dl class="kv"><dt>E-mail</dt><dd>' + esc(p.email) + '</dd>' + (p.email2 ? '<dt>Segundo e-mail</dt><dd>' + esc(p.email2) + '</dd>' : '') + (p.closure_requested_at ? '<dt>Encerramento</dt><dd>' + (p.closed_at ? 'Conta encerrada em ' + esc(ctx.fmtDT(p.closed_at)) + '. Contrato e histórico de pagamentos guardados.' : 'Pedido em ' + esc(ctx.fmtDT(p.closure_requested_at)) + '. Sem novas indicações; fecha sozinha depois do último repasse.') + '</dd>' : '') + '<dt>Telefone</dt><dd>' + esc(p.phone || '—') + '</dd><dt>Empresa</dt><dd>' + esc(p.company || '—') + '</dd><dt>Idioma</dt><dd>' + esc(p.language) + '</dd>' +
-      '<dt>País</dt><dd>' + esc(p.country || '—') + '</dd><dt>Origem</dt><dd>' + (p.signup_source === 'site' ? 'Cadastro pelo site' : 'Convite do admin') + '</dd>' +
+      '<dt>País</dt><dd>' + esc(paisDe(p) || '—') + '</dd><dt>Estado</dt><dd>' + esc(ufDe(p) || '—') + '</dd><dt>Origem</dt><dd>' + (p.signup_source === 'site' ? 'Cadastro pelo site' : 'Convite do admin') + '</dd>' +
       '<dt>Conversa de onboarding</dt><dd>' + (p.onboarding_at ? '<a href="#/agenda">' + esc(ctx.fmtDT(p.onboarding_at)) + '</a>' : '—') + '</dd><dt>Aprovado em</dt><dd>' + esc(p.approved_at ? ctx.fmtDT(p.approved_at) + (p.approved_by ? ' · ' + p.approved_by : '') : (p.program_status === 'pending' ? 'Aguardando' : '—')) + '</dd>' +
       '<dt>Convidado em</dt><dd>' + esc(ctx.fmtDT(p.invited_at)) + '</dd><dt>Aceitou em</dt><dd>' + esc(p.accepted_at ? ctx.fmtDT(p.accepted_at) : '—') + '</dd><dt>Notas</dt><dd>' + esc(p.notes || '—') + '</dd></dl></section>';
   }

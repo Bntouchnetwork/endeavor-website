@@ -9,7 +9,7 @@ let falhas = 0; const ok = (c, n) => { console.log((c ? "✓ " : "✗ ") + n); i
 const MID = "99999999-2222-4333-8444-555555555555", SOLO = "88888888-2222-4333-8444-555555555555";
 const sub = (i) => "aaaaaaaa-2222-4333-8444-" + String(i).padStart(12, "0");
 const hoje = new Date().toISOString();
-const subs = Array.from({ length: 14 }, (_, i) => ({ id: sub(i), name: "Parceiro " + String(i + 1).padStart(2, "0"), company: i % 2 ? "Contábil " + i : null, status: "active", program_status: i === 3 ? "pending" : "approved", master_id: MID, created_at: "2026-10-01" }));
+const subs = Array.from({ length: 14 }, (_, i) => ({ id: sub(i), name: "Parceiro " + String(i + 1).padStart(2, "0"), company: i % 2 ? "Contábil " + i : null, status: "active", program_status: i === 3 ? "pending" : "approved", master_id: MID, created_at: "2026-10-01", country: i < 3 ? "BR" : i < 10 ? "US" : null, state: i === 0 ? "SP" : i < 3 ? "RJ" : i < 6 ? "FL" : i < 10 ? "TX" : null, payout_method: i === 1 ? "global_payouts" : null, global_payouts_status: i === 1 ? "link_sent" : "none", payout_country: i === 1 ? "BR" : null, stripe_transfers_active: i === 2 }));
 const DADOS = { partners: [{ id: MID, name: "Ana Master", company: "Rede Ana", email: "ana@teste.com", status: "active", program_status: "approved", default_share_pct: 10, monthly_pct: 10, master_pct: 5, is_master: true, master_id: null, invite_code: "abc123def456", onboarding_done_at: hoje, user_id: "u1", contract_status: "signed" },
     { id: SOLO, name: "Beto Solto", email: "beto@teste.com", status: "active", program_status: "approved", default_share_pct: 10, monthly_pct: 10, master_pct: 5, is_master: false, master_id: null, onboarding_done_at: hoje, user_id: "u2", contract_status: "signed" }, ...subs],
   referrals: [{ id: "r1", partner_id: sub(0), name: "CLIENTE SECRETO DA SILVA", email: "secreto@x.com", status: "onboarding", service: "LLC", created_at: hoje }, { id: "r2", partner_id: sub(0), name: "OUTRO SECRETO", status: "completed", service: "Corp", created_at: "2026-09-01T00:00:00Z" }, { id: "r3", partner_id: sub(1), name: "TERCEIRO SECRETO", status: "submitted", service: null, created_at: hoje }],
@@ -91,9 +91,12 @@ for (const alt of [900, 640]) {
   await p.fill("#p-name", "Novo Parceiro"); await p.fill("#p-email", "novo@teste.com");
   const tel = p.locator("#pf input[type=tel]").first(); await tel.fill("4075550123");
   await p.selectOption("#p-type", { index: 1 });
+  const sv = await p.evaluate(() => ({ p0: [...document.querySelectorAll("#p-country option")].slice(0, 3).map((o) => o.textContent).join("|"), rot: document.querySelector('label[for="p-state"]').textContent }));
+  await p.selectOption("#p-country", "BR"); const nbr = await p.locator("#p-state option").count(); await p.selectOption("#p-country", "US"); const nus = await p.locator("#p-state option").count(); await p.selectOption("#p-state", "FL");
+  ok(sv.p0 === "Selecione|Estados Unidos|Brasil" && sv.rot === "Estado" && nbr === 28 && nus === 52, "Formulário do site: país em lista e campo Estado que segue o país (Brasil 27 estados, Estados Unidos 50 e DC)");
   await p.evaluate(() => { document.querySelectorAll("#pf input[type=checkbox]").forEach((c) => { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }); });
   await p.waitForTimeout(2700); await p.click("#p-submit"); await p.waitForTimeout(800);
-  ok(corpo && corpo.action === "signup" && corpo.master === "abc123def456", "Cadastro pelo link de convite: o código do master vai junto com o cadastro" + (corpo ? "" : " (o formulário não enviou: " + (await p.textContent("#p-msg")) + ")"));
+  ok(corpo && corpo.action === "signup" && corpo.master === "abc123def456" && corpo.country === "US" && corpo.state === "FL", "Cadastro pelo link de convite: o código do master, o país e o estado vão junto com o cadastro" + (corpo ? "" : " (o formulário não enviou: " + (await p.textContent("#p-msg")) + ")"));
   await p.context().close();
 }
 /* ---------- Admin: ficha do master ---------- */
@@ -101,7 +104,7 @@ for (const alt of [900, 640]) {
   const ganhos = Array.from({ length: 20 }, (_, i) => ({ id: "g" + i, partner_id: MID, kind: i % 3 === 0 ? "master_opening" : i % 3 === 1 ? "monthly" : "opening", source_partner_id: sub(0), base_cents: 99900, pct: i % 3 === 0 ? 5 : 10, amount_cents: i % 3 === 0 ? 4995 : 9990, currency: "usd", status: i === 1 ? "paid" : "pending", created_at: hoje, clients: { name: "Cliente " + i }, origem: { name: "Parceiro 01" } }));
   const D = { ...DADOS, partner_earnings: ganhos };
   const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${BASE}/styles.css"><link rel="stylesheet" href="${BASE}/portal.css"></head><body class="portal"><main id="v" style="padding:1.5rem 2rem"></main><div class="overlay" id="overlay" hidden></div>
-<script>window.__h = location.hash; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; }, go: function (h) { window.__h = h; return window.go(); } };</script><script src="${BASE}/admin-hub.js"></script><script src="${BASE}/admin-payments.js"></script><script>
+<script>window.__h = location.hash; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; }, go: function (h) { window.__h = h; return window.go(); } };</script><script src="${BASE}/geo.js"></script><script src="${BASE}/admin-hub.js"></script><script src="${BASE}/admin-payments.js"></script><script>
 var D = ${JSON.stringify(D)}, ov = document.getElementById("overlay"); window.__up = [];
 function Q(t) { var f = {}, um = false, up = null; var o = new Proxy({}, { get: function (_, m) {
   if (m === 'then') return function (res) { if (up) { window.__up.push({ t: t, v: up, f: f }); return Promise.resolve({ data: null, error: window.__erro ? { message: window.__erro } : null }).then(res); }
@@ -125,17 +128,27 @@ window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(
   await p.goto(BASE + "/admin-teste.html#/parceiros"); await p.evaluate(() => window.go()); await p.waitForSelector("tr[data-id]");
   const lista = () => p.evaluate(() => ({ vis: [...document.querySelectorAll("tr[data-id]")].filter((r) => !r.hidden).map((r) => r.children[0].querySelector("strong").textContent + "=" + r.children[1].textContent), n: document.querySelector("#pt-n").textContent, vazio: !document.querySelector("#pt-vazio").hidden, th: document.querySelectorAll("table.data--partners th")[1].textContent }));
   let l = await lista();
-  ok(l.th === "Nível" && l.vis.length === 16 && l.vis.includes("Ana Master=Master Partner") && l.vis.includes("Beto Solto=Partner") && l.vis.includes("Parceiro 01=PartnerMaster: Ana Master"), "Lista de parceiros: coluna Nível com Master Partner, Partner e o nome do master de quem tem");
+  ok(l.th === "Nível" && l.vis.length === 16 && l.vis.includes("Ana Master=Master") && l.vis.includes("Beto Solto=Partner") && l.vis.includes("Parceiro 01=PartnerMaster: Ana Master"), "Lista de parceiros: coluna Nível com Master, Partner e o nome do master de quem tem");
+  { const c = await p.evaluate(() => { const r = [...document.querySelectorAll("tr[data-id]")].map((x) => [...x.children].map((y) => y.textContent.trim())); const th = [...document.querySelectorAll("table.data--partners th")].map((x) => x.textContent); return { th, p1: r.find((x) => x[0].startsWith("Parceiro 01")), p2: r.find((x) => x[0].startsWith("Parceiro 02")), p3: r.find((x) => x[0].startsWith("Parceiro 03")), p5: r.find((x) => x[0].startsWith("Parceiro 05")), p12: r.find((x) => x[0].startsWith("Parceiro 12")), lv: [...document.querySelectorAll("#pt-lv option")].map((o) => o.textContent), pais: [...document.querySelectorAll("#pt-pais option")].map((o) => o.textContent), uf: [...document.querySelectorAll("#pt-uf option")].map((o) => o.textContent) }; });
+    const iP = c.th.indexOf("País"), iE = c.th.indexOf("Estado"), iS = c.th.indexOf("Stripe");
+    ok(iP > 0 && iE === iP + 1 && c.p1[iP] === "Brasil" && c.p1[iE] === "São Paulo" && c.p5[iP] === "Estados Unidos" && c.p5[iE] === "Florida" && c.p12[iP] === "—" && c.p12[iE] === "—", "Colunas País e Estado por extenso (Brasil · São Paulo, Estados Unidos · Florida); sem cadastro mostra um traço");
+    ok(c.p2[iS] === "Não conectado" && c.p3[iS] === "Conectado" && c.p1[iS] === "Não conectado", "Coluna Stripe: só Conectado ou Não conectado (o aviso do Global Payouts não aparece mais na lista)");
+    ok(c.lv.join("|") === "Todos os níveis|Master|Partner" && c.pais.join("|") === "Todos os países|Brasil|Estados Unidos" && c.uf.join("|") === "Todos os estados|Florida|Rio de Janeiro|São Paulo|Texas", "Filtros: nível (Master, Partner), país e estado trazem só o que existe na lista"); }
   await p.screenshot({ path: OUT + "/master-admin-lista.png" });
-  await p.selectOption("#pt-lv", "master"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Ana Master") && l.n === "1 de 16", "Filtro por nível: Master Partner mostra só o master (" + l.n + ")");
+  await p.selectOption("#pt-lv", "master"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Ana Master") && l.n === "1 de 16", "Filtro por nível: Master mostra só o master (" + l.n + ")");
   await p.selectOption("#pt-lv", "partner"); l = await lista(); ok(l.vis.length === 15 && !l.vis.some((x) => x.startsWith("Ana Master")), "Filtro por nível: Partner mostra os 15 parceiros comuns");
   await p.selectOption("#pt-lv", ""); await p.fill("#pt-q", "BETO"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Beto Solto"), "Busca por nome: acha sem diferenciar maiúsculas");
   await p.fill("#pt-q", "contabil 5"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Parceiro 06"), "Busca: acha também pelo nome da empresa, sem acento");
   await p.fill("#pt-q", "zzz"); l = await lista(); ok(l.vis.length === 0 && l.vazio, "Busca sem resultado: mostra o aviso em vez da tabela vazia");
   await p.fill("#pt-q", "");
+  await p.selectOption("#pt-pais", "BR"); l = await lista(); const ufBR = await p.evaluate(() => [...document.querySelectorAll("#pt-uf option")].map((o) => o.textContent).join("|"));
+  ok(l.vis.length === 3 && ufBR === "Todos os estados|Rio de Janeiro|São Paulo", "Filtro por país: Brasil mostra 3 parceiros e o filtro de estado passa a trazer só os estados do Brasil");
+  await p.selectOption("#pt-uf", "RJ"); l = await lista(); ok(l.vis.length === 2 && l.n === "2 de 16", "Filtro por estado: Rio de Janeiro mostra 2 (" + l.n + ")");
+  await p.selectOption("#pt-pais", "US"); l = await lista(); ok(l.vis.length === 7 && (await p.inputValue("#pt-uf")) === "", "Trocar o país limpa o estado escolhido e mostra os 7 dos Estados Unidos");
+  await p.selectOption("#pt-pais", "");
   await p.evaluate((u) => window.go(u), "#/parceiros?id=" + MID + "&tab=comissoes&ver=registradas"); await p.waitForSelector("#pe-box tbody tr");
   let v = await p.evaluate(() => ({ selos: [...document.querySelectorAll(".badge")].map((b) => b.textContent), abas: [...document.querySelectorAll(".subtabs a")].map((a) => a.textContent), linhas: document.querySelectorAll("#pe-box tbody tr").length, pg: document.querySelector("#pe-box [data-pg] span").textContent, apagar: document.querySelector("#pe-apagar").textContent, l0: document.querySelector("#pe-box tbody tr").textContent }));
-  ok(v.selos.some((x) => x === "Master Partner · 5%") && v.selos.some((x) => x.startsWith("Mensalidade 10%")) && v.abas.includes("Parceiros dele"), "Admin, ficha do master: selos Master Partner 5% e Mensalidade 10%, e a aba Parceiros dele");
+  ok(v.selos.some((x) => x === "Master · 5%") && v.selos.some((x) => x.startsWith("Mensalidade 10%")) && v.abas.includes("Parceiros dele"), "Admin, ficha do master: selos Master 5% e Mensalidade 10%, e a aba Parceiros dele");
   ok(v.l0.includes("Master · abertura") && v.l0.includes("Parceiro: Parceiro 01") && v.l0.includes("Marcar como paga") && v.linhas < 20 && !(await rola()), `Comissões registradas: ${v.linhas} por página (${v.pg}), a pagar ${v.apagar}, sem rolagem`);
   await p.screenshot({ path: OUT + "/master-admin-comissoes.png" });
   await p.click('#pe-box [data-pe="paid"]'); await p.waitForTimeout(300);
@@ -151,10 +164,16 @@ window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(
   await p.evaluate((id) => window.go("#/parceiros?id=" + id + "&tab=dados"), SOLO); await p.waitForSelector('.row-actions--head [data-act="edit"]'); await p.click('.row-actions--head [data-act="edit"]'); await p.waitForSelector("#pf-level");
   await p.waitForFunction(() => document.querySelectorAll("#pf-master option").length === 2);
   v = await p.evaluate(() => ({ ops: [...document.querySelectorAll("#pf-master option")].map((o) => o.textContent), msHid: document.querySelector("#pf-mspct-f").hidden, mHid: document.querySelector("#pf-master-f").hidden }));
-  ok(v.ops.join("|") === "Sem master|Ana Master · Rede Ana" && v.msHid && !v.mHid, "Editar parceiro: lista só os Master Partners para ligar à mão; a comissão de master fica escondida para o parceiro comum");
+  ok(v.ops.join("|") === "Sem master|Ana Master · Rede Ana" && v.msHid && !v.mHid, "Editar parceiro: lista só os Masters para ligar à mão; a comissão de master fica escondida para o parceiro comum");
+  { const g = await p.evaluate(() => ({ p0: [...document.querySelectorAll("#pf-country option")].slice(0, 3).map((o) => o.textContent).join("|"), tipo: document.querySelector("#pf-state").tagName, nv: [...document.querySelectorAll("#pf-level option")].map((o) => o.textContent).join("|") }));
+    await p.selectOption("#pf-country", "US"); const us = await p.evaluate(() => document.querySelectorAll("#pf-state option").length);
+    await p.selectOption("#pf-country", "BR"); const br = await p.evaluate(() => [...document.querySelectorAll("#pf-state option")].map((o) => o.textContent));
+    await p.selectOption("#pf-country", "PT"); const pt = await p.evaluate(() => document.querySelector("#pf-state").tagName);
+    ok(g.p0 === "Não informado|Estados Unidos|Brasil" && g.tipo === "INPUT" && us === 52 && br.length === 28 && br.includes("São Paulo") && pt === "INPUT" && g.nv === "Partner|Master", "Cadastro no Admin: país em lista; Estados Unidos traz os 50 estados e DC, Brasil os 27, outros países o estado é digitado; níveis Partner e Master");
+    await p.selectOption("#pf-country", "BR"); await p.selectOption("#pf-state", "MG"); }
   await p.selectOption("#pf-master", MID); await p.fill("#pf-pct", "12"); await p.fill("#pf-mpct", "8"); await p.screenshot({ path: OUT + "/master-admin-editar.png" }); await p.click("#pf button[type=submit]"); await p.waitForTimeout(300);
   up = await p.evaluate(() => window.__up.pop());
-  ok(up && up.t === "partners" && up.v.master_id === MID && up.v.is_master === false && up.v.default_share_pct === 12 && up.v.monthly_pct === 8, "Salvar grava o master escolhido e as porcentagens do parceiro (abertura 12%, mensalidade 8%)");
+  ok(up && up.t === "partners" && up.v.master_id === MID && up.v.is_master === false && up.v.default_share_pct === 12 && up.v.monthly_pct === 8 && up.v.country === "BR" && up.v.state === "MG", "Salvar grava o master escolhido, as porcentagens (abertura 12%, mensalidade 8%) e o país e estado (BR, MG)");
   await p.evaluate((id) => window.go("#/parceiros?id=" + id + "&tab=dados"), SOLO); await p.waitForSelector('.row-actions--head [data-act="edit"]'); await p.click('.row-actions--head [data-act="edit"]'); await p.waitForSelector("#pf-level");
   await p.selectOption("#pf-level", "master"); v = await p.evaluate(() => ({ msHid: document.querySelector("#pf-mspct-f").hidden, mHid: document.querySelector("#pf-master-f").hidden }));
   await p.fill("#pf-mspct", "7"); await p.evaluate(() => { window.__erro = "master_cannot_have_master"; }); await p.click("#pf button[type=submit]"); await p.waitForTimeout(300);
