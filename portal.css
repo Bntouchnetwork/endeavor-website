@@ -427,7 +427,7 @@ a.co-card:hover { border-color: var(--navy-800); box-shadow: 0 6px 18px rgb(11 3
 .ref-card strong { color: var(--ink); font-size: .95rem; }
 .ref-card span { font-size: .84rem; color: var(--muted); }
 .ref-card small { font-size: .76rem; color: var(--muted); }
-.ref-steps { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; counter-reset: s; }
+.ref-steps { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .25rem; counter-reset: s; }
 .ref-step { display: grid; justify-items: center; gap: .4rem; text-align: center; font-size: .74rem; color: var(--muted); position: relative; }
 .ref-step::before { content: ""; position: absolute; top: .45rem; left: -50%; width: 100%; height: 2px; background: #dfe3ea; z-index: 0; }
 .ref-step:first-child::before { display: none; }
@@ -453,8 +453,8 @@ table.data th.num, table.data td.num { text-align: right; white-space: nowrap; }
 .inv-items { display: grid; gap: .5rem; }
 .inv-item { display: grid; grid-template-columns: minmax(0,1fr) 5rem 7.5rem auto; gap: .5rem; align-items: end; }
 @media (max-width: 640px) {
-  .ref-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .9rem; }
-  .ref-step:nth-child(4)::before { display: none; }
+  .ref-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: .9rem; }
+  .ref-step:nth-child(5)::before { display: none; }
   .inv-item { grid-template-columns: 1fr 1fr; }
   .inv-item .field:first-child { grid-column: 1 / -1; }
 }
@@ -543,9 +543,12 @@ table.prop-table td:nth-child(5) { min-width: 14rem; }
   body.app-shell .kpi__value { font-size: 1.6rem; }
 }
 @media (min-width: 1000px) and (min-height: 560px) {
-  body.app-shell .console__content.fit-has-dash > .fit-body > .ref-board { grid-auto-columns: minmax(8.5rem, 1fr); }
+  body.app-shell .console__content.fit-has-dash > .fit-body > .ref-board { grid-auto-columns: minmax(6.5rem, 1fr); gap: .6rem; }
   .ref-col__h { align-items: center; gap: .4rem; }
-  .ref-col__h { font-size: .72rem; letter-spacing: .05em; }
+  .ref-col__h { font-size: .64rem; letter-spacing: .02em; overflow-wrap: normal; word-break: normal; margin-inline: 0; }
+  body.app-shell .console__content.fit-has-dash > .fit-body > .ref-board .ref-col { padding: .6rem .5rem; min-width: 0; }
+  body.app-shell .console__content.fit-has-dash > .fit-body > .ref-board .ref-col__h { flex-wrap: wrap; row-gap: .15rem; min-height: 1.6rem; }
+  body.app-shell .console__content.fit-has-dash > .fit-body > .ref-board .ref-col > * { min-width: 0; }
 }
 .pw-wrap { position: relative; }
 .pw-wrap input { width: 100%; padding-right: 3rem; }

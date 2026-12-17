@@ -109,6 +109,8 @@ const T: Record<Lang, Record<string, string>> = {
   pt: { closeSubj: "Sua conta de parceiro foi encerrada", closeH1: "Conta de parceiro encerrada", closeP: "Como você pediu, encerramos a sua conta no Programa de Parceiros. Todas as comissões foram pagas e o seu acesso ao portal foi removido. O contrato e o histórico de pagamentos ficam guardados pelo prazo exigido por lei. Se quiser voltar, é só se cadastrar de novo.", hi: "Olá, {n}!", hiAnon: "Olá!", kRef: "SUA INDICAÇÃO", refSubj: "{c}: {s}", refH1: "{c}: {s}", refCta: "Ver no portal",
     paidSubj: "Pagamento confirmado: {c}", paidH1: "{c} pagou a fatura", paidP: "A fatura {i} de {c} foi paga. A sua comissão é de <strong>{a}</strong>.",
     paidAuto: "Ela vai automaticamente para a sua conta Stripe.", paidManual: "Vamos fazer o repasse e avisamos quando for enviado.", paidStripe: "Conecte a sua conta Stripe no portal para receber.",
+    paidHeld: "A comissão fica reservada e é liberada quando a empresa do cliente estiver concluída. Avisamos quando o payout for enviado.",
+    ePaidSubj: "Pagamento confirmado: {c}", ePaidH1: "Pagamento confirmado", ePaidP: "O pagamento de {c} foi confirmado. A sua comissão é de <strong>{a}</strong>.", eCommP: "Enviamos <strong>{a}</strong> referente a {c}.", eFrom: "indicação do parceiro {n}", eMonthly: "mensalidade de {c}",
     commSubj: "Comissão enviada: {a}", commH1: "Sua comissão foi enviada", commP: "Enviamos <strong>{a}</strong> referente à fatura {i} de {c}.", commStripe: "O valor está no seu saldo Stripe e vai para o seu banco no próximo saque automático.", commOther: "O valor deve chegar na sua conta nos próximos dias úteis.",
     kLead: "ENDEAVOR BUSINESS HUB", f1Subj: "{n}, podemos conversar?", f1Subj0: "Podemos conversar?", f1H1: "Vamos conversar sobre o seu projeto?", f1P: "Recebemos o seu contato e queremos entender melhor o que você precisa. A forma mais rápida é uma conversa de 30 minutos, por vídeo, telefone ou WhatsApp, no horário que for melhor para você.",
     f1Pp: "Recebemos o seu interesse no Programa de Parceiros. Para combinar os detalhes e a sua comissão, o próximo passo é uma conversa de 30 minutos com a nossa equipe.", f2Subj: "Ainda podemos ajudar?", f2H1: "Ainda podemos ajudar?", f2P: "Passando para saber se ainda faz sentido conversarmos. Se preferir, é só responder este e-mail com a sua dúvida ou chamar no WhatsApp.",
@@ -119,6 +121,8 @@ const T: Record<Lang, Record<string, string>> = {
   en: { closeSubj: "Your partner account was closed", closeH1: "Partner account closed", closeP: "As you requested, we closed your Partner Program account. All commissions were paid and your portal access was removed. The agreement and payment history are kept for the period required by law. If you want to come back, just sign up again.", hi: "Hi {n},", hiAnon: "Hello,", kRef: "YOUR REFERRAL", refSubj: "{c}: {s}", refH1: "{c}: {s}", refCta: "View in the portal",
     paidSubj: "Payment confirmed: {c}", paidH1: "{c} paid the invoice", paidP: "Invoice {i} from {c} was paid. Your commission is <strong>{a}</strong>.",
     paidAuto: "It goes automatically to your Stripe account.", paidManual: "We will send your payout and let you know when it is on the way.", paidStripe: "Connect your Stripe account in the portal to get paid.",
+    paidHeld: "The commission is reserved and released when the client's company is completed. We will let you know when the payout is sent.",
+    ePaidSubj: "Payment confirmed: {c}", ePaidH1: "Payment confirmed", ePaidP: "The payment from {c} was confirmed. Your commission is <strong>{a}</strong>.", eCommP: "We sent <strong>{a}</strong> for {c}.", eFrom: "referral from partner {n}", eMonthly: "monthly fee from {c}",
     commSubj: "Commission sent: {a}", commH1: "Your commission was sent", commP: "We sent <strong>{a}</strong> for invoice {i} from {c}.", commStripe: "It is in your Stripe balance and goes to your bank with the next automatic payout.", commOther: "It should reach your account in the next business days.",
     kLead: "ENDEAVOR BUSINESS HUB", f1Subj: "{n}, can we talk?", f1Subj0: "Can we talk?", f1H1: "Shall we talk about your project?", f1P: "We received your message and want to understand what you need. The fastest way is a 30-minute call, by video, phone or WhatsApp, at the time that works best for you.",
     f1Pp: "We received your interest in the Partner Program. To agree on the details and your commission, the next step is a 30-minute call with our team.", f2Subj: "Can we still help?", f2H1: "Can we still help?", f2P: "Just checking whether it still makes sense to talk. You can also reply to this email with your question or message us on WhatsApp.",
@@ -129,6 +133,8 @@ const T: Record<Lang, Record<string, string>> = {
   es: { closeSubj: "Su cuenta de socio fue cerrada", closeH1: "Cuenta de socio cerrada", closeP: "Como usted lo pidió, cerramos su cuenta en el Programa de Socios. Todas las comisiones fueron pagadas y se eliminó su acceso al portal. El contrato y el historial de pagos se conservan por el plazo que exige la ley. Si desea volver, solo regístrese de nuevo.", hi: "¡Hola, {n}!", hiAnon: "¡Hola!", kRef: "SU RECOMENDACIÓN", refSubj: "{c}: {s}", refH1: "{c}: {s}", refCta: "Ver en el portal",
     paidSubj: "Pago confirmado: {c}", paidH1: "{c} pagó la factura", paidP: "La factura {i} de {c} fue pagada. Su comisión es de <strong>{a}</strong>.",
     paidAuto: "Va automáticamente a su cuenta Stripe.", paidManual: "Haremos la transferencia y le avisaremos cuando salga.", paidStripe: "Conecte su cuenta Stripe en el portal para recibir.",
+    paidHeld: "La comisión queda reservada y se libera cuando la empresa del cliente esté concluida. Le avisaremos cuando se envíe el payout.",
+    ePaidSubj: "Pago confirmado: {c}", ePaidH1: "Pago confirmado", ePaidP: "El pago de {c} fue confirmado. Su comisión es de <strong>{a}</strong>.", eCommP: "Enviamos <strong>{a}</strong> por {c}.", eFrom: "referido del socio {n}", eMonthly: "mensualidad de {c}",
     commSubj: "Comisión enviada: {a}", commH1: "Su comisión fue enviada", commP: "Enviamos <strong>{a}</strong> de la factura {i} de {c}.", commStripe: "Está en su saldo Stripe y va a su banco con el próximo retiro automático.", commOther: "Debe llegar a su cuenta en los próximos días hábiles.",
     kLead: "ENDEAVOR BUSINESS HUB", f1Subj: "{n}, ¿conversamos?", f1Subj0: "¿Conversamos?", f1H1: "¿Conversamos sobre su proyecto?", f1P: "Recibimos su mensaje y queremos entender lo que necesita. Lo más rápido es una conversación de 30 minutos, por video, teléfono o WhatsApp, en el horario que le quede mejor.",
     f1Pp: "Recibimos su interés en el Programa de Socios. Para acordar los detalles y su comisión, el siguiente paso es una conversación de 30 minutos con nuestro equipo.", f2Subj: "¿Todavía podemos ayudar?", f2H1: "¿Todavía podemos ayudar?", f2P: "Solo queríamos saber si todavía tiene sentido conversar. También puede responder este correo con su pregunta o escribirnos por WhatsApp.",
@@ -173,7 +179,8 @@ async function tick() {
       const p = i.partners as Row | null; if (!p || p.status === "suspended") continue;
       const l = lang(p.language), c = (i.clients as Row | null)?.name || "", a = money(i.partner_amount_cents, i.currency, l), v = { c, a, i: i.number || "" };
       if (i.status === "paid") {
-        const how = i.transfer_status === "scheduled" || i.transfer_status === "paid" ? T[l].paidAuto : p.payout_method === "global_payouts" ? T[l].paidManual : p.stripe_transfers_active ? T[l].paidManual : T[l].paidStripe;
+        // the opening commission is held until the referral is completed (legacy invoices already scheduled keep the old text)
+        const how = i.transfer_status === "scheduled" || i.transfer_status === "paid" ? T[l].paidAuto : T[l].paidHeld;
         const res = await deliver({ dedupe: `paid:${i.id}`, kind: "invoice_paid", partner_id: p.id, referral_id: i.referral_id, name: p.name, to: pto(p), l, subject: fill(T[l].paidSubj, v), phone: p.phone, waText: fill(T[l].paidP, v).replace(/<[^>]+>/g, ""),
           mail: { kicker: T[l].kRef, h1: fill(T[l].paidH1, v), pre: fill(T[l].paidP, v).replace(/<[^>]+>/g, ""), paras: [hi(l, p.name), fill(T[l].paidP, { c: esc(c), a: esc(a), i: esc(v.i) }), esc(how)], cta: T[l].refCta, url: portal(l, "#/commissions") } });
         if (res.email === "sent") out.paid++;
@@ -181,6 +188,25 @@ async function tick() {
       if (i.transfer_status === "paid") {
         const res = await deliver({ dedupe: `comm:${i.id}`, kind: "commission_paid", partner_id: p.id, referral_id: i.referral_id, name: p.name, to: pto(p), l, subject: fill(T[l].commSubj, v), phone: p.phone, waText: fill(T[l].commP, v).replace(/<[^>]+>/g, ""),
           mail: { kicker: T[l].kRef, h1: T[l].commH1, pre: fill(T[l].commP, v).replace(/<[^>]+>/g, ""), paras: [hi(l, p.name), fill(T[l].commP, { c: esc(c), a: esc(a), i: esc(v.i) }), esc(p.payout_method === "global_payouts" ? T[l].commOther : T[l].commStripe)], cta: T[l].refCta, url: portal(l, "#/commissions") } });
+        if (res.email === "sent") out.commission++;
+      }
+    }
+    // 1d. commissions recorded outside the invoice (store opening, master share, monthly fee): confirmed, then sent
+    const { data: ears } = await db.from("partner_earnings").select("id, kind, status, amount_cents, currency, created_at, paid_at, clients(name), ben:partners!partner_earnings_partner_id_fkey(id, name, email, email2, phone, language, status), origem:partners!partner_earnings_source_partner_id_fkey(name)")
+      .gt("amount_cents", 0).neq("status", "void").not("invoice_id", "is", null).or(`created_at.gte.${since},paid_at.gte.${since}`).limit(300);
+    for (const e of ears ?? []) {
+      const p = e.ben as Row | null; if (!p || p.status === "suspended") continue;
+      const l = lang(p.language), a = money(e.amount_cents, e.currency, l);
+      // the master never gets the name of another partner's client
+      const c = e.kind === "master_opening" ? fill(T[l].eFrom, { n: (e.origem as Row | null)?.name || "" }) : e.kind === "monthly" ? fill(T[l].eMonthly, { c: (e.clients as Row | null)?.name || "" }) : ((e.clients as Row | null)?.name || "");
+      if (e.kind !== "monthly" && e.created_at >= since) {
+        const res = await deliver({ dedupe: `earn:${e.id}`, kind: "invoice_paid", partner_id: p.id, name: p.name, to: pto(p), l, subject: fill(T[l].ePaidSubj, { c }), phone: p.phone, waText: fill(T[l].ePaidP, { c, a }).replace(/<[^>]+>/g, ""),
+          mail: { kicker: T[l].kRef, h1: T[l].ePaidH1, pre: fill(T[l].ePaidP, { c, a }).replace(/<[^>]+>/g, ""), paras: [hi(l, p.name), fill(T[l].ePaidP, { c: esc(c), a: esc(a) }), esc(T[l].paidHeld)], cta: T[l].refCta, url: portal(l, "#/commissions") } });
+        if (res.email === "sent") out.paid++;
+      }
+      if (e.status === "paid" && e.paid_at && e.paid_at >= since) {
+        const res = await deliver({ dedupe: `earnpaid:${e.id}`, kind: "commission_paid", partner_id: p.id, name: p.name, to: pto(p), l, subject: fill(T[l].commSubj, { a }), phone: p.phone, waText: fill(T[l].eCommP, { c, a }).replace(/<[^>]+>/g, ""),
+          mail: { kicker: T[l].kRef, h1: T[l].commH1, pre: fill(T[l].eCommP, { c, a }).replace(/<[^>]+>/g, ""), paras: [hi(l, p.name), fill(T[l].eCommP, { c: esc(c), a: esc(a) }), esc(T[l].commOther)], cta: T[l].refCta, url: portal(l, "#/commissions") } });
         if (res.email === "sent") out.commission++;
       }
     }

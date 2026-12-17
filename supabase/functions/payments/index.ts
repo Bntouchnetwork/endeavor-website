@@ -97,6 +97,63 @@ function invoiceFields(inv: any) {
     due_date: inv.due_date ? new Date(inv.due_date * 1000).toISOString().slice(0, 10) : null,
     paid_at: inv.status_transitions?.paid_at ? new Date(inv.status_transitions.paid_at * 1000).toISOString() : null };
 }
+// the referral behind a commission: the invoice's own, or the client's referral with that partner (oldest)
+async function commissionReferral(referralId: string | null, clientId: string | null, partnerId: string | null) {
+  if (referralId) { const { data } = await admin.from("referrals").select("id, status, client_id, partner_id").eq("id", referralId).maybeSingle(); if (data) return data; }
+  if (!clientId) return null;
+  let q = admin.from("referrals").select("id, status, client_id, partner_id").eq("client_id", clientId);
+  if (partnerId) q = q.eq("partner_id", partnerId);
+  const { data } = await q.order("created_at").limit(1);
+  return data?.[0] || null;
+}
+// held until the referral is completed; a commission with no referral behind it is not held
+async function commissionReleased(referralId: string | null, clientId: string | null, partnerId: string | null) {
+  const r = await commissionReferral(referralId, clientId, partnerId);
+  return !r || ["completed", "payout_sent"].includes(r.status);
+}
+async function referralPayout(referralId: string) {
+  const { data: r } = await admin.from("referrals").select("id, status, client_id, partner_id").eq("id", referralId).maybeSingle();
+  if (!r) throw new Fail("not_found", 404);
+  if (!["completed", "payout_sent"].includes(r.status)) throw new Fail("commission_held", 409);
+  const out = { sent: 0, waiting: 0, failed: 0, sent_cents: 0, waiting_cents: 0, errors: [] as string[], status: r.status };
+  const ready = (p: any) => !!(p?.stripe_account_id && p.stripe_transfers_active && p.status !== "suspended");
+  const cache: Record<string, any> = {};
+  const partnerOf = async (id: string) => cache[id] ?? (cache[id] = (await admin.from("partners").select("id, status, stripe_account_id, stripe_transfers_active").eq("id", id).maybeSingle()).data);
+  const chargeOf = async (stripeInvoiceId: string | null) => { if (!stripeInvoiceId) return undefined; try { return (await stripe("GET", `/invoices/${stripeInvoiceId}`)).charge || undefined; } catch { return undefined; } };
+  // 1. invoices that carry the referring partner's share
+  const { data: invs } = await admin.from("invoices").select("id, referral_id, client_id, partner_id, partner_amount_cents, currency, stripe_invoice_id, transfer_status")
+    .eq("status", "paid").eq("partner_id", r.partner_id).gt("partner_amount_cents", 0).in("transfer_status", ["pending", "failed"]);
+  for (const i of (invs ?? []).filter((x: any) => x.referral_id === r.id || (!x.referral_id && r.client_id && x.client_id === r.client_id))) {
+    const p = await partnerOf(i.partner_id);
+    if (!ready(p)) { out.waiting++; out.waiting_cents += i.partner_amount_cents; continue; }
+    try {
+      const tr = await stripe("POST", "/transfers", { amount: i.partner_amount_cents, currency: i.currency || "usd", destination: p.stripe_account_id, source_transaction: await chargeOf(i.stripe_invoice_id),
+        transfer_group: "inv-" + i.id, metadata: { invoice_id: i.id, partner_id: p.id, referral_id: r.id } }, "tr-" + i.id);
+      await admin.from("invoices").update({ transfer_status: "paid", stripe_transfer_id: tr.id }).eq("id", i.id);
+      out.sent++; out.sent_cents += i.partner_amount_cents;
+    } catch (e) { out.failed++; out.errors.push(String((e as Error).message || e).slice(0, 200)); await admin.from("invoices").update({ transfer_status: "failed" }).eq("id", i.id); }
+  }
+  // 2. commissions recorded outside the invoice: store opening (partner) and the master's share
+  if (r.client_id) {
+    const { data: es } = await admin.from("partner_earnings").select("id, partner_id, amount_cents, currency, invoice_id, invoices(stripe_invoice_id)")
+      .eq("status", "pending").in("kind", ["opening", "master_opening"]).eq("client_id", r.client_id).eq("source_partner_id", r.partner_id);
+    for (const e of es ?? []) {
+      if (!(e.amount_cents > 0)) continue;
+      const p = await partnerOf(e.partner_id);
+      if (!ready(p)) { out.waiting++; out.waiting_cents += e.amount_cents; continue; }
+      try {
+        const tr = await stripe("POST", "/transfers", { amount: e.amount_cents, currency: e.currency || "usd", destination: p.stripe_account_id, source_transaction: await chargeOf((e as any).invoices?.stripe_invoice_id || null),
+          transfer_group: "earn-" + e.id, metadata: { earning_id: e.id, partner_id: p.id, referral_id: r.id } }, "tre-" + e.id);
+        await admin.from("partner_earnings").update({ status: "paid", paid_at: new Date().toISOString(), paid_by: "stripe", stripe_transfer_id: tr.id }).eq("id", e.id);
+        out.sent++; out.sent_cents += e.amount_cents;
+      } catch (err) { out.failed++; out.errors.push(String((err as Error).message || err).slice(0, 200)); }
+    }
+  }
+  // the database moves the referral to "payout_sent" when the referring partner's opening commission is all paid
+  const { data: now } = await admin.from("referrals").select("status").eq("id", r.id).maybeSingle();
+  out.status = now?.status || r.status;
+  return { ok: true, ...out };
+}
 async function syncInvoice(stripeInvoice: any) {
   let { data: row } = await admin.from("invoices").select("id, client_id, status, number, archive_path, transfer_status, partner_amount_cents, total_cents, currency, clients(name, primary_email)").eq("stripe_invoice_id", stripeInvoice.id).maybeSingle();
   if (!row && stripeInvoice.subscription) row = await insertSubscriptionInvoice(stripeInvoice);
@@ -328,7 +385,8 @@ async function createInvoice(body: any) {
       share = body.partner_amount_cents != null && body.partner_amount_cents !== "" ? Math.round(Number(body.partner_amount_cents)) : Math.round(total * pct / 100);
       if (!(share >= 0 && share <= total)) throw new Fail("invalid_share");
     }
-    const auto = !!(partner && share > 0 && partner.stripe_account_id && partner.stripe_transfers_active);
+    // The opening commission is held: the full amount stays with Endeavor and the partner share is only released when the referral reaches "completed" (action referral_payout).
+    const auto = false;
     const customer = await ensureCustomer(client);
     const key = "inv-" + (body.proposal_id ? "prop-" + body.proposal_id : crypto.randomUUID());
     const inv = await stripe("POST", "/invoices", {
@@ -742,6 +800,13 @@ async function handle(req: Request, body: any) {
     return { ok: true, id };
   }
 
+  // Referral reached "completed": release the held opening commissions (partner and master). Stripe transfer when the beneficiary's
+  // Connect account is ready; otherwise the commission stays "to pay" and the admin marks it as paid by hand.
+  if (a === "referral_payout") {
+    needAdmin(c);
+    return await referralPayout(String(body.referral_id || ""));
+  }
+
   if (["invoice_send", "invoice_void", "invoice_sync", "transfer"].includes(a)) {
     needAdmin(c);
     const { data: row } = await admin.from("invoices").select("*").eq("id", String(body.invoice_id || "")).single();
@@ -757,6 +822,7 @@ async function handle(req: Request, body: any) {
     // manual partner payout for an invoice paid before the partner finished Stripe onboarding
     if (row.status !== "paid") throw new Fail("invoice_not_paid");
     if (!row.partner_id || row.partner_amount_cents <= 0 || !["pending", "failed"].includes(row.transfer_status)) throw new Fail("nothing_to_transfer");
+    if (!(await commissionReleased(row.referral_id, row.client_id, row.partner_id))) throw new Fail("commission_held", 409);
     const { data: p } = await admin.from("partners").select("*").eq("id", row.partner_id).single();
     if (!p?.stripe_account_id || !p.stripe_transfers_active) throw new Fail("partner_not_ready");
     const inv = await stripe("GET", `/invoices/${row.stripe_invoice_id}`);
@@ -795,6 +861,7 @@ async function webhook(raw: string, sig: string) {
     }
     else if (ev.type === "account.updated" && o.metadata?.partner_id) await syncPartner(o.metadata.partner_id, o);
     else if (ev.type === "transfer.reversed" && o.metadata?.invoice_id) await admin.from("invoices").update({ transfer_status: "reversed" }).eq("id", o.metadata.invoice_id);
+    else if (ev.type === "transfer.reversed" && o.metadata?.earning_id) await admin.from("partner_earnings").update({ status: "pending", paid_at: null, paid_by: null, note: "Repasse revertido no Stripe" }).eq("id", o.metadata.earning_id);
   } catch (e) { console.error("webhook", ev.type, e); return json({ error: "processing_failed" }, 500); }
   return json({ received: true });
 }

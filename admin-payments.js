@@ -3,13 +3,13 @@
   'use strict';
   var TYPE = { referral: 'Indicação', accountant: 'Contador', bookkeeping: 'Bookkeeping', property_management: 'Property management', attorney: 'Advogado', realtor: 'Corretor de imóveis', other: 'Outro' };
   var PSTATUS = { invited: 'Convidado', active: 'Ativo', suspended: 'Suspenso' };
-  var STAGES = ['submitted', 'contacted', 'proposal', 'onboarding', 'in_process', 'completed', 'lost'];
-  var ST = { submitted: 'Recebida', contacted: 'Em contato', proposal: 'Proposta', onboarding: 'Cadastro', in_process: 'Em processamento', completed: 'Concluída', lost: 'Encerrada' };
+  var STAGES = ['submitted', 'contacted', 'proposal', 'payment', 'onboarding', 'in_process', 'completed', 'payout_sent', 'lost'];
+  var ST = { submitted: 'Recebida', contacted: 'Em contato', proposal: 'Proposta', payment: 'Pagamento', onboarding: 'Cadastro', in_process: 'Em processamento', completed: 'Concluída', payout_sent: 'Payout enviado', lost: 'Encerrada' };
   var DI = { pending: 'Pendente', received: 'Recebido', approved: 'Aprovado' };
   var IS = { draft: 'Rascunho', open: 'Em aberto', paid: 'Paga', void: 'Anulada', uncollectible: 'Não cobrável' };
   var TS = { none: '—', scheduled: 'Automático no pagamento', pending: 'Pendente', paid: 'Repassado', failed: 'Falhou', reversed: 'Estornado' };
   var ERR = { stripe_not_configured: 'A conta Stripe da Endeavor ainda não foi conectada (veja Pagamentos → Conta Stripe).', stripe_error: 'O Stripe recusou a operação', invalid_items: 'Revise os itens: descrição e valor são obrigatórios.',
-    invalid_share: 'Percentual ou valor do parceiro inválido.', invoice_not_paid: 'A fatura ainda não foi paga.', nothing_to_transfer: 'Não há repasse pendente nesta fatura.', partner_not_ready: 'O parceiro ainda não concluiu o cadastro no Stripe.', bad_return_url: 'Endereço de retorno não permitido.' };
+    invalid_share: 'Percentual ou valor do parceiro inválido.', invoice_not_paid: 'A fatura ainda não foi paga.', nothing_to_transfer: 'Não há repasse pendente nesta fatura.', commission_held: 'Comissão retida: ela só é liberada quando a indicação chega em Concluída.', partner_not_ready: 'O parceiro ainda não concluiu o cadastro no Stripe.', bad_return_url: 'Endereço de retorno não permitido.' };
   var DOC_TEMPLATES = ['Passaporte do(s) sócio(s)', 'Comprovante de endereço', 'Nome e atividade da empresa', 'Formulário de cadastro (KYC)', 'Contrato de serviços assinado'];
 
   var money = function (c, cur) { return new Intl.NumberFormat((window.ADMIN_LOCALE || 'pt-BR'), { style: 'currency', currency: (cur || 'usd').toUpperCase() }).format((c || 0) / 100); };
@@ -98,6 +98,16 @@
   var paisDe = function (p) { return p && p.country ? (window.EGeo ? EGeo.countryName(p.country, 'pt') : p.country) : ''; };
   var ufDe = function (p) { return p && p.state ? (window.EGeo ? EGeo.stateName(p.country, p.state) : p.state) : ''; };
   var stripeOk = function (p) { return p.payout_method === 'global_payouts' ? p.global_payouts_status === 'ready' : !!p.stripe_transfers_active; };
+  var payoutTxt = function (j) {
+    var d = function (c) { return '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }); }, p = [];
+    if (j.sent) p.push('Payout enviado pelo Stripe: ' + d(j.sent_cents) + '.');
+    if (j.waiting) p.push(d(j.waiting_cents) + ' em comissão ' + (j.waiting > 1 ? 'ficaram' : 'ficou') + ' "A pagar" (parceiro sem Stripe conectado): pague por fora e marque como paga na aba Comissões.');
+    if (j.failed) p.push('O Stripe recusou ' + j.failed + ' repasse(s): ' + (j.errors || []).join(' · '));
+    if (!p.length) p.push('Etapa salva. Não há comissão de abertura pendente para esta indicação.');
+    if (j.status === 'payout_sent') p.push('A etapa passou para Payout enviado.');
+    return p.join(' ');
+  };
+  var errCom = function (ctx, e) { return /commission_held/.test((e && e.message) || '') ? 'Comissão retida: ela só é liberada quando a indicação chega em Concluída.' : ctx.errText(e); };
   var semAcento = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   async function partnersList(view, ctx) {
     var esc = ctx.esc, sb = ctx.sb;
@@ -107,15 +117,15 @@
     var pendingAll = invs.filter(function (i) { return i.status === 'paid' && i.transfer_status === 'pending'; }).reduce(function (s, i) { return s + i.partner_amount_cents; }, 0);
     view.innerHTML = head(esc, 'Parceiros', 'Programa de indicações: convide parceiros, acompanhe as indicações e os repasses de comissão via Stripe Connect.', '<div class="portal-btn-row"><a class="btn btn--ghost" href="#/crm?auto=1">Vídeo e automações</a><button class="btn btn--navy" type="button" id="pt-new">Novo parceiro</button></div>') +
       '<div class="kpis" style="margin-bottom:1.25rem">' + kpi(esc, 'Parceiros ativos', parts.filter(function (p) { return p.status === 'active' && p.program_status !== 'pending'; }).length) + kpi(esc, 'Aguardando aprovação', parts.filter(function (p) { return p.program_status === 'pending'; }).length) + kpi(esc, 'Indicações', refs.length) +
-      kpi(esc, 'Viraram clientes', refs.filter(function (r) { return ['onboarding', 'in_process', 'completed'].indexOf(r.status) > -1; }).length) + kpi(esc, 'Repasses pendentes', money(pendingAll)) + '</div>' +
+      kpi(esc, 'Viraram clientes', refs.filter(function (r) { return ['payment', 'onboarding', 'in_process', 'completed', 'payout_sent'].indexOf(r.status) > -1; }).length) + kpi(esc, 'Repasses pendentes', money(pendingAll)) + '</div>' +
       (parts.length ? '<div class="toolbar" style="gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem"><label class="sr-only" for="pt-q">Buscar parceiro por nome</label><input id="pt-q" type="search" placeholder="Buscar por nome" autocomplete="off" style="max-width:18rem">' +
         '<label class="sr-only" for="pt-lv">Filtrar por nível</label><select id="pt-lv" style="max-width:12rem"><option value="">Todos os níveis</option><option value="master">Master</option><option value="partner">Partner</option></select><label class="sr-only" for="pt-pais">Filtrar por país</label><select id="pt-pais" style="max-width:12rem"></select><label class="sr-only" for="pt-uf">Filtrar por estado</label><select id="pt-uf" style="max-width:12rem"></select><span class="portal-muted" id="pt-n" aria-live="polite"></span></div>' +
-        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Tipo</th><th>País</th><th>Estado</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Master</th><th>Tipo</th><th>País</th><th>Estado</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
         parts.map(function (p) {
           var n = refs.filter(function (r) { return r.partner_id === p.id; }).length;
           var ms = p.master_id ? parts.find(function (x) { return x.id === p.master_id; }) : null;
           return '<tr data-id="' + p.id + '" data-lv="' + (p.is_master ? 'master' : 'partner') + '" data-pais="' + esc(p.country || '') + '" data-uf="' + esc(p.state || '') + '" data-q="' + esc(semAcento([p.name, p.company].filter(Boolean).join(' '))) + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td>' +
-            '<td>' + (p.is_master ? '<span class="badge badge--client">Master</span>' : 'Partner' + (ms ? '<span class="sub">Master: ' + esc(ms.name) + '</span>' : '')) + '</td><td>' + esc(TYPE[p.partner_type]) + '</td><td>' + esc(paisDe(p) || '—') + '</td><td>' + esc(ufDe(p) || '—') + '</td>' +
+            '<td>' + (p.is_master ? '<span class="badge badge--client">Master</span>' : 'Partner') + '</td><td>' + (ms ? esc(ms.name) + (ms.company ? '<span class="sub">' + esc(ms.company) + '</span>' : '') : '—') + '</td><td>' + esc(TYPE[p.partner_type]) + '</td><td>' + esc(paisDe(p) || '—') + '</td><td>' + esc(ufDe(p) || '—') + '</td>' +
             '<td>' + pBadge(p) + '</td><td class="num">' + esc(pctOf(p)) + '</td><td style="white-space:nowrap">' + (stripeOk(p) ? pill('stripe-st', 'ok', 'Conectado') : pill('stripe-st', 'none', 'Não conectado')) + '</td>' +
             '<td class="num">' + n + '</td><td class="num">' + esc(money(total(p.id, function (i) { return i.transfer_status === 'paid'; }))) + '</td><td class="num">' + esc(money(total(p.id, function (i) { return ['scheduled', 'pending', 'failed'].indexOf(i.transfer_status) > -1 && i.status !== 'void'; }))) + '</td>' +
             '<td class="row-actions"><button type="button" class="btn btn--ghost btn--xs act-dots" data-menu="' + p.id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Ações do parceiro" title="Ações">⋯</button></td></tr>';
@@ -391,12 +401,19 @@
       '<h3 class="portal-h2" style="font-size:1rem;margin-top:1.25rem">Linha do tempo</h3><form class="portal-form" id="rd-note"><div class="field"><label for="rd-n">Nova atualização</label><input id="rd-n" maxlength="500" placeholder="Ex.: Artigos de organização protocolados na Sunbiz"></div>' +
       '<div class="check-row"><input type="checkbox" id="rd-vis" checked><label for="rd-vis">Visível para o parceiro</label></div><button class="btn btn--ghost btn--xs" type="submit" style="justify-self:start">Adicionar à linha do tempo</button></form>' +
       '<ol class="timeline" style="margin-top:1rem">' + evs.map(function (e) { return '<li><strong>' + esc(evLabel(e)) + (e.visible_to_partner ? '' : ' <span class="portal-muted">(interno)</span>') + '</strong><span class="portal-muted">' + esc(ctx.fmtDT(e.at)) + (e.created_by ? ' · ' + esc(e.created_by) : '') + '</span></li>'; }).join('') + '</ol>';
-    var reload = async function () { var nr = await ctx.q(sb.from('referrals').select('*').eq('id', r.id).single()); referralDrawer(ctx, nr); };
+    var reload = async function () { var nr = await ctx.q(sb.from('referrals').select('*').eq('id', r.id).single()); return referralDrawer(ctx, nr); };
     ctx.$('#rd-f', o).onsubmit = async function (e) {
       e.preventDefault();
-      var x = await sb.from('referrals').update({ status: ctx.$('#rd-st', o).value, client_id: ctx.$('#rd-cl', o).value || null }).eq('id', r.id);
+      var novo = ctx.$('#rd-st', o).value;
+      var x = await sb.from('referrals').update({ status: novo, client_id: ctx.$('#rd-cl', o).value || null }).eq('id', r.id);
       if (x.error) return ctx.msg(ctx.$('#rd-m', o), ctx.errText(x.error), 'error');
-      reload();
+      // Concluída: libera a comissão retida. Com o Stripe do parceiro conectado o repasse sai sozinho; sem ele fica "A pagar".
+      var aviso = '';
+      if (novo === 'completed' && r.status !== 'completed') {
+        try { var j = await call(ctx, { action: 'referral_payout', referral_id: r.id }); aviso = payoutTxt(j); }
+        catch (e) { aviso = 'Etapa salva, mas o repasse automático não saiu: ' + ctx.errText(e) + ' A comissão continua "A pagar" na aba Comissões.'; }
+      }
+      await reload(); if (aviso && ctx.$('#rd-m')) ctx.msg(ctx.$('#rd-m'), aviso, 'ok');
     };
     o.querySelectorAll('[data-item]').forEach(function (s) { s.onchange = async function () { await sb.from('referral_items').update({ status: s.value }).eq('id', s.dataset.item); reload(); }; });
     ctx.$('#rd-add', o).onsubmit = async function (e) { e.preventDefault(); var l = ctx.$('#rd-new', o).value.trim(); if (!l) return; await sb.from('referral_items').insert({ referral_id: r.id, label: l }); reload(); };
@@ -438,7 +455,7 @@
       var st = x.dataset.pe; x.disabled = true;
       var me = (await ctx.sb.auth.getUser()).data.user;
       var r = await ctx.sb.from('partner_earnings').update({ status: st, paid_at: st === 'paid' ? new Date().toISOString() : null, paid_by: st === 'paid' ? (me && me.email) || null : null }).eq('id', x.dataset.i);
-      if (r.error) { x.disabled = false; return ctx.msg(ctx.$('#pe-m', body), ctx.errText(r.error), 'error'); }
+      if (r.error) { x.disabled = false; return ctx.msg(ctx.$('#pe-m', body), errCom(ctx, r.error), 'error'); }
       ctx.route();
     }; }); };
     box.onpagina = ligar; ligar();
@@ -457,7 +474,7 @@
       var r = refs.filter(function (y) { return y.partner_id === x.id; });
       var c = gan.filter(function (g) { return g.source_partner_id === x.id; }).reduce(function (t, g) { return t + g.amount_cents; }, 0);
       return '<tr><td><strong>' + esc(x.name) + '</strong>' + (x.company ? ' <span class="portal-muted">· ' + esc(x.company) + '</span>' : '') + '</td><td>' + pBadge(x) + '</td><td class="num">' + r.filter(function (y) { return y.created_at >= mes; }).length + '</td>' +
-        '<td class="num">' + r.filter(function (y) { return y.status !== 'completed' && y.status !== 'lost'; }).length + '</td><td class="num">' + r.filter(function (y) { return y.status === 'completed'; }).length + '</td><td class="num">' + esc(usd(c)) + '</td>' +
+        '<td class="num">' + r.filter(function (y) { return y.status !== 'completed' && y.status !== 'payout_sent' && y.status !== 'lost'; }).length + '</td><td class="num">' + r.filter(function (y) { return y.status === 'completed' || y.status === 'payout_sent'; }).length + '</td><td class="num">' + esc(usd(c)) + '</td>' +
         '<td><a class="btn btn--ghost btn--xs" href="#/parceiros?id=' + x.id + '">Abrir</a></td></tr>';
     }));
   }
@@ -613,7 +630,7 @@
           if (note === null) return;
           b.disabled = true;
           var ru = await ctx.sb.from('invoices').update({ transfer_status: 'paid', payout_channel: 'global_payouts', payout_note: note.trim().slice(0, 500) || null, payout_paid_at: new Date().toISOString() }).eq('id', id);
-          if (ru.error) { b.disabled = false; return ctx.msg(ctx.$('#ia-' + id), ctx.errText(ru.error), 'error'); }
+          if (ru.error) { b.disabled = false; return ctx.msg(ctx.$('#ia-' + id), errCom(ctx, ru.error), 'error'); }
           return ctx.route();
         }
         b.disabled = true;

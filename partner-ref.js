@@ -2,7 +2,7 @@
    Loaded by partner.html; client.js calls EPartnerRef.init(ctx) when the signed-in user is an active referral partner. */
 (function () {
   'use strict';
-  var STAGES = ['submitted', 'contacted', 'proposal', 'onboarding', 'in_process', 'completed'];
+  var STAGES = ['submitted', 'contacted', 'proposal', 'payment', 'onboarding', 'in_process', 'completed', 'payout_sent'];
   var SERVICES = ['Start a U.S. Company', 'Registered Agent', 'EIN / ITIN', 'Annual Report / Compliance', 'Tax Services', 'Expand My Business to the U.S.',
     'Start Operations in Paraguay', 'Business Financing', 'Real Estate Structure', 'Other Business Services'];
   var D = {
@@ -16,7 +16,7 @@
       r_hello: 'Hello, {n}', r_homeLead: 'Your referral pipeline with Endeavor Business Hub.',
       k_refs: 'Referrals', k_active: 'In progress', k_won: 'Became clients', k_earned: 'Commissions received', k_due: 'Commissions to receive',
       r_recent: 'Latest referrals', r_seeAll: 'See all', r_none: 'No referrals yet', r_noneText: 'Refer a client and follow every step here.', r_newBtn: 'Refer a client',
-      st_submitted: 'Received', st_contacted: 'In contact', st_proposal: 'Proposal', st_onboarding: 'Onboarding', st_in_process: 'In process', st_completed: 'Completed', st_lost: 'Closed',
+      st_submitted: 'Received', st_contacted: 'In contact', st_proposal: 'Proposal', st_payment: 'Payment', st_payout_sent: 'Payout sent', c_hold: 'The formation commission is released when the client\'s company is completed; we let you know when the payout is sent.', st_onboarding: 'Onboarding', st_in_process: 'In process', st_completed: 'Completed', st_lost: 'Closed',
       r_refsLead: 'Follow each referral from first contact to completion.', r_board: 'Pipeline', r_list: 'List', r_showLost: 'Show closed',
       r_service: 'Service', r_since: 'Referred on', r_updated: 'Updated', r_progress: 'Progress', r_docs: 'Documents received', r_noDocsReq: 'No document checklist yet.',
       di_pending: 'Pending', di_received: 'Received', di_approved: 'Approved', r_timeline: 'Timeline', r_detailsTitle: 'Referral',
@@ -47,7 +47,7 @@
       r_hello: 'Olá, {n}', r_homeLead: 'Seu pipeline de indicações com a Endeavor Business Hub.',
       k_refs: 'Indicações', k_active: 'Em andamento', k_won: 'Viraram clientes', k_earned: 'Comissões recebidas', k_due: 'Comissões a receber',
       r_recent: 'Últimas indicações', r_seeAll: 'Ver todas', r_none: 'Nenhuma indicação ainda', r_noneText: 'Indique um cliente e acompanhe cada etapa por aqui.', r_newBtn: 'Indicar cliente',
-      st_submitted: 'Recebida', st_contacted: 'Em contato', st_proposal: 'Proposta', st_onboarding: 'Cadastro', st_in_process: 'Em processamento', st_completed: 'Concluída', st_lost: 'Encerrada',
+      st_submitted: 'Recebida', st_contacted: 'Em contato', st_proposal: 'Proposta', st_payment: 'Pagamento', st_payout_sent: 'Payout enviado', c_hold: 'A comissão da abertura é liberada quando a empresa do cliente fica concluída; avisamos quando o payout for enviado.', st_onboarding: 'Cadastro', st_in_process: 'Em processamento', st_completed: 'Concluída', st_lost: 'Encerrada',
       r_refsLead: 'Acompanhe cada indicação do primeiro contato até a conclusão.', r_board: 'Pipeline', r_list: 'Lista', r_showLost: 'Mostrar encerradas',
       r_service: 'Serviço', r_since: 'Indicado em', r_updated: 'Atualizado', r_progress: 'Andamento', r_docs: 'Documentação recebida', r_noDocsReq: 'Ainda não há lista de documentos.',
       di_pending: 'Pendente', di_received: 'Recebido', di_approved: 'Aprovado', r_timeline: 'Linha do tempo', r_detailsTitle: 'Indicação',
@@ -78,7 +78,7 @@
       r_hello: 'Hola, {n}', r_homeLead: 'Su pipeline de referidos con Endeavor Business Hub.',
       k_refs: 'Referidos', k_active: 'En curso', k_won: 'Se volvieron clientes', k_earned: 'Comisiones recibidas', k_due: 'Comisiones por recibir',
       r_recent: 'Últimos referidos', r_seeAll: 'Ver todos', r_none: 'Aún no hay referidos', r_noneText: 'Refiera un cliente y siga cada etapa aquí.', r_newBtn: 'Referir cliente',
-      st_submitted: 'Recibido', st_contacted: 'En contacto', st_proposal: 'Propuesta', st_onboarding: 'Registro', st_in_process: 'En proceso', st_completed: 'Completado', st_lost: 'Cerrado',
+      st_submitted: 'Recibido', st_contacted: 'En contacto', st_proposal: 'Propuesta', st_payment: 'Pago', st_payout_sent: 'Payout enviado', c_hold: 'La comisión de apertura se libera cuando la empresa del cliente queda concluida; le avisamos cuando se envíe el payout.', st_onboarding: 'Registro', st_in_process: 'En proceso', st_completed: 'Completado', st_lost: 'Cerrado',
       r_refsLead: 'Siga cada referido desde el primer contacto hasta la conclusión.', r_board: 'Pipeline', r_list: 'Lista', r_showLost: 'Mostrar cerrados',
       r_service: 'Servicio', r_since: 'Referido el', r_updated: 'Actualizado', r_progress: 'Avance', r_docs: 'Documentación recibida', r_noDocsReq: 'Aún no hay lista de documentos.',
       di_pending: 'Pendiente', di_received: 'Recibido', di_approved: 'Aprobado', r_timeline: 'Línea de tiempo', r_detailsTitle: 'Referido',
@@ -299,7 +299,7 @@
       async function vHome(view) {
         var res = await Promise.all([loadRefs(), sb.rpc('partner_commissions')]);
         var refs = res[0], comm = res[1].data || [];
-        var active = refs.filter(function (r) { return r.status !== 'lost' && r.status !== 'completed' && STAGES.indexOf(r.status) < 3; }).length;
+        var active = refs.filter(function (r) { return r.status !== 'lost' && STAGES.indexOf(r.status) < 3; }).length;
         var won = refs.filter(function (r) { return STAGES.indexOf(r.status) >= 3; }).length;
         var earned = comm.filter(function (c) { return c.transfer_status === 'paid'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0);
         var due = comm.filter(function (c) { return c.status !== 'void' && c.status !== 'uncollectible' && c.transfer_status !== 'paid' && c.transfer_status !== 'reversed'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0);
@@ -411,7 +411,7 @@
           return '<tr><td>' + esc(C.fmtDate(g.created_at)) + '</td><td>' + esc(g.kind === 'master_opening' ? t('m_from').replace('{n}', g.source_partner || '—') : (g.client_label || '—')) + '</td><td>' + esc(t('ek_' + g.kind)) + '</td><td class="num">' + esc(money(g.base_cents, g.currency)) + '</td>' +
             '<td class="num"><strong>' + esc(money(g.amount_cents, g.currency)) + '</strong> <span class="portal-muted">(' + esc(String(+g.pct)) + '%)</span></td><td>—</td><td>' + esc(t('es_' + g.status)) + '</td></tr>';
         }).join('');
-        view.innerHTML = C.head(t('r_nav_comm'), t('c_lead')) + '<div class="kpis" style="margin-bottom:1.25rem">' + C.kpi(t('k_earned'), money(paid), true) + C.kpi(t('k_due'), money(due), true) + '</div>' +
+        view.innerHTML = C.head(t('r_nav_comm'), t('c_lead') + ' ' + t('c_hold')) + '<div class="kpis" style="margin-bottom:1.25rem">' + C.kpi(t('k_earned'), money(paid), true) + C.kpi(t('k_due'), money(due), true) + '</div>' +
           '<section class="portal-card">' + (rows.length || gan.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('c_date') + '</th><th>' + t('c_client') + '</th><th>' + t('c_inv') + '</th><th class="num">' + t('c_total') + '</th><th class="num">' + t('c_share') + '</th><th>' + t('c_status') + '</th><th>' + t('c_payout') + '</th></tr></thead><tbody>' +
             rows.map(function (c) {
               return '<tr><td>' + esc(C.fmtDate(c.created_at)) + '</td><td>' + esc(c.client_label) + '</td><td>' + esc(c.number || '—') + '</td><td class="num">' + esc(money(c.total_cents, c.currency)) + '</td>' +
@@ -436,8 +436,8 @@
         var mes = new Date(); mes = new Date(mes.getFullYear(), mes.getMonth(), 1).toISOString(); var soma = function (f) { return g.filter(f).reduce(function (a, x) { return a + x.amount_cents; }, 0); };
         return { invite_code: P.invite_code, master_pct: P.master_pct, pending_cents: soma(function (x) { return x.status === 'pending'; }), paid_cents: soma(function (x) { return x.status === 'paid'; }),
           partners: subs.map(function (x) { var r = refs.filter(function (y) { return y.partner_id === x.id; });
-            return { id: x.id, name: x.name, company: x.company, status: x.status, program_status: x.program_status, month: r.filter(function (y) { return y.created_at >= mes; }).length, open: r.filter(function (y) { return y.status !== 'completed' && y.status !== 'lost'; }).length,
-              done: r.filter(function (y) { return y.status === 'completed'; }).length, earned_cents: soma(function (y) { return y.source_partner_id === x.id && y.status !== 'void'; }), referrals: r.slice(0, 30) }; }) };
+            return { id: x.id, name: x.name, company: x.company, status: x.status, program_status: x.program_status, month: r.filter(function (y) { return y.created_at >= mes; }).length, open: r.filter(function (y) { return y.status !== 'completed' && y.status !== 'payout_sent' && y.status !== 'lost'; }).length,
+              done: r.filter(function (y) { return y.status === 'completed' || y.status === 'payout_sent'; }).length, earned_cents: soma(function (y) { return y.source_partner_id === x.id && y.status !== 'void'; }), referrals: r.slice(0, 30) }; }) };
       }
       async function vMaster(view) {
         if (!P.is_master) { ERoute.set('#/ref-home', true); return C.route(); }
@@ -472,7 +472,7 @@
         var rs = (x.referrals || []).slice(0, 12);
         var o = C.openOverlay('<div class="drawer__head"><h2 class="portal-h2" style="margin:0">' + esc(x.name) + '</h2><button class="close-x" type="button" aria-label="×">×</button></div>' +
           (rs.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('m_date') + '</th><th>' + t('m_service') + '</th><th>' + t('m_stage') + '</th></tr></thead><tbody>' + rs.map(function (r) {
-            return '<tr><td>' + esc(C.fmtDate(r.created_at)) + '</td><td>' + esc(r.service || '—') + '</td><td><span class="badge badge--' + (r.status === 'completed' ? 'client' : r.status === 'lost' ? 'lost' : 'contacted') + '">' + esc(t('st_' + r.status)) + '</span></td></tr>'; }).join('') + '</tbody></table></div>'
+            return '<tr><td>' + esc(C.fmtDate(r.created_at)) + '</td><td>' + esc(r.service || '—') + '</td><td><span class="badge badge--' + (r.status === 'completed' || r.status === 'payout_sent' ? 'client' : r.status === 'lost' ? 'lost' : 'contacted') + '">' + esc(t('st_' + r.status)) + '</span></td></tr>'; }).join('') + '</tbody></table></div>'
             : '<p class="portal-muted">' + t('m_noRefs') + '</p>'));
         o.querySelectorAll('.close-x').forEach(function (b) { b.onclick = C.closeOverlay; });
       }
@@ -643,7 +643,7 @@
       }
 
       return {
-        nav: (P.onboarding_done_at ? [] : [['onboarding', t('o_nav'), 'i-play']]).concat([['ref-home', t('r_nav_home'), 'i-grid'], ['referrals', t('r_nav_refs'), 'i-users'], ['ref-new', t('r_nav_new'), 'i-plus'], ['commissions', t('r_nav_comm'), 'i-chart']]).concat(P.is_master ? [['my-partners', t('m_nav'), 'i-users']] : []).concat([['payouts', t('r_nav_pay'), 'i-card']]).concat(P.partner_type === 'attorney' && window.EAttorney ? [['ref-agenda', EAttorney.label(L, 'nav'), 'i-cal']] : []).concat(P.onboarding_done_at ? [['onboarding', t('o_nav'), 'i-play']] : []),
+        nav: (P.onboarding_done_at ? [] : [['onboarding', t('o_nav'), 'i-play']]).concat([['ref-home', t('r_nav_home'), 'i-grid'], ['referrals', t('r_nav_refs'), 'i-users'], ['ref-new', t('r_nav_new'), 'i-plus']]).concat(P.is_master ? [['my-partners', t('m_nav'), 'i-users']] : []).concat([['commissions', t('r_nav_comm'), 'i-chart'], ['payouts', t('r_nav_pay'), 'i-card']]).concat(P.partner_type === 'attorney' && window.EAttorney ? [['ref-agenda', EAttorney.label(L, 'nav'), 'i-cal']] : []).concat(P.onboarding_done_at ? [['onboarding', t('o_nav'), 'i-play']] : []),
         sep: t('r_sep_clients'), accLabel: t('ac_nav'),
         views: { onboarding: vOnb, 'ref-home': vHome, referrals: vRefs, 'ref-new': vNew, commissions: vComm, 'my-partners': vMaster, payouts: vPayRoute, settings: vAccount, 'ref-agenda': function (view) { return window.EAttorney && P.partner_type === 'attorney' ? EAttorney.partnerView(view, Object.assign({}, C, { S: Object.assign({}, C.S, { partner: P }) })) : ERoute.set('#/ref-home', true); } }
       };

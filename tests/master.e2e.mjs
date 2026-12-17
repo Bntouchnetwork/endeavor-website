@@ -41,6 +41,7 @@ for (const alt of [900, 640]) {
     kpis: [...document.querySelectorAll(".kpi__value")].map((k) => k.textContent.trim()), txt: document.querySelector(".console__content").textContent }));
   if (alt === 900) {
     ok(v.menu.some((m) => m.includes("Meus parceiros")), "Master: o menu do portal ganha a aba Meus parceiros");
+    ok(v.menu.slice(0, 6).join(" › ") === "Painel › Minhas indicações › Nova indicação › Meus parceiros › Comissões › Recebimentos Stripe", "Ordem do menu do master: " + v.menu.slice(0, 6).join(" › "));
     ok((await p.textContent(".console__nav-title")).trim() === "Portal do Parceiro Master", "Master: o título no alto do menu é Portal do Parceiro Master");
     ok(/partners\.html\?m=abc123def456$/.test(v.link), "Link de convite próprio do master: " + v.link.replace(/^.*\//, ""));
     ok(v.kpis[0] === "14" && v.kpis[1] === "2" && /49[.,]95/.test(v.kpis[2]), "Resumo: 14 parceiros, 2 indicações no mês, comissão de master a receber US$ 49,95 " + JSON.stringify(v.kpis));
@@ -123,14 +124,16 @@ window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(
   const p = await (await browser.newContext({ viewport: { width: 1366, height: 800 } })).newPage();
   p.on("pageerror", (e) => { console.log("pageerror", e.message); falhas++; });
   await p.route("**/admin-teste.html*", (r) => r.fulfill({ contentType: "text/html", body: HTML }));
-  await p.route("https://fx.test/**", (r) => r.fulfill({ json: { ok: true } }));
+  const fx = [];
+  await p.route("https://fx.test/**", (r) => { const b = JSON.parse(r.request().postData() || "{}"); fx.push(b); return r.fulfill({ headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, json: r.request().method() === "OPTIONS" ? {} : b.action === "referral_payout" ? { ok: true, sent: 1, sent_cents: 9970, waiting: 1, waiting_cents: 4985, failed: 0, errors: [], status: "completed" } : { ok: true } }); });
   const rola = () => p.evaluate(() => document.scrollingElement.scrollHeight > innerHeight + 1);
   await p.goto(BASE + "/admin-teste.html#/parceiros"); await p.evaluate(() => window.go()); await p.waitForSelector("tr[data-id]");
   const lista = () => p.evaluate(() => ({ vis: [...document.querySelectorAll("tr[data-id]")].filter((r) => !r.hidden).map((r) => r.children[0].querySelector("strong").textContent + "=" + r.children[1].textContent), n: document.querySelector("#pt-n").textContent, vazio: !document.querySelector("#pt-vazio").hidden, th: document.querySelectorAll("table.data--partners th")[1].textContent }));
   let l = await lista();
-  ok(l.th === "Nível" && l.vis.length === 16 && l.vis.includes("Ana Master=Master") && l.vis.includes("Beto Solto=Partner") && l.vis.includes("Parceiro 01=PartnerMaster: Ana Master"), "Lista de parceiros: coluna Nível com Master, Partner e o nome do master de quem tem");
+  ok(l.th === "Nível" && l.vis.length === 16 && l.vis.includes("Ana Master=Master") && l.vis.includes("Beto Solto=Partner") && l.vis.includes("Parceiro 01=Partner"), "Lista de parceiros: a coluna Nível mostra só Master ou Partner");
   { const c = await p.evaluate(() => { const r = [...document.querySelectorAll("tr[data-id]")].map((x) => [...x.children].map((y) => y.textContent.trim())); const th = [...document.querySelectorAll("table.data--partners th")].map((x) => x.textContent); return { th, p1: r.find((x) => x[0].startsWith("Parceiro 01")), p2: r.find((x) => x[0].startsWith("Parceiro 02")), p3: r.find((x) => x[0].startsWith("Parceiro 03")), p5: r.find((x) => x[0].startsWith("Parceiro 05")), p12: r.find((x) => x[0].startsWith("Parceiro 12")), lv: [...document.querySelectorAll("#pt-lv option")].map((o) => o.textContent), pais: [...document.querySelectorAll("#pt-pais option")].map((o) => o.textContent), uf: [...document.querySelectorAll("#pt-uf option")].map((o) => o.textContent) }; });
-    const iP = c.th.indexOf("País"), iE = c.th.indexOf("Estado"), iS = c.th.indexOf("Stripe");
+    const iP = c.th.indexOf("País"), iE = c.th.indexOf("Estado"), iS = c.th.indexOf("Stripe"), iM = c.th.indexOf("Master");
+    ok(iM === 2 && c.p1[iM] === "Ana MasterRede Ana" && c.p12[iM] === "Ana MasterRede Ana" && [...c.th].length === 13, "Coluna Master ao lado do Nível, com o nome do master de quem tem");
     ok(iP > 0 && iE === iP + 1 && c.p1[iP] === "Brasil" && c.p1[iE] === "São Paulo" && c.p5[iP] === "Estados Unidos" && c.p5[iE] === "Florida" && c.p12[iP] === "—" && c.p12[iE] === "—", "Colunas País e Estado por extenso (Brasil · São Paulo, Estados Unidos · Florida); sem cadastro mostra um traço");
     ok(c.p2[iS] === "Não conectado" && c.p3[iS] === "Conectado" && c.p1[iS] === "Não conectado", "Coluna Stripe: só Conectado ou Não conectado (o aviso do Global Payouts não aparece mais na lista)");
     ok(c.lv.join("|") === "Todos os níveis|Master|Partner" && c.pais.join("|") === "Todos os países|Brasil|Estados Unidos" && c.uf.join("|") === "Todos os estados|Florida|Rio de Janeiro|São Paulo|Texas", "Filtros: nível (Master, Partner), país e estado trazem só o que existe na lista"); }
@@ -179,6 +182,20 @@ window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(
   await p.fill("#pf-mspct", "7"); await p.evaluate(() => { window.__erro = "master_cannot_have_master"; }); await p.click("#pf button[type=submit]"); await p.waitForTimeout(300);
   const erro = await p.textContent("#pf-msg"); up = await p.evaluate(() => window.__up.pop());
   ok(!v.msHid && v.mHid && up.v.is_master === true && up.v.master_id === null && up.v.master_pct === 7 && erro.includes("Só um nível"), "Tornar Master: some o campo de master, grava a comissão de master (7%); a recusa do banco por causa do nível único aparece em português");
+  /* etapas da indicação e liberação da comissão */
+  await p.evaluate(() => { window.__erro = null; window.__up = []; const o = document.getElementById("overlay"); o.hidden = true; o.innerHTML = ""; });
+  await p.evaluate((u) => window.go(u), "#/parceiros?id=" + sub(0) + "&tab=indicacoes"); await p.waitForSelector("tr[data-r]"); await p.click("tr[data-r]"); await p.waitForSelector("#rd-st");
+  const et = await p.evaluate(() => [...document.querySelectorAll("#rd-st option")].map((o) => o.textContent).join(" › "));
+  ok(et === "Recebida › Em contato › Proposta › Pagamento › Cadastro › Em processamento › Concluída › Payout enviado › Encerrada", "Admin, etapas da indicação na ordem nova: " + et);
+  await p.selectOption("#rd-st", "in_process"); await p.click("#rd-f button[type=submit]"); await p.waitForTimeout(400);
+  ok(fx.filter((x) => x.action === "referral_payout").length === 0, "Mudar para outra etapa não dispara repasse");
+  await p.waitForSelector("#rd-st"); await p.selectOption("#rd-st", "completed"); await p.click("#rd-f button[type=submit]"); await p.waitForFunction(() => document.querySelector("#rd-m") && document.querySelector("#rd-m").textContent.length > 10);
+  const pm = await p.textContent("#rd-m"), pedido = fx.filter((x) => x.action === "referral_payout");
+  ok(pedido.length === 1 && pedido[0].referral_id === "r1" && pm.includes("Payout enviado pelo Stripe: $99.70") && pm.includes("$49.85") && pm.includes("A pagar"), "Salvar como Concluída pede a liberação da comissão e mostra o resultado: " + pm.slice(0, 70) + "…");
+  await p.screenshot({ path: OUT + "/etapas-admin-concluida.png" }); await p.evaluate(() => { const o = document.getElementById("overlay"); o.hidden = true; o.innerHTML = ""; });
+  await p.evaluate((u) => window.go(u), "#/parceiros?id=" + MID + "&tab=comissoes&ver=registradas"); await p.waitForSelector('#pe-box [data-pe="paid"]');
+  await p.evaluate(() => { window.__erro = "commission_held"; }); await p.click('#pe-box [data-pe="paid"]'); await p.waitForTimeout(300);
+  ok((await p.textContent("#pe-m")).includes("Comissão retida"), "Marcar como paga antes da hora: o banco recusa e a tela explica que a comissão está retida até a indicação ficar Concluída");
   await p.context().close();
 }
 await browser.close();
