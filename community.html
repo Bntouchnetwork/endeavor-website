@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270240">
   <link rel="stylesheet" href="portal.css?v=20270238">
-  <link rel="stylesheet" href="community.css?v=20270242">
+  <link rel="stylesheet" href="community.css?v=20270243">
 </head>
 <body id="top" class="cm-page" data-page="community" data-reload-lang>
 <!-- site:topo:inicio -->
@@ -115,17 +115,33 @@
 <!-- site:topo:fim -->
 <div class="cm-tela" data-i18n-skip>
 <main class="cm-main" id="main" tabindex="-1">
-  <div class="cm-titulo"><div><h1 data-t="title">Community</h1><p data-t="lead">Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.</p></div></div>
-  <div class="cm-barra">
-    <label class="sr-only" for="cm-q" data-t="search">Search</label>
-    <input type="search" id="cm-q" autocomplete="off" placeholder="Search">
-    <div class="cm-filtro" role="group" aria-label="Type" id="cm-filtro">
-      <button type="button" data-k="" aria-pressed="true" data-t="all">All</button><button type="button" data-k="company" aria-pressed="false" data-t="companies">Companies</button><button type="button" data-k="professional" aria-pressed="false" data-t="professionals">Professionals</button>
+  <header class="cm-hero"><div><h1 data-t="title">Community</h1><p data-t="lead">Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.</p></div></header>
+  <div class="cm-corpo">
+    <aside class="cm-side" id="cm-side" aria-label="Filters">
+      <div class="cm-side__bloco cm-side__filtros">
+        <h2 data-t="filters">Filters</h2>
+        <label for="cm-q" data-t="byName">Search by name</label>
+        <input type="search" id="cm-q" autocomplete="off" placeholder="Search">
+        <label for="cm-area" data-t="area">Field of work</label>
+        <select id="cm-area"></select>
+        <label for="cm-city" data-t="city">City</label>
+        <select id="cm-city"></select>
+        <span class="cm-side__lbl" id="cm-tipo-l" data-t="type">Type</span>
+        <div class="cm-filtro" role="group" aria-labelledby="cm-tipo-l" id="cm-filtro">
+          <button type="button" data-k="" aria-pressed="true" data-t="all">All</button><button type="button" data-k="company" aria-pressed="false" data-t="companies">Companies</button><button type="button" data-k="professional" aria-pressed="false" data-t="professionals">Professionals</button>
+        </div>
+        <div class="cm-side__pe"><span class="cm-total" id="cm-total" aria-live="polite"></span><button type="button" class="cm-limpar" id="cm-limpar" data-t="clear" hidden>Clear filters</button></div>
+      </div>
+      <div class="cm-side__bloco cm-side__ult">
+        <h2 data-t="latest">Latest reviews</h2>
+        <ul class="cm-ult" id="cm-ult"></ul>
+      </div>
+    </aside>
+    <div class="cm-lista">
+      <ul class="cm-grade" id="cm-grade" aria-live="polite"></ul>
+      <nav class="cm-pager" id="cm-pager" aria-label="Pages" hidden><button type="button" class="cm-seta" id="cm-ant" aria-label="Previous page">‹</button><span id="cm-pg"></span><button type="button" class="cm-seta" id="cm-prox" aria-label="Next page">›</button></nav>
     </div>
-    <span class="cm-total" id="cm-total" aria-live="polite"></span>
   </div>
-  <ul class="cm-grade" id="cm-grade" aria-live="polite"></ul>
-  <nav class="cm-pager" id="cm-pager" aria-label="Pages" hidden><button type="button" class="cm-seta" id="cm-ant" aria-label="Previous page">‹</button><span id="cm-pg"></span><button type="button" class="cm-seta" id="cm-prox" aria-label="Next page">›</button></nav>
 </main>
 <p class="cm-rodape" data-t="foot">Profiles are created by the companies themselves and reviewed by Endeavor before they appear. Endeavor does not endorse or guarantee the services listed.</p>
 </div>
@@ -220,7 +236,7 @@
 <script src="app-config.js?v=20261212"></script>
 <script src="portal-common.js?v=20270237"></script>
 <script src="session-keep.js?v=20261230"></script>
-<script src="community-card.js?v=20270242"></script>
-<script src="community.js?v=20270242"></script>
+<script src="community-card.js?v=20270243"></script>
+<script src="community.js?v=20270243"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f3a"/><stop offset="1" stop-color="#16345c"/></linearGradient>
+    <linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1f3a"/><stop offset=".55" stop-color="#0b1f3a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="900" height="220" fill="url(#g)"/>
+  <g fill="none" stroke="#c8a45d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+    <!-- ligações entre os membros -->
+    <path d="M468 150 L560 78 L662 128 L760 62 L842 118 M560 78 L610 182 L662 128 M760 62 L742 170 L842 118 M468 150 L610 182 L742 170" opacity=".55"/>
+    <!-- prédios (empresas) -->
+    <g transform="translate(538 46)"><rect x="0" y="6" width="44" height="52" rx="3" fill="#0b1f3a"/><path d="M10 18h8M26 18h8M10 30h8M26 30h8M10 42h8M26 42h8M18 58V48h8v10"/></g>
+    <g transform="translate(738 30)"><rect x="0" y="6" width="44" height="52" rx="3" fill="#0b1f3a"/><path d="M10 18h8M26 18h8M10 30h8M26 30h8M10 42h8M26 42h8M18 58V48h8v10"/></g>
+    <g transform="translate(588 152)"><rect x="0" y="0" width="44" height="52" rx="3" fill="#0b1f3a"/><path d="M10 12h8M26 12h8M10 24h8M26 24h8M10 36h8M26 36h8"/></g>
+    <!-- pessoas (profissionais) -->
+    <g transform="translate(446 124)"><circle cx="22" cy="26" r="26" fill="#0b1f3a"/><circle cx="22" cy="18" r="8"/><path d="M6 42c2-10 9-14 16-14s14 4 16 14"/></g>
+    <g transform="translate(640 102)"><circle cx="22" cy="26" r="26" fill="#0b1f3a"/><circle cx="22" cy="18" r="8"/><path d="M6 42c2-10 9-14 16-14s14 4 16 14"/></g>
+    <g transform="translate(820 92)"><circle cx="22" cy="26" r="26" fill="#0b1f3a"/><circle cx="22" cy="18" r="8"/><path d="M6 42c2-10 9-14 16-14s14 4 16 14"/></g>
+    <g transform="translate(720 144)"><circle cx="22" cy="26" r="26" fill="#0b1f3a"/><circle cx="22" cy="18" r="8"/><path d="M6 42c2-10 9-14 16-14s14 4 16 14"/></g>
+  </g>
+  <rect width="900" height="220" fill="url(#f)"/>
+</svg>

@@ -5,17 +5,17 @@
   'use strict';
   var CFG = window.ENDEAVOR_CFG, C = window.ECommunity, esc = C.esc;
   var T = EP.init({
-    en: { docTitle: 'Community | Endeavor Business Hub', skip: 'Skip to content', title: 'Community', lead: 'Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.', search: 'Search', searchPh: 'Search by name, area or city', all: 'All', companies: 'Companies', professionals: 'Professionals',
+    en: { docTitle: 'Community | Endeavor Business Hub', skip: 'Skip to content', title: 'Community', lead: 'Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.', filters: 'Filters', byName: 'Search by name', area: 'Field of work', allAreas: 'All fields', city: 'City', allCities: 'All cities', type: 'Type', clear: 'Clear filters', latest: 'Latest reviews', noLatest: 'No reviews yet. Be the first to review a profile.', soon: 'Coming soon', soonT: 'Your company here', soonD: 'Endeavor clients can publish their profile from the portal.', sideLabel: 'Filters and latest reviews', search: 'Search', searchPh: 'Company or professional name', all: 'All', companies: 'Companies', professionals: 'Professionals',
       total: '{n} profiles', total1: '1 profile', none: 'No profiles yet', noneText: 'The first companies and professionals will appear here soon.', noMatch: 'No profile matches your search', noMatchText: 'Try another word or clear the filter.', off: 'The Community is not available right now.',
       foot: 'Profiles are created by the companies themselves and reviewed by Endeavor before they appear. Endeavor does not endorse or guarantee the services listed.', prev: 'Previous page', next: 'Next page', pages: 'Pages', close: 'Close', about: 'About',
       tabReviews: 'Reviews', tabContact: 'Contact', contact: 'Contact', c_name: 'Your name', c_email: 'Your e-mail', c_msg: 'Message', c_send: 'Send message', c_hint: 'Your message goes by e-mail to {n}. They answer directly to your e-mail.', c_ok: 'Message sent. {n} will answer to your e-mail.', c_bad: 'Fill in your name, a valid e-mail and a message of at least 10 characters.', c_rate: 'Too many messages. Try again later.', c_err: 'We could not send the message. Try again in a few minutes.',
       noReviewsYet: 'No reviews yet.', rate: 'Write a review', r_login: 'To write a review, sign in to your Endeavor portal first.', r_signin: 'Sign in', r_rating: 'Your rating', r_comment: 'Comment (optional)', r_send: 'Send review', r_ok: 'Thank you. Your review appears after Endeavor approves it.', r_own: 'You cannot review your own profile.', r_dup: 'You already reviewed this profile.', r_pick: 'Choose a rating from 1 to 5.', r_err: 'We could not send the review. Try again.', reply: 'Answer from {n}', notFound: 'This profile is not available.' },
-    pt: { docTitle: 'Comunidade | Endeavor Business Hub', skip: 'Pular para o conteúdo', title: 'Comunidade', lead: 'Empresas e profissionais que fazem parte da comunidade Endeavor. Encontre um parceiro para o seu negócio e entre em contato.', search: 'Buscar', searchPh: 'Buscar por nome, área ou cidade', all: 'Todos', companies: 'Empresas', professionals: 'Profissionais',
+    pt: { docTitle: 'Comunidade | Endeavor Business Hub', skip: 'Pular para o conteúdo', title: 'Comunidade', lead: 'Empresas e profissionais que fazem parte da comunidade Endeavor. Encontre um parceiro para o seu negócio e entre em contato.', filters: 'Filtros', byName: 'Buscar por nome', area: 'Área de atuação', allAreas: 'Todas as áreas', city: 'Cidade', allCities: 'Todas as cidades', type: 'Tipo', clear: 'Limpar filtros', latest: 'Últimas avaliações', noLatest: 'Ainda não há avaliações. Seja o primeiro a avaliar um perfil.', soon: 'Em breve', soonT: 'Sua empresa aqui', soonD: 'Clientes da Endeavor podem publicar o perfil pelo portal.', sideLabel: 'Filtros e últimas avaliações', search: 'Buscar', searchPh: 'Nome da empresa ou do profissional', all: 'Todos', companies: 'Empresas', professionals: 'Profissionais',
       total: '{n} perfis', total1: '1 perfil', none: 'Ainda não há perfis', noneText: 'As primeiras empresas e profissionais aparecem aqui em breve.', noMatch: 'Nenhum perfil encontrado', noMatchText: 'Tente outra palavra ou limpe o filtro.', off: 'A Comunidade não está disponível no momento.',
       foot: 'Os perfis são criados pelas próprias empresas e revisados pela Endeavor antes de aparecer. A Endeavor não endossa nem garante os serviços listados.', prev: 'Página anterior', next: 'Próxima página', pages: 'Páginas', close: 'Fechar', about: 'Sobre',
       tabReviews: 'Avaliações', tabContact: 'Contato', contact: 'Contatar', c_name: 'Seu nome', c_email: 'Seu e-mail', c_msg: 'Mensagem', c_send: 'Enviar mensagem', c_hint: 'A sua mensagem vai por e-mail para {n}. A resposta chega direto no seu e-mail.', c_ok: 'Mensagem enviada. {n} responde no seu e-mail.', c_bad: 'Preencha o seu nome, um e-mail válido e uma mensagem de pelo menos 10 caracteres.', c_rate: 'Muitas mensagens. Tente de novo mais tarde.', c_err: 'Não foi possível enviar a mensagem. Tente de novo em alguns minutos.',
       noReviewsYet: 'Ainda sem avaliações.', rate: 'Avaliar', r_login: 'Para avaliar, entre primeiro no seu portal da Endeavor.', r_signin: 'Entrar', r_rating: 'Sua nota', r_comment: 'Comentário (opcional)', r_send: 'Enviar avaliação', r_ok: 'Obrigado. A sua avaliação aparece depois que a Endeavor aprovar.', r_own: 'Você não pode avaliar o seu próprio perfil.', r_dup: 'Você já avaliou este perfil.', r_pick: 'Escolha uma nota de 1 a 5.', r_err: 'Não foi possível enviar a avaliação. Tente de novo.', reply: 'Resposta de {n}', notFound: 'Este perfil não está disponível.' },
-    es: { docTitle: 'Comunidad | Endeavor Business Hub', skip: 'Ir al contenido', title: 'Comunidad', lead: 'Empresas y profesionales que forman parte de la comunidad Endeavor. Encuentre un aliado para su negocio y póngase en contacto.', search: 'Buscar', searchPh: 'Buscar por nombre, área o ciudad', all: 'Todos', companies: 'Empresas', professionals: 'Profesionales',
+    es: { docTitle: 'Comunidad | Endeavor Business Hub', skip: 'Ir al contenido', title: 'Comunidad', lead: 'Empresas y profesionales que forman parte de la comunidad Endeavor. Encuentre un aliado para su negocio y póngase en contacto.', filters: 'Filtros', byName: 'Buscar por nombre', area: 'Área de actuación', allAreas: 'Todas las áreas', city: 'Ciudad', allCities: 'Todas las ciudades', type: 'Tipo', clear: 'Quitar filtros', latest: 'Últimas reseñas', noLatest: 'Aún no hay reseñas. Sea el primero en reseñar un perfil.', soon: 'Próximamente', soonT: 'Su empresa aquí', soonD: 'Los clientes de Endeavor pueden publicar su perfil desde el portal.', sideLabel: 'Filtros y últimas reseñas', search: 'Buscar', searchPh: 'Nombre de la empresa o del profesional', all: 'Todos', companies: 'Empresas', professionals: 'Profesionales',
       total: '{n} perfiles', total1: '1 perfil', none: 'Aún no hay perfiles', noneText: 'Las primeras empresas y profesionales aparecerán aquí pronto.', noMatch: 'Ningún perfil encontrado', noMatchText: 'Pruebe otra palabra o quite el filtro.', off: 'La Comunidad no está disponible en este momento.',
       foot: 'Los perfiles son creados por las propias empresas y revisados por Endeavor antes de aparecer. Endeavor no avala ni garantiza los servicios listados.', prev: 'Página anterior', next: 'Página siguiente', pages: 'Páginas', close: 'Cerrar', about: 'Acerca de',
       tabReviews: 'Reseñas', tabContact: 'Contacto', contact: 'Contactar', c_name: 'Su nombre', c_email: 'Su correo', c_msg: 'Mensaje', c_send: 'Enviar mensaje', c_hint: 'Su mensaje va por correo a {n}. La respuesta llega directo a su correo.', c_ok: 'Mensaje enviado. {n} responderá a su correo.', c_bad: 'Complete su nombre, un correo válido y un mensaje de al menos 10 caracteres.', c_rate: 'Demasiados mensajes. Intente más tarde.', c_err: 'No pudimos enviar el mensaje. Intente de nuevo en unos minutos.',
@@ -23,7 +23,7 @@
   });
   var L = EP.lang, $ = function (s, r) { return (r || document).querySelector(s); };
   function t(k, v) { var s = T(k); Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
-  $('#cm-q').placeholder = T('searchPh'); $('#cm-ant').setAttribute('aria-label', T('prev')); $('#cm-prox').setAttribute('aria-label', T('next')); $('#cm-pager').setAttribute('aria-label', T('pages'));
+  $('#cm-q').placeholder = T('searchPh'); $('#cm-side').setAttribute('aria-label', T('sideLabel')); $('#cm-ant').setAttribute('aria-label', T('prev')); $('#cm-prox').setAttribute('aria-label', T('next')); $('#cm-pager').setAttribute('aria-label', T('pages'));
   function rpc(fn, args, token) {
     return fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + (token || CFG.supabaseKey) }, body: JSON.stringify(args || {}) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || 'http'); throw e; } return j; }); });
@@ -31,10 +31,36 @@
   var todos = [], kind = '', pag = 0, porPag = 0;
   var grade = $('#cm-grade'), pager = $('#cm-pager');
   var semAc = function (v) { return String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
-  function filtrados() { var k = semAc($('#cm-q').value.trim()); return todos.filter(function (p) { return (!kind || p.kind === kind) && (!k || semAc([p.display_name, p.headline, p.area, p.city, p.state].join(' ')).indexOf(k) > -1); }); }
+  var selArea = $('#cm-area'), selCity = $('#cm-city'), limpar = $('#cm-limpar');
+  var lugar = function (p) { return [p.city, p.state].filter(Boolean).join(', '); };
+  function comFiltro() { return !!(kind || $('#cm-q').value.trim() || selArea.value || selCity.value); }
+  function filtrados() {
+    var k = semAc($('#cm-q').value.trim()), a = selArea.value, c = selCity.value;
+    return todos.filter(function (p) { return (!kind || p.kind === kind) && (!a || (p.area || '') === a) && (!c || lugar(p) === c) && (!k || semAc([p.display_name, p.headline, p.area, p.city, p.state].join(' ')).indexOf(k) > -1); });
+  }
+  // listas de área e cidade: só o que existe nos perfis publicados
+  function listas() {
+    var op = function (sel, todosTxt, vals) { var u = vals.filter(function (v, i) { return v && vals.indexOf(v) === i; }).sort(function (x, y) { return x.localeCompare(y); }); sel.innerHTML = '<option value="">' + esc(todosTxt) + '</option>' + u.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join(''); };
+    op(selArea, T('allAreas'), todos.map(function (p) { return p.area || ''; })); op(selCity, T('allCities'), todos.map(lugar));
+  }
+  listas();
+  // card de exemplo "Em breve": completa a linha enquanto há menos de quatro perfis (sem nome de empresa inventado; não abre nada)
+  function emBreve() { return '<li><div class="cm-card cm-card--breve"><span class="cm-breve__selo">' + esc(T('soon')) + '</span><strong>' + esc(T('soonT')) + '</strong><span>' + esc(T('soonD')) + '</span></div></li>'; }
+  // últimas avaliações publicadas (coluna da esquerda)
+  function ultimas(l) {
+    var ul = $('#cm-ult'); ultLista = Array.isArray(l) ? l : []; l = ultLista.slice(0, 3);
+    ul.innerHTML = l.length ? l.map(function (r) {
+      return '<li>' + C.stars(L, r.rating) + (r.comment ? '<p class="cm-ult__txt">' + esc(r.comment) + '</p>' : '') + '<p class="cm-ult__de">' + esc(r.author || '') + ' · <button type="button" class="cm-ult__perfil" data-p="' + esc(r.profile_id) + '">' + esc(r.profile || '') + '</button></p></li>';
+    }).join('') : '<li class="cm-ult__vazio">' + esc(T('noLatest')) + '</li>';
+    Array.prototype.forEach.call(ul.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { abrir(b.dataset.p, b); }; });
+    // no computador a coluna tem altura fixa: ficam só as avaliações que cabem inteiras
+    var bloco = ul.parentNode;
+    if (window.innerWidth >= 860 && window.innerHeight > 520) while (ul.children.length > 1 && bloco.scrollHeight > bloco.clientHeight + 1) ul.removeChild(ul.lastElementChild);
+  }
+  var ultLista = []; ultimas([]);
   // quantos cards cabem: colunas pela largura e linhas pela altura (no celular, todos)
   function medir() {
-    var w = grade.clientWidth, cols = Math.max(1, Math.min(4, Math.floor((w + 16) / 296)));
+    var w = grade.clientWidth, cols = Math.max(1, Math.min(4, Math.floor((w + 16) / 240)));
     grade.style.setProperty('--cols', cols);
     if (window.innerWidth < 860 || window.innerHeight <= 520) return 0;
     var alt = 200, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
@@ -45,16 +71,20 @@
     var l = filtrados(), n = medir(); porPag = n;
     var pags = n ? Math.max(1, Math.ceil(l.length / n)) : 1; pag = Math.max(0, Math.min(pag, pags - 1));
     var vis = n ? l.slice(pag * n, pag * n + n) : l;
-    grade.innerHTML = vis.length ? vis.map(function (p) { return '<li>' + C.card(p, L) + '</li>'; }).join('')
+    var falta = !comFiltro() && todos.length && todos.length < 4 ? 4 - todos.length : 0, extra = ''; while (falta-- > 0) extra += emBreve();
+    limpar.hidden = !comFiltro();
+    grade.innerHTML = vis.length ? vis.map(function (p) { return '<li>' + C.card(p, L) + '</li>'; }).join('') + extra
       : '<li class="cm-vazio"><strong>' + esc(T(todos.length ? 'noMatch' : 'none')) + '</strong>' + esc(T(todos.length ? 'noMatchText' : 'noneText')) + '</li>';
     $('#cm-total').textContent = l.length ? (l.length === 1 ? T('total1') : t('total', { n: l.length })) : '';
     pager.hidden = pags < 2; $('#cm-pg').textContent = (pag + 1) + '/' + pags; $('#cm-ant').disabled = pag === 0; $('#cm-prox').disabled = pag >= pags - 1;
     Array.prototype.forEach.call(grade.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { abrir(b.dataset.p, b); }; });
   }
   $('#cm-q').addEventListener('input', function () { pag = 0; desenha(); });
+  selArea.onchange = selCity.onchange = function () { pag = 0; desenha(); };
+  limpar.onclick = function () { $('#cm-q').value = ''; selArea.value = ''; selCity.value = ''; kind = ''; pag = 0; Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === '')); }); desenha(); $('#cm-q').focus(); };
   Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (b) { b.onclick = function () { kind = b.dataset.k; pag = 0; Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); desenha(); }; });
   $('#cm-ant').onclick = function () { pag--; desenha(); }; $('#cm-prox').onclick = function () { pag++; desenha(); };
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (medir() !== porPag) desenha(); }, 120); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (medir() !== porPag) desenha(); ultimas(ultLista); }, 120); });
 
   /* ---------- perfil ---------- */
   var veu = $('#cm-veu'), voltaFoco = null, aberto = 0;
@@ -147,7 +177,8 @@
   rpc('community_on').then(function (on) {
     if (!on) { grade.innerHTML = '<li class="cm-vazio"><strong>' + esc(T('off')) + '</strong></li>'; return; }
     return rpc('community_list').then(function (l) {
-      todos = Array.isArray(l) ? l : []; desenha(); requestAnimationFrame(desenha);
+      todos = Array.isArray(l) ? l : []; listas(); desenha(); requestAnimationFrame(desenha);
+      rpc('community_latest_reviews').then(ultimas, function () { ultimas([]); });
       var pid = (/[?&]p=([0-9a-f-]{36})/.exec(location.search) || [])[1]; if (pid) abrir(pid);
     });
   }).catch(function () { grade.innerHTML = '<li class="cm-vazio"><strong>' + esc(T('off')) + '</strong></li>'; });

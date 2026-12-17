@@ -32,7 +32,7 @@ try {
   await p.screenshot({ path: OUT + "/comunidade.png" });
   await p.click("#cm-prox"); ok((await p.textContent("#cm-pg")).startsWith("2/"), "flecha passa para a página seguinte");
   await p.click('#cm-filtro [data-k="professional"]'); ok(await p.locator(".cm-card").count() === 3 && (await p.textContent("#cm-grade")).includes("Profissional") && !(await p.textContent("#cm-grade")).includes("Acme"), "filtro por profissional");
-  await p.click('#cm-filtro [data-k=""]'); await p.fill("#cm-q", "miami"); ok(await p.locator(".cm-card").count() === 5, "busca por cidade");
+  await p.click('#cm-filtro [data-k=""]'); await p.fill("#cm-q", "miami"); { const n = await p.locator(".cm-card").count(); ok(n === 5, "busca por cidade (" + n + " " + await p.evaluate(() => [document.querySelector("#cm-grade").clientHeight, document.querySelector("#cm-grade").style.cssText, document.querySelector("#cm-pg").textContent, document.querySelector("#cm-total").textContent].join("|")) + ")"); }
   await p.fill("#cm-q", "zzzz"); ok((await p.textContent("#cm-grade")).includes("Nenhum perfil encontrado"), "busca sem resultado mostra o aviso");
   await p.fill("#cm-q", "Acme Logistics 2"); await p.click(".cm-card"); await p.waitForSelector(".cm-perfil #cm-fc");
   const pf = await p.textContent(".cm-perfil");
@@ -55,7 +55,7 @@ try {
   for (const [l, t] of [["en", "Community"], ["es", "Comunidad"]]) { await p.goto(BASE + "/community.html?lang=" + l); await p.waitForSelector(".cm-card"); ok((await p.textContent("h1")) === t, "página em " + l); }
   // trocar o idioma pelo menu do topo recarrega a página inteira no idioma novo
   await p.click("#lang-toggle"); await p.click('#lang-menu [data-lang="pt"]'); await p.waitForFunction(() => document.querySelector("h1") && document.querySelector("h1").textContent === "Comunidade" && document.querySelectorAll(".cm-card").length > 0);
-  ok(await p.evaluate(() => document.documentElement.lang === "pt-BR" && /Empresas e profissionais/.test(document.querySelector(".cm-titulo").textContent) && [...document.querySelectorAll("#site-header .nav__list a")].some((a) => a.textContent.trim() === "Sobre")), "trocar o idioma no topo muda o menu e o conteúdo da Comunidade");
+  ok(await p.evaluate(() => document.documentElement.lang === "pt-BR" && /Empresas e profissionais/.test(document.querySelector(".cm-hero").textContent) && [...document.querySelectorAll("#site-header .nav__list a")].some((a) => a.textContent.trim() === "Sobre")), "trocar o idioma no topo muda o menu e o conteúdo da Comunidade");
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(BASE + "/community.html?lang=pt"); await p.waitForSelector(".cm-card");
   ok(await p.locator(".cm-card").count() === 11 && await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), "celular: todos os cards, rolagem normal, sem rolagem horizontal");
   // home: o link aparece só com a Comunidade ligada

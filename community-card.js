@@ -31,8 +31,8 @@
     var tag = o.preview ? 'div' : 'button', attrs = o.preview ? '' : ' type="button" data-p="' + esc(p.id) + '"';
     var b = img(p.banner_path); // com banner: a faixa no topo do card e o logo logo abaixo, como no perfil aberto
     return '<' + tag + ' class="cm-card' + (b ? ' cm-card--ban' : '') + '"' + attrs + '>' + (b ? '<span class="cm-card__ban" style="background-image:url(\'' + esc(b) + '\')"></span>' : '') + avatar(p) +
-      '<span class="cm-card__top"><strong class="cm-card__nome">' + esc(p.display_name || '—') + '</strong><span class="cm-tipo">' + esc(tx(l, p.kind === 'professional' ? 'professional' : 'company')) + '</span></span>' +
-      '<span class="cm-card__meta">' + esc([p.area, place(p)].filter(Boolean).join(' · ')) + '</span>' +
+      '<span class="cm-card__top"><strong class="cm-card__nome">' + esc(p.display_name || '—') + '</strong></span>' +
+      '<span class="cm-card__meta"><span class="cm-tipo">' + esc(tx(l, p.kind === 'professional' ? 'professional' : 'company')) + '</span> <span class="cm-card__onde">' + esc([p.area, place(p)].filter(Boolean).join(' · ')) + '</span></span>' +
       '<span class="cm-card__txt">' + esc(p.headline || '') + '</span>' +
       '<span class="cm-card__pe"><span class="cm-card__aval">' + rating(l, p) + '</span>' + (o.preview ? '' : '<span class="cm-card__ver">' + esc(tx(l, 'view')) + ' →</span>') + '</span></' + tag + '>';
   }
