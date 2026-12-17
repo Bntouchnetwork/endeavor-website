@@ -306,6 +306,16 @@
   });
   applyA11y();
 
+  /* ---------- Business Loan: the block and the menu item appear only when the Admin switches them on ---------- */
+  (function () {
+    var C = window.ENDEAVOR_CFG, box = document.getElementById('loan-site'); if (!C || !C.supabaseUrl || !box) return;
+    fetch(C.supabaseUrl + '/rest/v1/rpc/loan_public_info', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !d.show) return; box.hidden = false;
+        Array.prototype.forEach.call(document.querySelectorAll('.js-loan-li'), function (li) { li.hidden = false; });
+      }).catch(function () { /* stays hidden */ });
+  })();
+
   /* ---------- Contact form validation ---------- */
   var form = document.getElementById('contact-form');
   var summary = document.getElementById('form-summary');

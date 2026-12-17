@@ -1215,3 +1215,12 @@ a.login__toggle, a.login__toggle:hover { text-decoration: none; }
 .login__toggle.is-logged { background: #1a7f4b; border-color: #1a7f4b; color: #fff; }
 .login__toggle.is-logged:hover { background: #146a3d; }
 .login__toggle.is-logged::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #b9f5cf; flex: none; }
+
+/* Business Loan block inside the financing section (shown only when the Admin switches it on) */
+.loan-site { margin: 0 0 1.5rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); }
+.loan-site h3 { margin: 0 0 .35rem; } .loan-site p { margin: 0 0 .8rem; }
+.loan-site__prod { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 .9rem; list-style: none; }
+.loan-site__prod li { padding: .3rem .7rem; border-radius: 99px; background: #eef1f6; font-size: .9rem; font-weight: 600; color: var(--navy-900); }
+.loan-site__steps { margin: 0 0 .9rem; padding-left: 1.2rem; display: grid; gap: .25rem; }
+.loan-site__fl { font-size: .9rem; color: var(--muted); }
+.loan-site__warn { font-size: .88rem; background: #f6f8fb; border-radius: var(--radius); padding: .7rem .85rem; }

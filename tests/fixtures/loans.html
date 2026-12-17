@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financiamento (teste)</title>
+<link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../../portal.css">
+</head><body class="portal app-shell">
+<!-- Página só para os testes automáticos: o portal, o Admin e o banco são simulados na memória. ?modo=admin abre a tela do Admin; ?uf=TX troca o estado da empresa; ?lang=en|es troca o idioma. -->
+<div id="app"><div class="console" id="console"><nav class="console__nav" aria-label="menu"></nav><main class="console__content" id="view" tabindex="-1"></main></div></div>
+<div class="overlay" id="overlay" hidden></div>
+<script src="../../client-loans.js"></script>
+<script src="../../admin-loans.js"></script>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const Q = new URLSearchParams(location.search), ADMIN = Q.get('modo') === 'admin', LANG = Q.get('lang') || 'pt';
+  let n = 0; const uid = p => p + (++n);
+  const DB = window.DB = {
+    loan_settings: [{ id: 1, show_on_site: false, states_open: ['FL'], req_time_in_business: Q.get('req') ? '6 meses ou mais' : null, req_monthly_revenue: null, req_credit: null, req_other: null }],
+    clients: [{ id: 'c1', name: 'Maria Teste', primary_email: 'maria@teste.invalid', phone: '+14075550100' }],
+    companies: [{ id: 'co1', client_id: 'c1', legal_name: 'Alfa LLC', entity_type: 'LLC', state: Q.get('uf') || 'FL', formation_date: '2024-03-10', address: '111 N Orange Ave, Orlando, FL' }].concat(Q.get('duas') ? [{ id: 'co2', client_id: 'c1', legal_name: 'Texas LLC', entity_type: 'LLC', state: 'TX' }] : []),
+    lenders: [{ id: 'l1', name: 'PIRS Capital', product_types: [], submit_method: null, states: ['FL'], active: true }, { id: 'l2', name: 'Idea Financial', product_types: [], submit_method: null, states: ['FL'], active: true }, { id: 'l3', name: 'Bitty Advance', product_types: ['mca'], submit_method: null, states: ['FL'], active: true }],
+    loan_applications: [], loan_documents: [], lender_submissions: [], loan_offers: [], loan_waitlist: [], files: {} };
+  if (Q.get('seed')) {   // um pedido já enviado, com 4 extratos, para os testes do Admin e das ofertas
+    DB.loan_applications.push({ id: 'a1', client_id: 'c1', company_id: 'co1', amount_cents: 5000000, product: 'loc', purpose: 'working_capital', term_months: 12, state: 'FL', status: 'submitted', owner: { name: 'Maria Teste', email: 'maria@teste.invalid', phone: '+14075550100', title: 'Dona', ownership_pct: '100' }, company_snapshot: { legal_name: 'Alfa LLC', entity_type: 'LLC', state: 'FL', confirmed: true }, consent_at: '2026-12-17T10:00:00Z', submitted_at: '2026-12-17T10:00:00Z', created_at: '2026-12-17T09:00:00Z' });
+    ['2026-11', '2026-10', '2026-09', '2026-08'].forEach((p, i) => DB.loan_documents.push({ id: 'd' + i, application_id: 'a1', kind: 'bank_statement', period: p, path: 'c1/a1/' + p + '.pdf', file_name: 'extrato-' + p + '.pdf', status: 'pending' }));
+    for (let i = 2; i <= +(Q.get('seed')); i++) DB.loan_applications.push({ id: 'a' + i, client_id: 'c1', company_id: 'co1', amount_cents: 1000000 * i, product: 'term', purpose: 'equipment', state: 'FL', status: 'in_review', owner: {}, company_snapshot: {}, created_at: '2026-12-1' + (i % 7) + 'T09:00:00Z' });
+  }
+  const FK = { clients: ['client_id', 'clients', 1], companies: ['company_id', 'companies', 1], loan_documents: ['application_id', 'loan_documents', 0], loan_offers: ['submission_id', 'loan_offers', 0] };
+  function from(tb) {
+    const st = { f: [], ord: null, sel: '*', op: 'select', row: null, one: false };
+    const run = () => {
+      let rows = DB[tb].filter(r => st.f.every(([k, v]) => r[k] === v));
+      if (st.op === 'insert') { const r = Object.assign({ id: uid(tb[0] + 'x'), created_at: new Date().toISOString() }, tb === 'lender_submissions' ? { status: 'queued', response: {} } : {}, tb === 'loan_offers' ? { status: 'offered', visible: false } : {}, st.row); DB[tb].push(r); return { data: null, error: null }; }
+      if (st.op === 'update') { rows.forEach(r => Object.assign(r, st.row)); return { data: null, error: null }; }
+      if (st.op === 'delete') { DB[tb] = DB[tb].filter(r => !rows.includes(r)); return { data: null, error: null }; }
+      if (st.ord) rows = rows.slice().sort((a, b) => String(a[st.ord[0]] || '') < String(b[st.ord[0]] || '') ? (st.ord[1] ? -1 : 1) : (st.ord[1] ? 1 : -1));
+      rows = rows.map(r => { const o = Object.assign({}, r); Object.keys(FK).forEach(e => { if (!new RegExp('\\b' + e + '\\(').test(st.sel)) return; const [k, t, um] = FK[e]; o[e] = um ? DB[t].find(x => x.id === r[k]) || null : DB[t].filter(x => x[k] === r.id); }); return o; });
+      return { data: st.one ? rows[0] || null : rows, error: null };
+    };
+    const o = { select(s) { if (st.op === 'select') st.sel = s || '*'; return o; }, eq(k, v) { st.f.push([k, v]); return o; }, order(k, op) { st.ord = [k, !op || op.ascending !== false]; return o; }, limit() { return o; }, maybeSingle() { st.one = true; return o; },
+      insert(r) { st.op = 'insert'; st.row = r; return o; }, update(r) { st.op = 'update'; st.row = r; return o; }, delete() { st.op = 'delete'; return o; }, then(a, b) { return Promise.resolve(run()).then(a, b); } };
+    return o;
+  }
+  const err = m => ({ data: null, error: { message: m } });
+  const RPC = {   // mesmas regras das funções do banco (supabase/migrations/20261228_loans.sql), em versão curta
+    loan_save({ p_id, p_company, p }) { const co = DB.companies.find(c => c.id === p_company); if (!co) return err('not_allowed'); if (!ELoans._stateOpen(co.state, ['FL'])) return err('state_not_served');
+      const base = { company_id: co.id, state: co.state, amount_cents: p.amount_cents ? +p.amount_cents : null, product: p.product || null, purpose: p.purpose || null, term_months: p.term_months ? +p.term_months : null, owner: p.owner, company_snapshot: { legal_name: co.legal_name, state: co.state, confirmed: !!p.company_confirmed } };
+      if (!p_id) { const a = Object.assign({ id: uid('ap'), client_id: 'c1', status: 'draft', created_at: new Date().toISOString() }, base); DB.loan_applications.push(a); return { data: a.id }; }
+      const a = DB.loan_applications.find(x => x.id === p_id && x.status === 'draft'); if (!a) return err('not_draft'); Object.assign(a, base); return { data: a.id }; },
+    loan_doc_add({ p_app, p_period, p_path, p_name, p_size }) { const a = DB.loan_applications.find(x => x.id === p_app); if (!a || a.status !== 'draft') return err('not_draft'); if (!p_path.startsWith('c1/' + p_app + '/')) return err('bad_path'); const d = { id: uid('dc'), application_id: p_app, kind: 'bank_statement', period: p_period, path: p_path, file_name: p_name, size_bytes: p_size, status: 'pending', created_at: new Date().toISOString() + n }; DB.loan_documents.push(d); return { data: d.id }; },
+    loan_doc_remove({ p_doc }) { const d = DB.loan_documents.find(x => x.id === p_doc); if (!d) return err('not_allowed'); DB.loan_documents = DB.loan_documents.filter(x => x !== d); return { data: d.path }; },
+    loan_submit({ p_app, p_consent }) { const a = DB.loan_applications.find(x => x.id === p_app); if (!a || a.status !== 'draft') return err('not_draft'); if (new Set(DB.loan_documents.filter(d => d.application_id === p_app).map(d => d.period)).size < 4) return err('missing_statements'); if (!p_consent) return err('missing_consent'); a.status = 'submitted'; a.submitted_at = a.consent_at = new Date().toISOString(); return { data: 'submitted' }; },
+    loan_withdraw({ p_app }) { const a = DB.loan_applications.find(x => x.id === p_app); if (a.status === 'draft') { DB.loan_applications = DB.loan_applications.filter(x => x !== a); return { data: 'deleted' }; } a.status = 'withdrawn'; return { data: 'withdrawn' }; },
+    loan_waitlist_join({ p_company, p_phone }) { DB.loan_waitlist.push({ id: uid('w'), client_id: 'c1', company_id: p_company, name: 'Maria Teste', email: 'maria@teste.invalid', phone: p_phone, state: DB.companies.find(c => c.id === p_company).state, created_at: new Date().toISOString() }); return { data: 'ok' }; },
+    loan_my_offers({ p_app }) { return { data: DB.loan_offers.filter(o => o.visible && DB.lender_submissions.some(s => s.id === o.submission_id && s.application_id === p_app)).map(o => Object.assign({}, o, { lender: DB.lenders.find(l => l.id === DB.lender_submissions.find(s => s.id === o.submission_id).lender_id).name })) }; },
+    loan_offer_choose({ p_offer }) { const o = DB.loan_offers.find(x => x.id === p_offer); if (!o || !o.visible) return err('not_allowed'); o.status = 'chosen'; DB.loan_applications.find(a => a.id === DB.lender_submissions.find(s => s.id === o.submission_id).application_id).status = 'accepted'; return { data: 'chosen' }; }
+  };
+  const sb = { from, rpc: async (f, a) => Object.assign({ error: null }, RPC[f](a || {})),
+    storage: { from: () => ({ upload: async (p, f) => { DB.files[p] = f.name; return { data: { path: p }, error: null }; }, remove: async ps => { ps.forEach(p => delete DB.files[p]); return { data: [], error: null }; }, createSignedUrl: async p => { window.__abriu = p; return { data: { signedUrl: 'about:blank#' + p }, error: null }; } }) } };
+  const ov = document.getElementById('overlay'), view = document.getElementById('view');
+  const param = k => new URLSearchParams((location.hash.split('?')[1] || '')).get(k);
+  const msg = (el, t, kind) => { if (!el) return; el.className = 'portal-alert portal-alert--' + (kind || 'info'); el.textContent = t || ''; };
+  const openOverlay = (h, c) => { ov.className = 'overlay' + (c ? ' overlay--center' : ''); ov.innerHTML = '<div class="' + (c ? 'modal' : 'drawer') + '" role="dialog">' + h + '</div>'; ov.hidden = false; ov.querySelectorAll('.close-x').forEach(b => b.onclick = closeOverlay); return ov; };
+  const closeOverlay = () => { ov.hidden = true; ov.innerHTML = ''; };
+  window.open = u => { window.__janela = u; };
+  const route = () => { view.innerHTML = ''; const p = ADMIN ? EAdminLoans.view(view, { sb, esc, msg, errText: e => e.message, fmtDT: d => new Date(d).toLocaleString('pt-BR'), openOverlay, closeOverlay, route })
+    : ELoans.clientView(view, { sb, esc, msg, L: LANG, locale: { pt: 'pt-BR', en: 'en-US', es: 'es' }[LANG], param, head: (a, b) => '<h1>' + esc(a) + '</h1><p>' + esc(b) + '</p>', fmtDate: d => new Date(d).toLocaleDateString('pt-BR'), openOverlay, closeOverlay, route: () => route(),
+        S: { client: DB.clients[0], companies: DB.companies, perms: { owner: !Q.get('colab') }, me: { name: 'Maria Teste' }, user: { email: 'maria@teste.invalid' } } });
+    return p.then(() => { window.__pronto = (window.__pronto || 0) + 1; }, e => { view.textContent = 'ERRO: ' + e.message; console.error(e); }); };
+  window.addEventListener('hashchange', route);
+  if (!location.hash) location.hash = '#/financiamento'; else route();
+</script>
+</body></html>
