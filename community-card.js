@@ -36,13 +36,13 @@
       '<span class="cm-card__txt">' + esc(p.headline || '') + '</span>' +
       '<span class="cm-card__pe"><span class="cm-card__aval">' + rating(l, p) + '</span>' + (o.preview ? '' : '<span class="cm-card__ver">' + esc(tx(l, 'view')) + ' →</span>') + '</span></' + tag + '>';
   }
-  // topo do perfil: banner; logo ou foto à esquerda; à direita o nome e o segmento, as estrelas e, embaixo, os contatos
+  // topo do perfil: banner; logo abaixo o logo ou a foto com o nome, o segmento e as estrelas (os contatos vão depois do Sobre)
   function profileHead(p, l) {
     var b = img(p.banner_path), foto = p.kind !== 'professional' && p.photo_path && p.logo_path ? img(p.photo_path) : '';
     return '<div class="cm-banner"' + (b ? ' style="background-image:url(\'' + esc(b) + '\')"' : '') + '></div>' +
       '<div class="cm-perfil__id">' + avatar(p, 'cm-avatar--lg') + '<div class="cm-perfil__info"><h2 class="cm-perfil__nome" id="cm-nome">' + esc(p.display_name || '—') + '</h2>' +
       '<p class="cm-perfil__meta"><span class="cm-tipo">' + esc(tx(l, p.kind === 'professional' ? 'professional' : 'company')) + '</span> ' + esc([p.area, place(p)].filter(Boolean).join(' · ')) + '</p>' +
-      '<p class="cm-perfil__aval">' + rating(l, p) + '</p>' + contact(p, l) + '</div>' +
+      '<p class="cm-perfil__aval">' + rating(l, p) + '</p></div>' +
       (foto ? '<img class="cm-perfil__foto" src="' + esc(foto) + '" alt="">' : '') + '</div>';
   }
   // número para o link do WhatsApp: só dígitos, com o código do país (10 dígitos sem "+" = número dos EUA)

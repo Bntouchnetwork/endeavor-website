@@ -117,13 +117,13 @@ body.cm-page { background: #f5f6fa; }
 /* perfil aberto: maior, com nome e segmento em cima e os contatos embaixo, à direita do logo */
 .cm-perfil { width: min(72rem, 100%); max-height: min(54rem, 94vh); }
 .cm-banner { height: 6.5rem; background-color: #fff; }
-.cm-perfil__id { align-items: flex-start; gap: 1.25rem; margin-top: 0; padding: .9rem 1.5rem 0; }
+.cm-perfil__id { align-items: flex-start; gap: 1.25rem; margin-top: 0; padding: .9rem 1.5rem .3rem; }
 .cm-perfil__id > .cm-avatar--lg { margin-top: -3rem; width: 6.5rem; height: 6.5rem; background-color: #fff; }
 .cm-perfil__id > div.cm-perfil__info { flex: 1 1 auto; padding-bottom: 0; }
 .cm-perfil__nome { margin: 0 0 .25rem; font-size: 1.6rem; }
 .cm-perfil__aval .cm-stars { font-size: 1.05rem; }
 .cm-perfil__corpo { padding: 1rem 1.5rem 1.5rem; }
-.cm-dados { margin: .7rem 0 0; display: grid; gap: .6rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cm-dados { margin: 1rem 0 0; display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cm-dados > div { display: block; padding: .45rem .75rem; border: 1px solid #e3e7ee; border-radius: 10px; background: #f8f9fc; min-width: 0; }
 .cm-dados > .cm-dados__end { grid-column: span 2; }
 .cm-dados dt { margin-bottom: .1rem; }
