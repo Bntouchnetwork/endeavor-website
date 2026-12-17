@@ -237,3 +237,14 @@ div.cm-card--breve { gap: .45rem; padding: 1rem; align-items: center; }
 .cm-card--mini > * { flex: none; }
 .cm-card--mini .cm-avatar { width: 4.25rem; height: 4.25rem; }
 .cm-card--mini .cm-card__pe { margin-top: auto; }
+/* ---- card deitado (mais largo que alto), três por linha: logo à esquerda; ao lado, nome, área com a cidade e trecho; embaixo, estrelas e "Ver perfil" ---- */
+.cm-card--mini { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 0 1rem; align-items: start; padding: 1.1rem 1.15rem .85rem; }
+.cm-card--mini > * { flex: initial; }
+.cm-card--mini .cm-avatar { grid-row: 1 / span 3; grid-column: 1; width: 4.5rem; height: 4.5rem; margin: 0; }
+.cm-card--mini .cm-card__top, .cm-card--mini .cm-card__meta, .cm-card--mini .cm-card__txt { grid-column: 2; }
+.cm-card--mini .cm-card__nome { font-size: 1.15rem; }
+.cm-card--mini .cm-card__txt { margin-top: .4rem; align-self: start; }
+.cm-card--mini .cm-card__pe { grid-column: 1 / -1; align-self: end; margin-top: .5rem; padding-top: .55rem; border-top: 1px solid #eef0f4; }
+.pf-prev .cm-card--mini { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0 .7rem; }
+.pf-prev .cm-card--mini .cm-avatar { margin: 0; }
+.pf-prev .cm-card--mini .cm-card__pe { padding-top: .35rem; margin-top: .3rem; }

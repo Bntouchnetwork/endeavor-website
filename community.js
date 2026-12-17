@@ -48,7 +48,7 @@
     op(selIdioma, T('language'), C.langs(L));
   }
   listas();
-  // card de exemplo "Em breve": completa a linha enquanto há menos de quatro perfis (sem nome de empresa inventado; não abre nada)
+  // card de exemplo "Em breve": completa a linha de três enquanto há menos de três perfis (sem nome de empresa inventado; não abre nada)
   function emBreve() { return '<li><div class="cm-card cm-card--breve"><span class="cm-breve__selo">' + esc(T('soon')) + '</span><strong>' + esc(T('soonT')) + '</strong></div></li>'; }
   // últimas avaliações publicadas (coluna da esquerda)
   function ultimas(l) {
@@ -64,18 +64,18 @@
   var ultLista = []; ultimas([]);
   // quantos cards cabem: colunas pela largura e linhas pela altura (no celular, todos)
   function medir() {
-    var w = grade.clientWidth, cols = Math.max(1, Math.min(4, Math.floor((w + 16) / 222)));
+    var w = grade.clientWidth, cols = Math.max(1, Math.min(3, Math.floor((w + 16) / 290)));
     grade.style.setProperty('--cols', cols);
     if (window.innerWidth < 860 || window.innerHeight <= 520) return 0;
-    var alt = 288, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
-    grade.style.setProperty('--alt', Math.floor((grade.clientHeight - (rows - 1) * 16) / rows) > 310 ? '310px' : alt + 'px');
+    var alt = 196, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
+    grade.style.setProperty('--alt', Math.floor((grade.clientHeight - (rows - 1) * 16) / rows) > 220 ? '220px' : alt + 'px');
     return cols * rows;
   }
   function desenha() {
     var l = filtrados(), n = medir(); porPag = n;
     var pags = n ? Math.max(1, Math.ceil(l.length / n)) : 1; pag = Math.max(0, Math.min(pag, pags - 1));
     var vis = n ? l.slice(pag * n, pag * n + n) : l;
-    var falta = !comFiltro() && todos.length && todos.length < 4 ? 4 - todos.length : 0, extra = ''; while (falta-- > 0) extra += emBreve();
+    var falta = !comFiltro() && todos.length && todos.length < 3 ? 3 - todos.length : 0, extra = ''; while (falta-- > 0) extra += emBreve();
     limpar.hidden = !comFiltro(); [selArea, selCity, selPais, selIdioma].forEach(function (x) { x.classList.toggle('is-vazio', !x.value); });
     grade.innerHTML = vis.length ? vis.map(function (p) { return '<li>' + C.card(p, L) + '</li>'; }).join('') + extra
       : '<li class="cm-vazio"><strong>' + esc(T(todos.length ? 'noMatch' : 'none')) + '</strong>' + esc(T(todos.length ? 'noMatchText' : 'noneText')) + '</li>';
@@ -90,9 +90,11 @@
   // a página fica na mesma linha do topo do site: da ponta do logo até o último botão do menu (Entrar)
   function alinhar() {
     var main = $('#main'), logo = $('#site-header .brand'), dentro = $('#site-header .header__inner'); if (!main || !logo || !dentro) return;
-    var dir = 0; Array.prototype.forEach.call(dentro.querySelectorAll('a, button'), function (e) { var r = e.getBoundingClientRect(); if (r.width && r.right > dir) dir = r.right; });
-    var larg = document.documentElement.clientWidth, esq = logo.getBoundingClientRect().left;
-    if (!(esq >= 0 && dir > esq + 200 && dir <= larg)) { main.style.maxWidth = main.style.paddingLeft = main.style.paddingRight = ''; return; }
+    // borda direita: o último item à mostra na barra do topo (o botão Entrar); itens escondidos ou fora da janela não contam
+    var larg = document.documentElement.clientWidth, esq = logo.getBoundingClientRect().left, dir = 0;
+    Array.prototype.forEach.call(dentro.children, function (e) { var r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (r.width && r.height && cs.visibility !== 'hidden' && cs.position !== 'fixed' && cs.position !== 'absolute' && r.right <= larg + 1 && r.right > dir) dir = r.right; });
+    dir = Math.min(dir, larg);
+    if (!(esq >= 0 && dir > esq + 200)) { main.style.maxWidth = main.style.paddingLeft = main.style.paddingRight = ''; return; }
     main.style.maxWidth = 'none'; main.style.paddingLeft = Math.round(esq) + 'px'; main.style.paddingRight = Math.round(larg - dir) + 'px';
   }
   var pronto = false, realinha = function () { alinhar(); if (pronto) desenha(); }; // só redesenha a lista depois que ela chegou (senão apagaria o aviso de Comunidade indisponível)

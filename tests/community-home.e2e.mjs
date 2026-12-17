@@ -27,7 +27,7 @@ try {
       rot: [document.querySelector("#cm-q").placeholder, ...[...document.querySelectorAll(".cm-side__filtros select")].map((x) => x.options[0].textContent)].join("|"), semTitulo: !document.querySelector(".cm-side__filtros h2") && !document.querySelector("#cm-filtro") && [...document.querySelectorAll(".cm-side__filtros label")].every((x) => x.offsetWidth <= 1), areas: [...document.querySelectorAll("#cm-area option")].map((o) => o.textContent).join("|"), cid: [...document.querySelectorAll("#cm-city option")].map((o) => o.textContent).join("|"),
       ult: document.querySelector(".cm-side__ult").innerText, ordem: document.querySelector(".cm-side__filtros").getBoundingClientRect().bottom <= document.querySelector(".cm-side__ult").getBoundingClientRect().top + 1, breve: document.querySelectorAll(".cm-card--breve").length }; });
   ok(g.hero === "Comunidade" && g.img && g.esq, "cabeçalho com título e imagem; coluna dos filtros à esquerda dos cards, com espaço abaixo do cabeçalho");
-  ok(g.linha1 === 4 && g.fixo && g.breve === 0, "cards em linhas de quatro, na primeira tela; com quatro perfis ou mais não há card de exemplo (" + g.linha1 + ")");
+  ok(g.linha1 === 3 && g.fixo && g.breve === 0, "cards em linhas de três, na primeira tela; com três perfis ou mais não há card de exemplo (" + g.linha1 + ")");
   ok(g.rot === "Empresa ou profissional|Área de atuação|Cidade|País|Idioma" && g.semTitulo && g.areas === "Área de atuação|Financiamento imobiliário|Financiamento comercial|Contabilidade e impostos|Advocacia|Imóveis (corretagem)|Seguros|Logística e importação|Marketing e tecnologia|Consultoria empresarial|Outros" && g.cid === "Cidade|Miami, FL|Orlando, FL|Tampa, FL", "filtros sem título e sem rótulo em cima, com o nome dentro do campo: busca, área (lista fechada), cidade, país e idioma; sem o seletor de tipo (" + g.rot + ")");
   ok(g.ordem && /Últimas avaliações/.test(g.ult) && /Atendimento muito bom\./.test(g.ult) && /Carlos M\. · Empresa 2/.test(g.ult) && !/@/.test(g.ult), "embaixo dos filtros, depois da divisão: últimas avaliações com estrelas, trecho, quem avaliou e o perfil");
   await p.screenshot({ path: OUT + "/comunidade-home.png" });
@@ -41,7 +41,7 @@ try {
   p = await abre([TODOS[0]], []);
   const u = await p.evaluate(() => ({ cards: document.querySelectorAll(".cm-grade > li").length, breve: [...document.querySelectorAll(".cm-card--breve")].map((c) => c.innerText.replace(/\n+/g, " | ")), clic: document.querySelectorAll("button.cm-card").length, ult: document.querySelector("#cm-ult").innerText, total: document.querySelector("#cm-total").textContent,
     linha: new Set([...document.querySelectorAll(".cm-grade > li")].map((x) => Math.round(x.getBoundingClientRect().top))).size }));
-  ok(u.cards === 4 && u.breve.length === 3 && u.clic === 1 && u.linha === 1 && u.breve.every((t) => /^EM BREVE \| Sua empresa aqui$/i.test(t)) && u.total === "1 perfil", "com um perfil só: três cards \"Em breve\" completam a linha de quatro, sem nome de empresa e sem abrir nada (" + u.breve[0] + ")");
+  ok(u.cards === 3 && u.breve.length === 2 && u.clic === 1 && u.linha === 1 && u.breve.every((t) => /^EM BREVE \| Sua empresa aqui$/i.test(t)) && u.total === "1 perfil", "com um perfil só: dois cards \"Em breve\" completam a linha de três, sem nome de empresa e sem abrir nada (" + u.breve[0] + ")");
   ok(/Ainda não há avaliações/.test(u.ult), "sem avaliações publicadas, o bloco avisa");
   await p.screenshot({ path: OUT + "/comunidade-home-1.png" });
   await p.fill("#cm-q", "empresa"); ok(await p.locator(".cm-card--breve").count() === 0, "com filtro ligado os cards de exemplo somem");
@@ -54,7 +54,7 @@ try {
   }
   p = await abre([TODOS[0]], AVAL, { width: 390, height: 800 });
   const m = await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return { larg: document.scrollingElement.scrollWidth <= innerWidth + 1, ordem: y(".cm-hero") < y(".cm-side__filtros") && y(".cm-side__filtros") < y(".cm-lista") && y(".cm-lista") < y(".cm-side__ult"), cards: document.querySelectorAll(".cm-grade > li").length }; });
-  ok(m.larg && m.ordem && m.cards === 4, "celular: cabeçalho, filtros, cards e últimas avaliações, um embaixo do outro, sem rolagem horizontal");
+  ok(m.larg && m.ordem && m.cards === 3, "celular: cabeçalho, filtros, cards e últimas avaliações, um embaixo do outro, sem rolagem horizontal");
   await p.screenshot({ path: OUT + "/comunidade-home-m.png", fullPage: true });
 } catch (e) { console.log("erro:", e.message); falhas++; }
 await b.close();
