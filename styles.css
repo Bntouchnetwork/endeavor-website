@@ -1285,3 +1285,8 @@ a.login__toggle, a.login__toggle:hover { text-decoration: none; }
   body[data-page="contato"] .field textarea { min-height: 8rem; height: 8rem; font-size: 1rem; }
   body[data-page="contato"] #form-submit { min-height: 3.1rem; }
 }
+/* Contato: o texto da esquerda começa na mesma linha do topo do formulário */
+@media (min-width: 1024px) and (min-height: 640px) {
+  body[data-page="contato"] .contact { align-items: start; }
+  body[data-page="contato"] .contact__info { padding-top: .35rem; }
+}

@@ -13,7 +13,7 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-V = '20270264'
+V = '20270265'
 TAG = 'GTM-W3PZFXG2'
 ARW = ' <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>'
 
