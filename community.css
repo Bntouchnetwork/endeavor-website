@@ -195,3 +195,24 @@ div.cm-card--breve { display: flex; flex-direction: column; align-items: center;
 .cm-main > .cm-corpo { grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem; }
 .cm-lista .cm-grade { gap: .85rem; }
 .cm-side .cm-filtro button { font-size: .78rem; padding: 0 .3rem; }
+/* ---- card reduzido da lista (sem banner): logo, nome, área com a cidade e estrelas ---- */
+.cm-card--mini { grid-template-rows: auto auto 1fr; gap: .1rem .75rem; padding: .85rem .9rem .7rem; }
+.cm-card--mini .cm-avatar { width: 3rem; height: 3rem; }
+.cm-card--mini .cm-card__top { align-self: end; }
+.cm-card--mini .cm-card__meta { align-self: start; }
+.cm-card--mini .cm-card__pe { align-self: end; margin-top: .35rem; }
+div.cm-card--breve { gap: .2rem; padding: .6rem; }
+.cm-breve__selo { margin-bottom: .1rem; }
+.pf-prev { height: 8rem; }
+/* filtros sem rótulo em cima: o nome do filtro fica dentro do campo */
+.cm-side__filtros { gap: .55rem; }
+.cm-side__filtros select:invalid, .cm-side__filtros select.is-vazio { color: #6b7280; }
+.cm-side__filtros select option { color: #1c2536; }
+/* idiomas no formulário do perfil (portal e admin) */
+.pf-langs { display: flex; flex-wrap: wrap; gap: .2rem 1rem; border: 0; padding: 0; margin: 0 0 .35rem; min-width: 0; }
+.pf-langs legend { font-size: .88rem; font-weight: 600; padding: 0; margin-bottom: .15rem; width: 100%; float: left; }
+.pf-langs label { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 400; margin: 0; min-height: 1.75rem; }
+.pf-langs input { width: 1.05rem; height: 1.05rem; margin: 0; }
+.cm-card--mini .cm-card__top { align-self: start; }
+.cm-card--mini .cm-card__nome { font-size: 1rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.cm-card--mini .cm-avatar { grid-row: 1 / span 2; align-self: start; }

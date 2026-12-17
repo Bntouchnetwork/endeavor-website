@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270240">
-  <link rel="stylesheet" href="portal.css?v=20270238">
-  <link rel="stylesheet" href="community.css?v=20270244">
+  <link rel="stylesheet" href="portal.css?v=20270246">
+  <link rel="stylesheet" href="community.css?v=20270246">
 </head>
 <body id="top" class="cm-page" data-page="community" data-reload-lang>
 <!-- site:topo:inicio -->
@@ -119,17 +119,16 @@
   <div class="cm-corpo">
     <aside class="cm-side" id="cm-side" aria-label="Filters">
       <div class="cm-side__bloco cm-side__filtros">
-        <h2 data-t="filters">Filters</h2>
-        <label for="cm-q" data-t="byName">Search by name</label>
-        <input type="search" id="cm-q" autocomplete="off" placeholder="Search">
-        <label for="cm-area" data-t="area">Field of work</label>
+        <label class="sr-only" for="cm-q" data-t="byName">Company or professional</label>
+        <input type="search" id="cm-q" autocomplete="off" placeholder="Company or professional">
+        <label class="sr-only" for="cm-area" data-t="area">Field of work</label>
         <select id="cm-area"></select>
-        <label for="cm-city" data-t="city">City</label>
+        <label class="sr-only" for="cm-city" data-t="city">City</label>
         <select id="cm-city"></select>
-        <span class="cm-side__lbl" id="cm-tipo-l" data-t="type">Type</span>
-        <div class="cm-filtro" role="group" aria-labelledby="cm-tipo-l" id="cm-filtro">
-          <button type="button" data-k="" aria-pressed="true" data-t="all">All</button><button type="button" data-k="company" aria-pressed="false" data-t="companies">Companies</button><button type="button" data-k="professional" aria-pressed="false" data-t="professionals">Professionals</button>
-        </div>
+        <label class="sr-only" for="cm-pais" data-t="country">Country</label>
+        <select id="cm-pais"></select>
+        <label class="sr-only" for="cm-idioma" data-t="language">Language</label>
+        <select id="cm-idioma"></select>
         <div class="cm-side__pe"><span class="cm-total" id="cm-total" aria-live="polite"></span><button type="button" class="cm-limpar" id="cm-limpar" data-t="clear" hidden>Clear filters</button></div>
       </div>
       <div class="cm-side__bloco cm-side__ult">
@@ -236,7 +235,7 @@
 <script src="app-config.js?v=20261212"></script>
 <script src="portal-common.js?v=20270237"></script>
 <script src="session-keep.js?v=20261230"></script>
-<script src="community-card.js?v=20270243"></script>
-<script src="community.js?v=20270244"></script>
+<script src="community-card.js?v=20270246"></script>
+<script src="community.js?v=20270246"></script>
 </body>
 </html>

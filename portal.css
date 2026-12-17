@@ -2031,3 +2031,9 @@ table.data.hb-tab tr.hb-oculta td { opacity: .6; }
 .pf-grid .pf-col .field { margin-bottom: .35rem; } .pf-grid .pf-col label { font-size: .88rem; margin-bottom: .15rem; }
 .pf-grid input[type="text"], .pf-grid select { min-height: 2.35rem; }
 .pf-grid #pf-bio { min-height: 0; height: 4.6rem; }
+.pf-g3b { grid-template-columns: minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.3fr) !important; } .pf-g3c { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.pf-grid select { width: 100%; }
+.pf-biorow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: start; }
+.pf-langs--col { flex-direction: column; gap: 0; margin: 0; max-width: 11rem; }
+.pf-langs--col legend { float: none; line-height: 1.2; margin-bottom: .2rem; }
+.pf-langs--col label { min-height: 1.5rem; font-size: .86rem; }
