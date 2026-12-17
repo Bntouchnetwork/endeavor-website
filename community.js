@@ -5,17 +5,17 @@
   'use strict';
   var CFG = window.ENDEAVOR_CFG, C = window.ECommunity, esc = C.esc;
   var T = EP.init({
-    en: { docTitle: 'Community | Endeavor Business Hub', skip: 'Skip to content', title: 'Community', lead: 'Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.', byName: 'Company or professional', area: 'Field of work', city: 'City', country: 'Country', language: 'Language', clear: 'Clear filters', latest: 'Latest reviews', noLatest: 'No reviews yet. Be the first to review a profile.', soon: 'Coming soon', soonT: 'Your company here', sideLabel: 'Filters and latest reviews', search: 'Search', searchPh: 'Company or professional', all: 'All', companies: 'Companies', professionals: 'Professionals',
+    en: { docTitle: 'Community | Endeavor Business Hub', skip: 'Skip to content', title: 'Community', lead: 'Companies and professionals that are part of the Endeavor community. Find a partner for your business and get in touch.', ratingF: 'Rating', r4: '4 stars or more', r3: '3 stars or more', rAny: 'With reviews', seeAll: 'See all', allReviews: 'All reviews', backList: '← Back to companies', totalR: '{n} reviews', totalR1: '1 review', noRev: 'No reviews yet', noRevText: 'Reviews appear here after Endeavor approves them.', noRevMatch: 'No review matches the filters', byName: 'Company or professional', area: 'Field of work', city: 'City', country: 'Country', language: 'Language', clear: 'Clear filters', latest: 'Latest reviews', noLatest: 'No reviews yet. Be the first to review a profile.', soon: 'Coming soon', soonT: 'Your company here', sideLabel: 'Filters and latest reviews', search: 'Search', searchPh: 'Company or professional', all: 'All', companies: 'Companies', professionals: 'Professionals',
       total: '{n} profiles', total1: '1 profile', none: 'No profiles yet', noneText: 'The first companies and professionals will appear here soon.', noMatch: 'No profile matches your search', noMatchText: 'Try another word or clear the filter.', off: 'The Community is not available right now.',
       foot: 'Profiles are created by the companies themselves and reviewed by Endeavor before they appear. Endeavor does not endorse or guarantee the services listed.', prev: 'Previous page', next: 'Next page', pages: 'Pages', close: 'Close', about: 'About',
       tabReviews: 'Reviews', tabContact: 'Contact', contact: 'Contact', c_name: 'Your name', c_email: 'Your e-mail', c_msg: 'Message', c_send: 'Send message', c_hint: 'Your message goes by e-mail to {n}. They answer directly to your e-mail.', c_ok: 'Message sent. {n} will answer to your e-mail.', c_bad: 'Fill in your name, a valid e-mail and a message of at least 10 characters.', c_rate: 'Too many messages. Try again later.', c_err: 'We could not send the message. Try again in a few minutes.',
       noReviewsYet: 'No reviews yet.', rate: 'Write a review', r_login: 'To write a review, sign in to your Endeavor portal first.', r_signin: 'Sign in', r_rating: 'Your rating', r_comment: 'Comment (optional)', r_send: 'Send review', r_ok: 'Thank you. Your review appears after Endeavor approves it.', r_own: 'You cannot review your own profile.', r_dup: 'You already reviewed this profile.', r_pick: 'Choose a rating from 1 to 5.', r_err: 'We could not send the review. Try again.', reply: 'Answer from {n}', notFound: 'This profile is not available.' },
-    pt: { docTitle: 'Comunidade | Endeavor Business Hub', skip: 'Pular para o conteúdo', title: 'Comunidade', lead: 'Empresas e profissionais que fazem parte da comunidade Endeavor. Encontre um parceiro para o seu negócio e entre em contato.', byName: 'Empresa ou profissional', area: 'Área de atuação', city: 'Cidade', country: 'País', language: 'Idioma', clear: 'Limpar filtros', latest: 'Últimas avaliações', noLatest: 'Ainda não há avaliações. Seja o primeiro a avaliar um perfil.', soon: 'Em breve', soonT: 'Sua empresa aqui', sideLabel: 'Filtros e últimas avaliações', search: 'Buscar', searchPh: 'Empresa ou profissional', all: 'Todos', companies: 'Empresas', professionals: 'Profissionais',
+    pt: { docTitle: 'Comunidade | Endeavor Business Hub', skip: 'Pular para o conteúdo', title: 'Comunidade', lead: 'Empresas e profissionais que fazem parte da comunidade Endeavor. Encontre um parceiro para o seu negócio e entre em contato.', ratingF: 'Avaliação', r4: '4 estrelas ou mais', r3: '3 estrelas ou mais', rAny: 'Com avaliações', seeAll: 'Ver todas', allReviews: 'Todas as avaliações', backList: '← Voltar para as empresas', totalR: '{n} avaliações', totalR1: '1 avaliação', noRev: 'Ainda não há avaliações', noRevText: 'As avaliações aparecem aqui depois que a Endeavor aprova.', noRevMatch: 'Nenhuma avaliação com esses filtros', byName: 'Empresa ou profissional', area: 'Área de atuação', city: 'Cidade', country: 'País', language: 'Idioma', clear: 'Limpar filtros', latest: 'Últimas avaliações', noLatest: 'Ainda não há avaliações. Seja o primeiro a avaliar um perfil.', soon: 'Em breve', soonT: 'Sua empresa aqui', sideLabel: 'Filtros e últimas avaliações', search: 'Buscar', searchPh: 'Empresa ou profissional', all: 'Todos', companies: 'Empresas', professionals: 'Profissionais',
       total: '{n} perfis', total1: '1 perfil', none: 'Ainda não há perfis', noneText: 'As primeiras empresas e profissionais aparecem aqui em breve.', noMatch: 'Nenhum perfil encontrado', noMatchText: 'Tente outra palavra ou limpe o filtro.', off: 'A Comunidade não está disponível no momento.',
       foot: 'Os perfis são criados pelas próprias empresas e revisados pela Endeavor antes de aparecer. A Endeavor não endossa nem garante os serviços listados.', prev: 'Página anterior', next: 'Próxima página', pages: 'Páginas', close: 'Fechar', about: 'Sobre',
       tabReviews: 'Avaliações', tabContact: 'Contato', contact: 'Contatar', c_name: 'Seu nome', c_email: 'Seu e-mail', c_msg: 'Mensagem', c_send: 'Enviar mensagem', c_hint: 'A sua mensagem vai por e-mail para {n}. A resposta chega direto no seu e-mail.', c_ok: 'Mensagem enviada. {n} responde no seu e-mail.', c_bad: 'Preencha o seu nome, um e-mail válido e uma mensagem de pelo menos 10 caracteres.', c_rate: 'Muitas mensagens. Tente de novo mais tarde.', c_err: 'Não foi possível enviar a mensagem. Tente de novo em alguns minutos.',
       noReviewsYet: 'Ainda sem avaliações.', rate: 'Avaliar', r_login: 'Para avaliar, entre primeiro no seu portal da Endeavor.', r_signin: 'Entrar', r_rating: 'Sua nota', r_comment: 'Comentário (opcional)', r_send: 'Enviar avaliação', r_ok: 'Obrigado. A sua avaliação aparece depois que a Endeavor aprovar.', r_own: 'Você não pode avaliar o seu próprio perfil.', r_dup: 'Você já avaliou este perfil.', r_pick: 'Escolha uma nota de 1 a 5.', r_err: 'Não foi possível enviar a avaliação. Tente de novo.', reply: 'Resposta de {n}', notFound: 'Este perfil não está disponível.' },
-    es: { docTitle: 'Comunidad | Endeavor Business Hub', skip: 'Ir al contenido', title: 'Comunidad', lead: 'Empresas y profesionales que forman parte de la comunidad Endeavor. Encuentre un aliado para su negocio y póngase en contacto.', byName: 'Empresa o profesional', area: 'Área de actuación', city: 'Ciudad', country: 'País', language: 'Idioma', clear: 'Quitar filtros', latest: 'Últimas reseñas', noLatest: 'Aún no hay reseñas. Sea el primero en reseñar un perfil.', soon: 'Próximamente', soonT: 'Su empresa aquí', sideLabel: 'Filtros y últimas reseñas', search: 'Buscar', searchPh: 'Empresa o profesional', all: 'Todos', companies: 'Empresas', professionals: 'Profesionales',
+    es: { docTitle: 'Comunidad | Endeavor Business Hub', skip: 'Ir al contenido', title: 'Comunidad', lead: 'Empresas y profesionales que forman parte de la comunidad Endeavor. Encuentre un aliado para su negocio y póngase en contacto.', ratingF: 'Calificación', r4: '4 estrellas o más', r3: '3 estrellas o más', rAny: 'Con reseñas', seeAll: 'Ver todas', allReviews: 'Todas las reseñas', backList: '← Volver a las empresas', totalR: '{n} reseñas', totalR1: '1 reseña', noRev: 'Aún no hay reseñas', noRevText: 'Las reseñas aparecen aquí después de que Endeavor las aprueba.', noRevMatch: 'Ninguna reseña con esos filtros', byName: 'Empresa o profesional', area: 'Área de actuación', city: 'Ciudad', country: 'País', language: 'Idioma', clear: 'Quitar filtros', latest: 'Últimas reseñas', noLatest: 'Aún no hay reseñas. Sea el primero en reseñar un perfil.', soon: 'Próximamente', soonT: 'Su empresa aquí', sideLabel: 'Filtros y últimas reseñas', search: 'Buscar', searchPh: 'Empresa o profesional', all: 'Todos', companies: 'Empresas', professionals: 'Profesionales',
       total: '{n} perfiles', total1: '1 perfil', none: 'Aún no hay perfiles', noneText: 'Las primeras empresas y profesionales aparecerán aquí pronto.', noMatch: 'Ningún perfil encontrado', noMatchText: 'Pruebe otra palabra o quite el filtro.', off: 'La Comunidad no está disponible en este momento.',
       foot: 'Los perfiles son creados por las propias empresas y revisados por Endeavor antes de aparecer. Endeavor no avala ni garantiza los servicios listados.', prev: 'Página anterior', next: 'Página siguiente', pages: 'Páginas', close: 'Cerrar', about: 'Acerca de',
       tabReviews: 'Reseñas', tabContact: 'Contacto', contact: 'Contactar', c_name: 'Su nombre', c_email: 'Su correo', c_msg: 'Mensaje', c_send: 'Enviar mensaje', c_hint: 'Su mensaje va por correo a {n}. La respuesta llega directo a su correo.', c_ok: 'Mensaje enviado. {n} responderá a su correo.', c_bad: 'Complete su nombre, un correo válido y un mensaje de al menos 10 caracteres.', c_rate: 'Demasiados mensajes. Intente más tarde.', c_err: 'No pudimos enviar el mensaje. Intente de nuevo en unos minutos.',
@@ -31,12 +31,24 @@
   var todos = [], pag = 0, porPag = 0;
   var grade = $('#cm-grade'), pager = $('#cm-pager');
   var semAc = function (v) { return String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
-  var selArea = $('#cm-area'), selCity = $('#cm-city'), selPais = $('#cm-pais'), selIdioma = $('#cm-idioma'), limpar = $('#cm-limpar');
+  var selArea = $('#cm-area'), selCity = $('#cm-city'), selPais = $('#cm-pais'), selIdioma = $('#cm-idioma'), selNota = $('#cm-nota'), limpar = $('#cm-limpar');
+  var modo = 'perfis', avals = null; // 'perfis' = lista de empresas; 'aval' = todas as avaliações (no lado direito)
   var lugar = function (p) { return [p.city, p.state].filter(Boolean).join(', '); };
-  function comFiltro() { return !!($('#cm-q').value.trim() || selArea.value || selCity.value || selPais.value || selIdioma.value); }
+  function comFiltro() { return !!($('#cm-q').value.trim() || selArea.value || selCity.value || selPais.value || selIdioma.value || selNota.value); }
   function filtrados() {
-    var k = semAc($('#cm-q').value.trim()), a = selArea.value, c = selCity.value, pa = selPais.value, id = selIdioma.value;
-    return todos.filter(function (p) { return (!a || (p.area || '') === a) && (!c || lugar(p) === c) && (!pa || p.country === pa) && (!id || (Array.isArray(p.languages) && p.languages.indexOf(id) > -1)) && (!k || semAc([p.display_name, p.headline, C.areaName(p.area, L), p.city, p.state].join(' ')).indexOf(k) > -1); });
+    var k = semAc($('#cm-q').value.trim()), nt = selNota.value;
+    return todos.filter(function (p) { var n = +p.reviews || 0; return passa(p) && (!nt || (n > 0 && (nt === 'any' || (+p.rating || 0) >= +nt))) && (!k || semAc([p.display_name, p.headline, C.areaName(p.area, L), p.city, p.state].join(' ')).indexOf(k) > -1); });
+  }
+  // filtros de área, cidade, país e idioma (valem para a empresa, na lista e na tela de avaliações)
+  function passa(p) { var a = selArea.value, c = selCity.value, pa = selPais.value, id = selIdioma.value; return (!a || (p.area || '') === a) && (!c || lugar(p) === c) && (!pa || p.country === pa) && (!id || (Array.isArray(p.languages) && p.languages.indexOf(id) > -1)); }
+  // tela de todas as avaliações: os mesmos filtros; a nota vale para a avaliação e a busca olha a empresa, quem avaliou e o comentário
+  function avalFiltradas() {
+    var k = semAc($('#cm-q').value.trim()), nt = selNota.value, mapa = {}; todos.forEach(function (p) { mapa[p.id] = p; });
+    return (avals || []).filter(function (r) { var p = mapa[r.profile_id]; return p && passa(p) && (!nt || nt === 'any' || (+r.rating || 0) >= +nt) && (!k || semAc([r.profile, r.author, r.comment].join(' ')).indexOf(k) > -1); });
+  }
+  function cardAval(r) {
+    return '<li><div class="cm-card cm-rcard">' + C.stars(L, r.rating) + '<p class="cm-rcard__txt">' + esc(r.comment || '') + '</p><p class="cm-rcard__de">' + esc(r.author || '') + (r.at ? ' · ' + esc(data(r.at)) : '') + '</p>' +
+      '<button type="button" class="cm-rcard__perfil" data-p="' + esc(r.profile_id) + '">' + esc(r.profile || '') + ' →</button></div></li>';
   }
   // listas dos filtros: o primeiro item é o nome do filtro (vale "todos"). Área e idioma são listas fechadas; cidade e país, só o que existe nos perfis.
   function listas() {
@@ -46,9 +58,10 @@
     op(selCity, T('city'), unico(todos.map(lugar)).sort(function (x, y) { return x.localeCompare(y); }).map(function (v) { return [v, v]; }));
     op(selPais, T('country'), unico(todos.map(function (p) { return p.country || ''; })).map(function (c) { return [c, C.countryName(c, L) || c]; }).sort(function (x, y) { return x[1].localeCompare(y[1]); }));
     op(selIdioma, T('language'), C.langs(L));
+    op(selNota, T('ratingF'), [['4', T('r4')], ['3', T('r3')], ['any', T('rAny')]]);
   }
   listas();
-  // card de exemplo "Em breve": completa a linha de três enquanto há menos de três perfis (sem nome de empresa inventado; não abre nada)
+  // card de exemplo "Em breve": preenche a primeira página até completar as linhas que cabem na tela (sem nome de empresa inventado; não abre nada)
   function emBreve() { return '<li><div class="cm-card cm-card--breve"><span class="cm-breve__selo">' + esc(T('soon')) + '</span><strong>' + esc(T('soonT')) + '</strong></div></li>'; }
   // últimas avaliações publicadas (coluna da esquerda)
   function ultimas(l) {
@@ -59,7 +72,7 @@
     Array.prototype.forEach.call(ul.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { abrir(b.dataset.p, b); }; });
     // no computador a coluna tem altura fixa: ficam só as avaliações que cabem inteiras
     var bloco = ul.parentNode;
-    if (window.innerWidth >= 860 && window.innerHeight > 520) while (ul.children.length > 1 && bloco.scrollHeight > bloco.clientHeight + 1) ul.removeChild(ul.lastElementChild);
+    if (window.innerWidth >= 860 && window.innerHeight > 520) while (ul.children.length > 1 && (ul.scrollHeight > ul.clientHeight + 1 || bloco.scrollHeight > bloco.clientHeight + 1)) ul.removeChild(ul.lastElementChild);
   }
   var ultLista = []; ultimas([]);
   // quantos cards cabem: colunas pela largura e linhas pela altura (no celular, todos)
@@ -72,20 +85,29 @@
     return cols * rows;
   }
   function desenha() {
-    var l = filtrados(), n = medir(); porPag = n;
+    var av = modo === 'aval', l = av ? avalFiltradas() : filtrados(), n = medir(); porPag = n;
+    $('#cm-modo').hidden = !av;
     var pags = n ? Math.max(1, Math.ceil(l.length / n)) : 1; pag = Math.max(0, Math.min(pag, pags - 1));
     var vis = n ? l.slice(pag * n, pag * n + n) : l;
-    var falta = !comFiltro() && todos.length && todos.length < 3 ? 3 - todos.length : 0, extra = ''; while (falta-- > 0) extra += emBreve();
-    limpar.hidden = !comFiltro(); [selArea, selCity, selPais, selIdioma].forEach(function (x) { x.classList.toggle('is-vazio', !x.value); });
-    grade.innerHTML = vis.length ? vis.map(function (p) { return '<li>' + C.card(p, L) + '</li>'; }).join('') + extra
+    // cards "Em breve": na primeira página, sem filtro, completam todas as linhas que cabem na tela (no celular, uma linha de três)
+    var cheio = n || 3, falta = !av && !comFiltro() && todos.length && pag === 0 && l.length < cheio ? cheio - l.length : 0, extra = ''; while (falta-- > 0) extra += emBreve();
+    limpar.hidden = !comFiltro(); [selArea, selCity, selPais, selIdioma, selNota].forEach(function (x) { x.classList.toggle('is-vazio', !x.value); });
+    if (av) grade.innerHTML = vis.length ? vis.map(cardAval).join('') : '<li class="cm-vazio"><strong>' + esc(T((avals || []).length ? 'noRevMatch' : 'noRev')) + '</strong>' + esc(T((avals || []).length ? 'noMatchText' : 'noRevText')) + '</li>';
+    else grade.innerHTML = vis.length ? vis.map(function (p) { return '<li>' + C.card(p, L) + '</li>'; }).join('') + extra
       : '<li class="cm-vazio"><strong>' + esc(T(todos.length ? 'noMatch' : 'none')) + '</strong>' + esc(T(todos.length ? 'noMatchText' : 'noneText')) + '</li>';
-    $('#cm-total').textContent = l.length ? (l.length === 1 ? T('total1') : t('total', { n: l.length })) : '';
+    $('#cm-total').textContent = l.length ? (av ? (l.length === 1 ? T('totalR1') : t('totalR', { n: l.length })) : (l.length === 1 ? T('total1') : t('total', { n: l.length }))) : '';
     pager.hidden = pags < 2; $('#cm-pg').textContent = (pag + 1) + '/' + pags; $('#cm-ant').disabled = pag === 0; $('#cm-prox').disabled = pag >= pags - 1;
     Array.prototype.forEach.call(grade.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { abrir(b.dataset.p, b); }; });
   }
   $('#cm-q').addEventListener('input', function () { pag = 0; desenha(); });
-  selArea.onchange = selCity.onchange = selPais.onchange = selIdioma.onchange = function () { pag = 0; desenha(); };
-  limpar.onclick = function () { $('#cm-q').value = ''; selArea.value = ''; selCity.value = ''; selPais.value = ''; selIdioma.value = ''; pag = 0; desenha(); $('#cm-q').focus(); };
+  selArea.onchange = selCity.onchange = selPais.onchange = selIdioma.onchange = selNota.onchange = function () { pag = 0; desenha(); };
+  // "Ver todas": o lado direito troca a lista de empresas por todas as avaliações publicadas; "Voltar" desfaz
+  $('#cm-vertodas').onclick = function () {
+    modo = 'aval'; pag = 0; if (avals) return desenha();
+    avals = []; desenha(); rpc('community_reviews_all').then(function (l) { avals = Array.isArray(l) ? l : []; desenha(); }, function () { avals = ultLista.slice(); desenha(); });
+  };
+  $('#cm-voltar').onclick = function () { modo = 'perfis'; pag = 0; desenha(); $('#cm-vertodas').focus(); };
+  limpar.onclick = function () { $('#cm-q').value = ''; selArea.value = ''; selCity.value = ''; selPais.value = ''; selIdioma.value = ''; selNota.value = ''; pag = 0; desenha(); $('#cm-q').focus(); };
   $('#cm-ant').onclick = function () { pag--; desenha(); }; $('#cm-prox').onclick = function () { pag++; desenha(); };
   // a página fica na mesma linha do topo do site: da ponta do logo até o último botão do menu (Entrar)
   function alinhar() {

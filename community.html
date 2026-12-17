@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270240">
   <link rel="stylesheet" href="portal.css?v=20270246">
-  <link rel="stylesheet" href="community.css?v=20270253">
+  <link rel="stylesheet" href="community.css?v=20270256">
 </head>
 <body id="top" class="cm-page" data-page="community" data-reload-lang>
 <!-- site:topo:inicio -->
@@ -129,14 +129,18 @@
         <select id="cm-pais"></select>
         <label class="sr-only" for="cm-idioma" data-t="language">Language</label>
         <select id="cm-idioma"></select>
+        <label class="sr-only" for="cm-nota" data-t="ratingF">Rating</label>
+        <select id="cm-nota"></select>
         <div class="cm-side__pe"><span class="cm-total" id="cm-total" aria-live="polite"></span><button type="button" class="cm-limpar" id="cm-limpar" data-t="clear" hidden>Clear filters</button></div>
       </div>
       <div class="cm-side__bloco cm-side__ult">
         <h2 data-t="latest">Latest reviews</h2>
         <ul class="cm-ult" id="cm-ult"></ul>
+        <button type="button" class="cm-vertodas" id="cm-vertodas" data-t="seeAll">See all</button>
       </div>
     </aside>
     <div class="cm-lista">
+      <div class="cm-modo" id="cm-modo" hidden><h2 data-t="allReviews">All reviews</h2><button type="button" class="cm-voltar" id="cm-voltar" data-t="backList">Back to companies</button></div>
       <ul class="cm-grade" id="cm-grade" aria-live="polite"></ul>
       <nav class="cm-pager" id="cm-pager" aria-label="Pages" hidden><button type="button" class="cm-seta" id="cm-ant" aria-label="Previous page">‹</button><span id="cm-pg"></span><button type="button" class="cm-seta" id="cm-prox" aria-label="Next page">›</button></nav>
     </div>
@@ -236,6 +240,6 @@
 <script src="portal-common.js?v=20270237"></script>
 <script src="session-keep.js?v=20261230"></script>
 <script src="community-card.js?v=20270252"></script>
-<script src="community.js?v=20270253"></script>
+<script src="community.js?v=20270255"></script>
 </body>
 </html>
