@@ -530,6 +530,15 @@
             card.querySelectorAll('[data-when]').forEach(function (x) { x.hidden = (x.getAttribute('data-when') === 'active') !== vende; });
           }
         });
+        // serviços à la carte: os que estão à venda aparecem primeiro quando a página abre; os "Em breve" vêm depois, na ordem de sempre
+        var trilho = document.getElementById('shop-track');
+        if (trilho) {
+          var cards = [].slice.call(trilho.children), vendem = cards.filter(function (c) { return c.hasAttribute('data-live') && !c.hidden && !c.classList.contains('shop-card--soon'); });
+          if (vendem.length && vendem.length < cards.length) {
+            vendem.concat(cards.filter(function (c) { return vendem.indexOf(c) < 0; })).forEach(function (c) { trilho.appendChild(c); });
+            var zera = function () { trilho.scrollTo({ left: 0, behavior: 'auto' }); }; zera(); if (window.requestAnimationFrame) requestAnimationFrame(zera); setTimeout(zera, 120);
+          }
+        }
       }).catch(function () { /* keep the printed prices */ });
   })();
 
