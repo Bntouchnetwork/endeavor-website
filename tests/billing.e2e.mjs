@@ -227,14 +227,16 @@ try {
   await p.keyboard.press("Escape");
   // Configurações > Perfil: dados, imagens, perfil da Comunidade e prévia
   await p.click('#set-tabs a[href="#/settings?tab=perfil"]'); await p.waitForSelector("#pf");
-  ok(await p.locator("#pf-name, #pf-phone, #pf-lang, #pf-kind, #pf-dname, #pf-headline, #pf-area, #pf-site, #pf-city, #pf-state, #pf-bio, #pf-f-photo, #pf-f-logo, #pf-f-banner, #pf-on").count() === 15 && (await p.textContent("#pf-st")).includes("Não publicado") && !(await p.isChecked("#pf-on")), "Perfil: dados, imagens, campos da Comunidade e a opção Aparecer na Comunidade, desligada");
-  await p.fill("#pf-dname", "ACME Logistics"); await p.fill("#pf-headline", "Frete entre o Brasil e os EUA"); await p.fill("#pf-area", "Logística"); await p.fill("#pf-city", "Orlando"); await p.fill("#pf-state", "FL");
+  ok(await p.locator("#pf-name, #pf-phone, #pf-lang, #pf-kind, #pf-dname, #pf-headline, #pf-area, #pf-site, #pf-city, #pf-state, #pf-street, #pf-zip, #pf-cphone, #pf-license, #pf-bio, #pf-f-photo, #pf-f-logo, #pf-f-banner, #pf-on").count() === 19 && (await p.textContent("#pf-st")).includes("Não publicado") && !(await p.isChecked("#pf-on")), "Perfil: dados, imagens, campos da Comunidade e a opção Aparecer na Comunidade, desligada");
+  await p.fill("#pf-dname", "ACME Logistics"); await p.fill("#pf-headline", "Frete entre o Brasil e os EUA"); await p.fill("#pf-area", "Logística"); await p.fill("#pf-city", "Orlando"); await p.fill("#pf-state", "FL"); await p.fill("#pf-street", "100 Main St"); await p.fill("#pf-zip", "32801"); await p.fill("#pf-cphone", "(407) 555-0100"); await p.fill("#pf-license", "NMLS #123");
   const pv = await p.textContent("#pf-prev"); ok(pv.includes("ACME Logistics") && pv.includes("Logística · Orlando, FL") && pv.includes("Frete entre o Brasil e os EUA"), "a prévia mostra o card como vai aparecer na Comunidade");
   ok(await semRolar(), "Perfil: página fixa, sem rolagem");
   await p.screenshot({ path: OUT + "/perfil.png" });
   await p.check("#pf-on"); await p.click('#pf button[type="submit"]'); ok((await p.textContent("#pf-m")).includes("aceite o termo"), "ligar a Comunidade sem aceitar o termo é recusado");
   await p.check("#pf-terms"); await p.evaluate(() => { window.__rpc = []; }); await p.click('#pf button[type="submit"]'); await p.waitForFunction(() => (window.__rpc || []).some((x) => x[0] === "community_save"));
   const sv = await p.evaluate(() => (window.__rpc || []).filter((x) => x[0] === "community_save" || x[0] === "client_update_profile").map((x) => [x[0], x[1].p ? [x[1].p.enabled, x[1].p.terms, x[1].p.display_name, x[1].p.kind] : x[1].p_name]));
+  const novos = await p.evaluate(() => { const x = (window.__rpc || []).filter((r) => r[0] === "community_save")[0][1].p; return [x.address, x.zip, x.phone, x.license].join("|"); });
+  ok(novos === "100 Main St|32801|(407) 555-0100|NMLS #123", "o perfil grava telefone, endereço, CEP e licença nos campos próprios (" + novos + ")");
   ok(JSON.stringify(sv) === JSON.stringify([["client_update_profile", "Dono ACME"], ["community_save", [true, true, "ACME Logistics", "company"]]]), "salvar grava os dados da pessoa e o perfil, com a opção ligada e o termo aceito (" + JSON.stringify(sv) + ")");
   // AI Projects: apresentação do serviço para quem não tem projeto, e formulário numa tela só
   await p.click('#console-nav a[data-view="projetos"]'); await p.waitForSelector("#pj-land");

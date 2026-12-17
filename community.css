@@ -96,3 +96,10 @@ body.cm-page { background: #f5f6fa; }
 .cm-form input { min-height: 2.75rem; padding-block: .35rem; }
 .cm-form .cm-nota { font-size: .85rem; line-height: 1.4; }
 .cm-abas { margin-bottom: .55rem; }
+/* dados de contato do perfil: sempre no mesmo lugar, acima do "Sobre" */
+.cm-dados { margin: 0 0 1rem; display: grid; gap: .45rem; }
+.cm-dados > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .75rem; align-items: baseline; }
+.cm-dados dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; }
+.cm-dados dd { margin: 0; font-weight: 600; color: #0b1f3a; overflow-wrap: anywhere; }
+.cm-dados a { color: #0b1f3a; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 520px) { .cm-dados > div { grid-template-columns: 1fr; gap: 0; } }

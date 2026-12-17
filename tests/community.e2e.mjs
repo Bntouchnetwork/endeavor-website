@@ -7,7 +7,7 @@ const BASE = process.argv[2] || "http://localhost:8113", OUT = process.argv[3] |
 let falhas = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) falhas++; };
 const id = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const PERFIS = Array.from({ length: 11 }, (_, i) => ({ id: id(i + 1), kind: i % 3 === 2 ? "professional" : "company", display_name: i % 3 === 2 ? "Ana Souza " + (i + 1) : "Acme Logistics " + (i + 1), headline: "Importação e exportação entre o Brasil e os EUA, com armazém em Orlando.", area: i % 2 ? "Contabilidade" : "Logística", city: i % 2 ? "Miami" : "Orlando", state: "FL", website: "https://example.com", photo_path: null, logo_path: null, banner_path: null, rating: i ? 4.5 : null, reviews: i ? 3 : 0 }));
-const PERFIL = { ...PERFIS[1], bio: "Somos uma empresa de logística.\nAtendemos importadores brasileiros desde 2019.", reviews: [1, 2, 3].map((n) => ({ id: "r" + n, author: "Carlos M.", rating: 6 - n, comment: "Atendimento muito bom " + n, at: "2026-10-0" + n + "T12:00:00Z", reply: n === 1 ? "Obrigado!" : null })) };
+const PERFIL = { phone: "(888) 694-5458", address: "4700 Millenia Blvd. Suite 500", zip: "32839", license: "NMLS #2544747", ...PERFIS[1], bio: "Somos uma empresa de logística.\nAtendemos importadores brasileiros desde 2019.", reviews: [1, 2, 3].map((n) => ({ id: "r" + n, author: "Carlos M.", rating: 6 - n, comment: "Atendimento muito bom " + n, at: "2026-10-0" + n + "T12:00:00Z", reply: n === 1 ? "Obrigado!" : null })) };
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1366, height: 800 } }); const p = await ctx.newPage();
 const enviados = []; let ligada = true;
 await ctx.route("**/rest/v1/rpc/community_on", (r) => r.fulfill({ json: ligada }));
@@ -36,6 +36,9 @@ try {
   await p.fill("#cm-q", "Acme Logistics 2"); await p.click(".cm-card"); await p.waitForSelector(".cm-perfil #cm-fc");
   const pf = await p.textContent(".cm-perfil");
   ok(pf.includes("Acme Logistics 2") && pf.includes("Somos uma empresa de logística.") && pf.includes("Site") && !/@/.test(pf) && /[?&]p=/.test(p.url()) && await p.locator(".cm-banner").count() === 1, "clicar no card abre o perfil: banner, nome, dados, bio, contato e avaliações, sem e-mail");
+  const dados = await p.evaluate(() => ({ t: (document.querySelector(".cm-dados") || {}).innerText || "", tel: (document.querySelector('.cm-dados a[href^="tel:"]') || { getAttribute() {} }).getAttribute("href"), antes: !!document.querySelector(".cm-dados + h3") }));
+  ok(/Telefone\s*\(888\) 694-5458/i.test(dados.t) && /Endereço\s*4700 Millenia Blvd\. Suite 500, [A-Za-z ]+, FL 32839/i.test(dados.t) && /Licença ou registro\s*NMLS #2544747/i.test(dados.t) && dados.tel === "tel:8886945458" && dados.antes, "perfil aberto: telefone clicável, endereço e licença em lugar fixo, acima do Sobre (" + dados.t.replace(/\n/g, " ") + ")");
+  await p.screenshot({ path: OUT + "/comunidade-perfil.png" });
   await p.screenshot({ path: OUT + "/comunidade-perfil.png" });
   await p.click('#cm-fc button[type="submit"]'); ok((await p.textContent("#cm-cmsg")).includes("Preencha"), "contato vazio é recusado");
   await p.fill("#cm-cn", "Maria Teste"); await p.fill("#cm-ce", "maria@example.com"); await p.fill("#cm-cm", "Olá, gostaria de um orçamento de frete.");

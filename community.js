@@ -74,7 +74,7 @@
     var nome = p.display_name || '', rv = p.reviews || [], rp = 0, RPP = 2;
     veu.hidden = false;
     veu.innerHTML = '<div class="cm-perfil" role="dialog" aria-modal="true" aria-labelledby="cm-nome"><button class="cm-fechar" type="button" aria-label="' + esc(T('close')) + '">×</button>' +
-      '<div>' + C.profileHead(p, L) + '</div><div class="cm-perfil__corpo"><div><h3 class="portal-h2" style="margin-top:0">' + esc(T('about')) + '</h3><p class="cm-bio">' + esc(p.bio || p.headline || '') + '</p></div>' +
+      '<div>' + C.profileHead(p, L) + '</div><div class="cm-perfil__corpo"><div>' + C.contact(p, L) + '<h3 class="portal-h2" style="margin-top:0">' + esc(T('about')) + '</h3><p class="cm-bio">' + esc(p.bio || p.headline || '') + '</p></div>' +
       '<div class="cm-lado"><div class="cm-abas" role="tablist"><button type="button" role="tab" id="cm-t-c" aria-controls="cm-p-c" aria-selected="true">' + esc(T('tabContact')) + '</button><button type="button" role="tab" id="cm-t-r" aria-controls="cm-p-r" aria-selected="false">' + esc(T('tabReviews')) + ' (' + rv.length + ')</button></div>' +
       '<div id="cm-p-c" role="tabpanel" aria-labelledby="cm-t-c"><form class="cm-form" id="cm-fc" novalidate><p class="cm-nota" style="margin:0">' + esc(t('c_hint', { n: nome })) + '</p>' +
         '<label>' + esc(T('c_name')) + '<input id="cm-cn" type="text" autocomplete="name" maxlength="100" required></label><label>' + esc(T('c_email')) + '<input id="cm-ce" type="email" autocomplete="email" maxlength="200" required></label>' +

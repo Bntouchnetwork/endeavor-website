@@ -2031,3 +2031,8 @@ table.data.hb-tab tr.hb-oculta td { opacity: .6; }
 .lo-rej { flex-basis: 100%; }
 .lo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 .75rem; } .lo-grid .field { margin-bottom: .6rem; } .lo-grid label { display: grid; gap: .25rem; } .lo-wide { grid-column: 1 / -1; }
 .lo-cfg { display: grid; gap: 0 2rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-bottom: 1rem; }
+/* Perfil na Comunidade: cidade, estado e CEP numa linha só, para a tela continuar sem rolagem */
+.pf-g3 { grid-template-columns: minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1.3fr) !important; }
+.pf-grid .pf-col .field { margin-bottom: .35rem; } .pf-grid .pf-col label { font-size: .88rem; margin-bottom: .15rem; }
+.pf-grid input[type="text"], .pf-grid select { min-height: 2.35rem; }
+.pf-grid #pf-bio { min-height: 0; height: 4.6rem; }

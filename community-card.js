@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var TX = {
-    en: { company: 'Company', professional: 'Professional', reviews: '{n} reviews', review1: '1 review', noReviews: 'No reviews yet', view: 'View profile', site: 'Website', stars: '{n} out of 5 stars' },
-    pt: { company: 'Empresa', professional: 'Profissional', reviews: '{n} avaliações', review1: '1 avaliação', noReviews: 'Ainda sem avaliações', view: 'Ver perfil', site: 'Site', stars: '{n} de 5 estrelas' },
-    es: { company: 'Empresa', professional: 'Profesional', reviews: '{n} reseñas', review1: '1 reseña', noReviews: 'Aún sin reseñas', view: 'Ver perfil', site: 'Sitio web', stars: '{n} de 5 estrellas' }
+    en: { company: 'Company', professional: 'Professional', reviews: '{n} reviews', review1: '1 review', noReviews: 'No reviews yet', view: 'View profile', site: 'Website', stars: '{n} out of 5 stars', phone: 'Phone', address: 'Address', license: 'License or registration' },
+    pt: { company: 'Empresa', professional: 'Profissional', reviews: '{n} avaliações', review1: '1 avaliação', noReviews: 'Ainda sem avaliações', view: 'Ver perfil', site: 'Site', stars: '{n} de 5 estrelas', phone: 'Telefone', address: 'Endereço', license: 'Licença ou registro' },
+    es: { company: 'Empresa', professional: 'Profesional', reviews: '{n} reseñas', review1: '1 reseña', noReviews: 'Aún sin reseñas', view: 'Ver perfil', site: 'Sitio web', stars: '{n} de 5 estrellas', phone: 'Teléfono', address: 'Dirección', license: 'Licencia o registro' }
   };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tx(l, k, v) { var s = (TX[l] || TX.en)[k]; Object.keys(v || {}).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
@@ -44,5 +44,15 @@
       '<p class="cm-perfil__aval">' + rating(l, p) + (s ? ' · <a href="' + esc(s) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(tx(l, 'site')) + '</a>' : '') + '</p></div>' +
       (foto ? '<img class="cm-perfil__foto" src="' + esc(foto) + '" alt="">' : '') + '</div>';
   }
-  window.ECommunity = { card: card, profileHead: profileHead, stars: stars, img: img, esc: esc, site: site };
+  // dados de contato do perfil, sempre no mesmo lugar e na mesma ordem: telefone (clicável), endereço e licença. Campo vazio não aparece.
+  function contact(p, l) {
+    var tel = String(p.phone || '').trim(), num = tel.replace(/[^\d+]/g, ''), cidade = [p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    var end = p.address ? [p.address, cidade].filter(Boolean).join(', ') : '';
+    var li = [];
+    if (tel) li.push('<div><dt>' + esc(tx(l, 'phone')) + '</dt><dd>' + (num.replace(/\D/g, '').length >= 7 ? '<a href="tel:' + esc(num) + '">' + esc(tel) + '</a>' : esc(tel)) + '</dd></div>');
+    if (end) li.push('<div><dt>' + esc(tx(l, 'address')) + '</dt><dd>' + esc(end) + '</dd></div>');
+    if (p.license) li.push('<div><dt>' + esc(tx(l, 'license')) + '</dt><dd>' + esc(p.license) + '</dd></div>');
+    return li.length ? '<dl class="cm-dados">' + li.join('') + '</dl>' : '';
+  }
+  window.ECommunity = { card: card, profileHead: profileHead, contact: contact, stars: stars, img: img, esc: esc, site: site };
 })();
