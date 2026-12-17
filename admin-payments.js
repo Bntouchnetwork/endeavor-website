@@ -227,24 +227,39 @@
       '<div class="field"><label for="pf-email">E-mail (login do parceiro)</label><input id="pf-email" type="email" required value="' + esc(p.email || '') + '"' + (edit && p.user_id ? ' readonly' : '') + '></div>' +
       '<div class="portal-grid2"><div class="field"><label for="pf-company">Empresa</label><input id="pf-company" maxlength="200" value="' + esc(p.company || '') + '"></div><div class="field"><label for="pf-phone">Telefone</label><input id="pf-phone" maxlength="50" value="' + esc(p.phone || '') + '"></div>' +
       '<div class="field"><label for="pf-type">Tipo</label><select id="pf-type">' + Object.keys(TYPE).map(function (k) { return '<option value="' + k + '"' + (p.partner_type === k ? ' selected' : '') + '>' + TYPE[k] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="field"><label for="pf-pct">Comissão padrão (%)</label><input id="pf-pct" type="number" min="0" max="100" step="0.5" value="' + (p.default_share_pct == null ? '' : esc(String(+p.default_share_pct))) + '"' + (p.program_status === 'pending' ? ' placeholder="A definir na aprovação"' : '') + '></div>' +
+      '<div class="field"><label for="pf-pct">Comissão na abertura (%)</label><input id="pf-pct" type="number" min="0" max="100" step="0.5" value="' + (p.default_share_pct == null ? '' : esc(String(+p.default_share_pct))) + '"' + (p.program_status === 'pending' ? ' placeholder="A definir na aprovação"' : '') + '></div>' +
+      '<div class="field"><label for="pf-mpct">Comissão na mensalidade (%)</label><input id="pf-mpct" type="number" min="0" max="100" step="0.5" value="' + esc(String(p.monthly_pct == null ? 10 : +p.monthly_pct)) + '"></div>' +
+      '<div class="field"><label for="pf-level">Nível</label><select id="pf-level"><option value="partner">Partner</option><option value="master"' + (p.is_master ? ' selected' : '') + '>Master Partner</option></select></div>' +
+      '<div class="field" id="pf-master-f"><label for="pf-master">Master deste parceiro</label><select id="pf-master"><option value="">Sem master</option></select></div>' +
+      '<div class="field" id="pf-mspct-f"><label for="pf-mspct">Comissão de master (%)</label><input id="pf-mspct" type="number" min="0" max="100" step="0.5" value="' + esc(String(p.master_pct == null ? 5 : +p.master_pct)) + '"></div>' +
       '<div class="field"><label for="pf-lang">Idioma</label><select id="pf-lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>' +
       (edit ? '<div class="field"><label for="pf-status">Status</label><select id="pf-status">' + Object.keys(PSTATUS).map(function (k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + PSTATUS[k] + '</option>'; }).join('') + '</select></div>' : '') + '</div>' +
       '<div class="field"><label for="pf-notes">Notas internas (o parceiro não vê)</label><textarea id="pf-notes" rows="3" maxlength="5000">' + esc(p.notes || '') + '</textarea></div>' +
       (edit ? '' : '<p class="portal-muted" style="font-size:.88rem">O parceiro recebe por e-mail o passo a passo para criar a senha e ativar o código do Google Authenticator.</p>') +
       '<div class="portal-alert" id="pf-msg" role="alert"></div><button class="btn btn--navy" type="submit">' + (edit ? 'Salvar' : 'Criar e enviar convite') + '</button></form>');
     ctx.$('#pf-lang', o).value = p.language || 'pt';
+    // Master Partner: um nível só. Quem é master não tem master; a lista traz só quem é master.
+    var nivel = function () { var m = ctx.$('#pf-level', o).value === 'master'; ctx.$('#pf-master-f', o).hidden = m; ctx.$('#pf-mspct-f', o).hidden = !m; };
+    ctx.$('#pf-level', o).onchange = nivel; nivel();
+    ctx.sb.from('partners').select('id, name, company').eq('is_master', true).order('name').then(function (r) {
+      var sel = ctx.$('#pf-master', o); if (!sel) return;
+      (r.data || []).filter(function (m) { return m.id !== p.id; }).forEach(function (m) { var op = document.createElement('option'); op.value = m.id; op.textContent = m.name + (m.company ? ' · ' + m.company : ''); sel.appendChild(op); });
+      sel.value = p.master_id || '';
+    });
     ctx.$('#pf', o).onsubmit = async function (e) {
       e.preventDefault();
       var v = function (id) { return ctx.$('#' + id, o).value.trim(); };
       var row = { name: v('pf-name'), email: v('pf-email').toLowerCase(), company: v('pf-company') || null, phone: v('pf-phone') || null, partner_type: v('pf-type'), default_share_pct: v('pf-pct') === '' && p.program_status === 'pending' ? null : Number(v('pf-pct')), language: v('pf-lang'), notes: v('pf-notes') || null };
       if (edit) row.status = v('pf-status');
+      row.is_master = v('pf-level') === 'master'; row.master_id = row.is_master ? null : (v('pf-master') || null);
+      row.monthly_pct = Number(v('pf-mpct') || 0); row.master_pct = Number(v('pf-mspct') || 0);
+      if (!(row.monthly_pct >= 0 && row.monthly_pct <= 100) || !(row.master_pct >= 0 && row.master_pct <= 100)) return ctx.msg(ctx.$('#pf-msg', o), 'Comissão entre 0 e 100%.', 'error');
       if (row.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return ctx.msg(ctx.$('#pf-msg', o), 'Informe nome e e-mail válidos.', 'error');
       if (row.default_share_pct !== null && !(row.default_share_pct >= 0 && row.default_share_pct <= 100)) return ctx.msg(ctx.$('#pf-msg', o), 'Comissão entre 0 e 100%.', 'error');
       var form = this, btn = form.querySelector('button[type=submit]'), m = ctx.$('#pf-msg', o), label = btn.textContent;
       btn.disabled = true; btn.textContent = edit ? 'Salvando…' : 'Enviando convite…';
       var r = edit ? await ctx.sb.from('partners').update(row).eq('id', p.id) : await ctx.sb.from('partners').insert(row).select('id').single();
-      if (r.error) { btn.disabled = false; btn.textContent = label; return ctx.msg(m, /duplicate|unique/i.test(r.error.message) ? 'Já existe um parceiro com este e-mail.' : ctx.errText(r.error), 'error'); }
+      if (r.error) { btn.disabled = false; btn.textContent = label; return ctx.msg(m, /master_cannot_have_master|master_invalid/.test(r.error.message) ? 'Só um nível: quem tem master não pode ser master, e o master escolhido precisa ser um Master Partner sem master.' : /duplicate|unique/i.test(r.error.message) ? 'Já existe um parceiro com este e-mail.' : ctx.errText(r.error), 'error'); }
       if (edit) { ctx.closeOverlay(); ctx.route(); return; }
       var ok = await sendInvite(ctx, Object.assign({ id: r.data.id }, row));
       if (p.lead_id) await ctx.sb.from('leads').update({ kind: 'partner', status: 'partner', partner_id: r.data.id }).eq('id', p.lead_id);
@@ -265,12 +280,14 @@
     var esc = ctx.esc, sb = ctx.sb;
     var p = await ctx.q(sb.from('partners').select('*').eq('id', id).single());
     var tab = param('tab') || 'indicacoes';
-    var tabs = [['indicacoes', 'Indicações'], ['comissoes', 'Comissões'], ['stripe', 'Stripe'], ['contrato', 'Contrato'], ['dados', 'Dados']];
+    var tabs = [['indicacoes', 'Indicações'], ['comissoes', 'Comissões']].concat(p.is_master ? [['rede', 'Parceiros dele']] : []).concat([['stripe', 'Stripe'], ['contrato', 'Contrato'], ['dados', 'Dados']]);
+    var mestre = p.master_id ? (await sb.from('partners').select('id, name').eq('id', p.master_id).maybeSingle()).data : null;
     if (p.program_status === 'pending' && !param('tab')) tab = 'contrato';
     view.innerHTML = '<p><a href="#/parceiros">← Parceiros</a></p>' + head(esc, p.name, [TYPE[p.partner_type], p.company, p.email].filter(Boolean).join(' · '),
       '<div class="portal-btn-row row-actions--head">' + rowActions(esc, p).replace(/<button[^>]*data-act="open"[^>]*>Abrir<\/button>/, '') + '</div>') +
       (param('invite') === 'erro' ? '<div class="portal-alert portal-alert--error" style="display:block">O parceiro foi criado, mas o e-mail de convite não saiu. Use "Reenviar convite".</div>' : '') +
-      '<p style="display:flex;gap:.5rem;flex-wrap:wrap">' + pBadge(p) + stripeOf(p) + '<span class="badge badge--new">Comissão ' + esc(pctOf(p)) + '</span>' + (p.contract_status !== 'none' ? '<span class="badge badge--' + (p.contract_status === 'signed' ? 'client' : 'contacted') + '">Contrato: ' + CTS[p.contract_status] + '</span>' : '') + '</p>' +
+      '<p style="display:flex;gap:.5rem;flex-wrap:wrap">' + pBadge(p) + stripeOf(p) + '<span class="badge badge--new">Comissão ' + esc(pctOf(p)) + '</span><span class="badge badge--new">Mensalidade ' + esc(String(+p.monthly_pct)) + '% · 12 meses</span>' +
+      (p.is_master ? '<span class="badge badge--client">Master Partner · ' + esc(String(+p.master_pct)) + '%</span>' : '') + (mestre ? '<a class="badge badge--contacted" href="#/parceiros?id=' + mestre.id + '&tab=rede">Master: ' + esc(mestre.name) + '</a>' : '') + (p.contract_status !== 'none' ? '<span class="badge badge--' + (p.contract_status === 'signed' ? 'client' : 'contacted') + '">Contrato: ' + CTS[p.contract_status] + '</span>' : '') + '</p>' +
       '<nav class="subtabs" aria-label="Seções">' + tabs.map(function (t) { return '<a href="#/parceiros?id=' + id + '&tab=' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav><div id="pd-body"></div>';
     var counts = await Promise.all([sb.from('referrals').select('id', { count: 'exact', head: true }).eq('partner_id', id), sb.from('invoices').select('id', { count: 'exact', head: true }).eq('partner_id', id)]);
     view.querySelectorAll('.row-actions--head [data-act]').forEach(function (b) {
@@ -279,6 +296,7 @@
     var body = ctx.$('#pd-body');
     if (tab === 'indicacoes') return tabReferrals(body, ctx, p);
     if (tab === 'comissoes') return tabCommissions(body, ctx, p);
+    if (tab === 'rede' && p.is_master) return tabNetwork(body, ctx, p);
     if (tab === 'stripe') return tabStripe(body, ctx, p);
     if (tab === 'contrato') return tabContract(body, ctx, p);
     body.innerHTML = '<section class="portal-card"><dl class="kv"><dt>E-mail</dt><dd>' + esc(p.email) + '</dd>' + (p.email2 ? '<dt>Segundo e-mail</dt><dd>' + esc(p.email2) + '</dd>' : '') + (p.closure_requested_at ? '<dt>Encerramento</dt><dd>' + (p.closed_at ? 'Conta encerrada em ' + esc(ctx.fmtDT(p.closed_at)) + '. Contrato e histórico de pagamentos guardados.' : 'Pedido em ' + esc(ctx.fmtDT(p.closure_requested_at)) + '. Sem novas indicações; fecha sozinha depois do último repasse.') + '</dd>' : '') + '<dt>Telefone</dt><dd>' + esc(p.phone || '—') + '</dd><dt>Empresa</dt><dd>' + esc(p.company || '—') + '</dd><dt>Idioma</dt><dd>' + esc(p.language) + '</dd>' +
@@ -363,11 +381,58 @@
     };
   }
 
+  var EK = { opening: 'Abertura (loja)', master_opening: 'Master · abertura', monthly: 'Mensalidade' }, ES = { pending: 'A pagar', paid: 'Paga', void: 'Anulada' };
+  var usd = function (c, cur) { return (c / 100).toLocaleString('en-US', { style: 'currency', currency: (cur || 'usd').toUpperCase() }); };
+  var tabelaFixa = function (cols, vazio) { return window.AdminHub ? AdminHub.tabela(cols, vazio) : '<section class="portal-card"><div class="table-wrap"><table class="data"><thead><tr>' + cols.map(function (c) { return '<th' + (c[1] ? ' class="num"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody></tbody></table></div><p class="portal-muted hb-vazio" hidden>' + vazio + '</p><nav class="sv-pager" data-pg hidden></nav></section>'; };
+  var encher = function (box, linhas) { box.querySelector('.hb-vazio').hidden = !!linhas.length; box.querySelector('.table-wrap').hidden = !linhas.length; if (!linhas.length) return; if (window.AdminHub) AdminHub.paginas(box, linhas, 52); else box.querySelector('tbody').innerHTML = linhas.join(''); };
   async function tabCommissions(body, ctx, p) {
-    var esc = ctx.esc;
-    var rows = await ctx.q(ctx.sb.from('invoices').select('*, clients(name), partners(name, stripe_transfers_active, payout_method)').eq('partner_id', p.id).neq('status', 'draft').order('created_at', { ascending: false }));
-    body.innerHTML = rows.length ? invoiceTable(ctx, rows, true) : '<div class="empty-state portal-card"><strong>Nenhuma fatura com este parceiro</strong><p>Ao criar uma fatura em Pagamentos, selecione o parceiro para registrar a comissão.</p></div>';
-    wireInvoiceActions(body, ctx, rows);
+    var esc = ctx.esc, ver = param('ver') === 'faturas' ? 'faturas' : param('ver') === 'registradas' ? 'registradas' : null;
+    var res = await Promise.all([ctx.q(ctx.sb.from('invoices').select('*, clients(name), partners(name, stripe_transfers_active, payout_method)').eq('partner_id', p.id).neq('status', 'draft').order('created_at', { ascending: false })),
+      ctx.q(ctx.sb.from('partner_earnings').select('*, clients(name), origem:partners!partner_earnings_source_partner_id_fkey(name)').eq('partner_id', p.id).order('created_at', { ascending: false }).limit(500))]);
+    var rows = res[0], ganhos = res[1]; if (!ver) ver = rows.length || !ganhos.length ? 'faturas' : 'registradas';
+    var aPagar = ganhos.filter(function (g) { return g.status === 'pending'; }).reduce(function (t, g) { return t + g.amount_cents; }, 0);
+    body.innerHTML = '<div class="toolbar" style="align-items:center;gap:.75rem;flex-wrap:wrap"><nav class="subtabs" aria-label="Tipo de comissão" style="margin:0"><a href="#/parceiros?id=' + p.id + '&tab=comissoes&ver=faturas"' + (ver === 'faturas' ? ' aria-current="page"' : '') + '>Faturas com este parceiro (' + rows.length + ')</a>' +
+      '<a href="#/parceiros?id=' + p.id + '&tab=comissoes&ver=registradas"' + (ver === 'registradas' ? ' aria-current="page"' : '') + '>Loja, master e mensalidade (' + ganhos.length + ')</a></nav>' +
+      (ver === 'registradas' ? '<span class="portal-muted">A pagar: <strong id="pe-apagar">' + esc(usd(aPagar)) + '</strong></span>' : '') + '</div><div class="portal-alert" id="pe-m" role="status"></div><div id="pe-box"></div>';
+    var box = ctx.$('#pe-box', body);
+    if (ver === 'faturas') {
+      box.innerHTML = rows.length ? invoiceTable(ctx, rows, true) : '<div class="empty-state portal-card"><strong>Nenhuma fatura com este parceiro</strong><p>Ao criar uma fatura em Pagamentos, selecione o parceiro para registrar a comissão.</p></div>';
+      return wireInvoiceActions(box, ctx, rows);
+    }
+    box.innerHTML = tabelaFixa([['Data'], ['Tipo'], ['Origem'], ['Base', 1], ['%', 1], ['Comissão', 1], ['Situação'], ['Ações']], 'Nenhuma comissão registrada. Elas entram sozinhas quando o cliente indicado paga a abertura pela loja ou a mensalidade, e quando um parceiro deste master fecha uma abertura.');
+    var b = function (act, id, label) { return '<button type="button" class="btn btn--ghost btn--xs" data-pe="' + act + '" data-i="' + id + '">' + label + '</button>'; };
+    encher(box, ganhos.map(function (g) {
+      return '<tr><td>' + esc(ctx.fmtDate ? ctx.fmtDate(g.created_at) : String(g.created_at).slice(0, 10)) + '</td><td>' + EK[g.kind] + '</td><td>' + esc(g.kind === 'master_opening' ? 'Parceiro: ' + ((g.origem && g.origem.name) || '—') : ((g.clients && g.clients.name) || '—')) + '</td>' +
+        '<td class="num">' + esc(usd(g.base_cents, g.currency)) + '</td><td class="num">' + esc(String(+g.pct)) + '%</td><td class="num"><strong>' + esc(usd(g.amount_cents, g.currency)) + '</strong></td>' +
+        '<td><span class="badge badge--' + (g.status === 'paid' ? 'client' : g.status === 'void' ? 'lost' : 'contacted') + '">' + ES[g.status] + '</span></td>' +
+        '<td><div class="row-actions">' + (g.status === 'pending' ? b('paid', g.id, 'Marcar como paga') + b('void', g.id, 'Anular') : g.status === 'paid' ? b('pending', g.id, 'Desfazer') : b('pending', g.id, 'Reabrir')) + '</div></td></tr>';
+    }));
+    var ligar = function () { box.querySelectorAll('[data-pe]').forEach(function (x) { x.onclick = async function () {
+      var st = x.dataset.pe; x.disabled = true;
+      var me = (await ctx.sb.auth.getUser()).data.user;
+      var r = await ctx.sb.from('partner_earnings').update({ status: st, paid_at: st === 'paid' ? new Date().toISOString() : null, paid_by: st === 'paid' ? (me && me.email) || null : null }).eq('id', x.dataset.i);
+      if (r.error) { x.disabled = false; return ctx.msg(ctx.$('#pe-m', body), ctx.errText(r.error), 'error'); }
+      ctx.route();
+    }; }); };
+    box.onpagina = ligar; ligar();
+  }
+  // Master Partner: os parceiros dele, o link de convite e quanto o master ganhou com cada um
+  async function tabNetwork(body, ctx, p) {
+    var esc = ctx.esc, sb = ctx.sb, link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'partners.html?m=' + (p.invite_code || '');
+    var subs = await ctx.q(sb.from('partners').select('id, name, company, status, program_status, created_at').eq('master_id', p.id).order('name'));
+    var ids = subs.map(function (x) { return x.id; }), mes = new Date(); mes = new Date(mes.getFullYear(), mes.getMonth(), 1).toISOString();
+    var refs = ids.length ? await ctx.q(sb.from('referrals').select('partner_id, status, created_at').in('partner_id', ids)) : [];
+    var gan = await ctx.q(sb.from('partner_earnings').select('source_partner_id, amount_cents, status').eq('partner_id', p.id).eq('kind', 'master_opening').neq('status', 'void'));
+    body.innerHTML = '<div class="toolbar" style="align-items:center;gap:.6rem;flex-wrap:wrap"><span class="portal-muted">Link de convite do master:</span><code id="rd-link" style="user-select:all">' + esc(link) + '</code><button class="btn btn--ghost btn--xs" type="button" id="rd-cp">Copiar</button>' +
+      '<span class="portal-muted" id="rd-m" role="status"></span></div><div id="rd-box">' + tabelaFixa([['Parceiro'], ['Situação'], ['Indicações no mês', 1], ['Em andamento', 1], ['Concluídas', 1], ['Comissão do master', 1], ['']], 'Este master ainda não tem parceiros. Quem se cadastra pelo link de convite dele entra aqui; você também pode ligar um parceiro a ele em Editar.') + '</div>';
+    ctx.$('#rd-cp', body).onclick = async function () { try { await navigator.clipboard.writeText(link); ctx.$('#rd-m', body).textContent = 'Copiado.'; } catch (e) { ctx.$('#rd-m', body).textContent = 'Selecione o endereço e copie.'; } };
+    encher(ctx.$('#rd-box', body), subs.map(function (x) {
+      var r = refs.filter(function (y) { return y.partner_id === x.id; });
+      var c = gan.filter(function (g) { return g.source_partner_id === x.id; }).reduce(function (t, g) { return t + g.amount_cents; }, 0);
+      return '<tr><td><strong>' + esc(x.name) + '</strong>' + (x.company ? ' <span class="portal-muted">· ' + esc(x.company) + '</span>' : '') + '</td><td>' + pBadge(x) + '</td><td class="num">' + r.filter(function (y) { return y.created_at >= mes; }).length + '</td>' +
+        '<td class="num">' + r.filter(function (y) { return y.status !== 'completed' && y.status !== 'lost'; }).length + '</td><td class="num">' + r.filter(function (y) { return y.status === 'completed'; }).length + '</td><td class="num">' + esc(usd(c)) + '</td>' +
+        '<td><a class="btn btn--ghost btn--xs" href="#/parceiros?id=' + x.id + '">Abrir</a></td></tr>';
+    }));
   }
 
   async function tabStripe(body, ctx, p) {

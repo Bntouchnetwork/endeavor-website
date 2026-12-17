@@ -27,7 +27,7 @@
       f_privacy: 'Do not include SSN, ITIN, passport, bank or card numbers. We collect documents directly from the client through the secure portal.',
       f_submit: 'Send referral', f_sent: 'Referral sent. Endeavor will contact the client.', e_name: 'Enter the client\'s name and a valid email.', e_consent: 'Confirm that the client agreed to be contacted.', e_rate: 'Daily limit of referrals reached. Try again tomorrow.',
       c_lead: 'Commissions on invoices paid by the clients you referred. Your share is sent automatically to your Stripe account when the client pays.',
-      c_date: 'Date', c_inv: 'Invoice', c_client: 'Client', c_total: 'Invoice total', c_share: 'Your share', c_status: 'Invoice', c_payout: 'Payout', c_none: 'No commissions yet.',
+      c_date: 'Date', c_inv: 'Invoice', c_client: 'Client', c_total: 'Invoice total', c_share: 'Your share', c_status: 'Invoice', c_payout: 'Payout', c_none: 'No commissions yet.', m_nav: 'My partners', m_lead: 'Your partners, their referrals and your Master commission. Their clients\' names and documents are not shown.', m_link: 'Your invite link', m_linkTxt: 'Sign-ups through it are linked to you.', m_copy: 'Copy', m_copied: 'Copied.', m_k_partners: 'Partners', m_k_month: 'Referrals this month', m_k_due: 'Master: to receive', m_k_paid: 'Master: received', m_partner: 'Partner', m_month: 'This month', m_open: 'In progress', m_done: 'Completed', m_comm: 'Your commission', m_stages: 'Stages', m_none: 'No partners yet. Share your invite link.', m_noRefs: 'No referrals yet.', m_date: 'Date', m_service: 'Service', m_stage: 'Stage', m_pending: 'Awaiting approval', m_prev: 'Previous page', m_next: 'Next page', ek_opening: 'Formation (store)', ek_master_opening: 'Master · formation', ek_monthly: 'Monthly fee', es_pending: 'To receive', es_paid: 'Paid', es_void: 'Voided', m_from: 'Partner: {n}',
       is_open: 'Awaiting payment', is_paid: 'Paid', is_void: 'Canceled', is_uncollectible: 'Uncollectible',
       ts_none: '—', ts_scheduled: 'Automatic on payment', ts_pending: 'Pending (connect Stripe)', ts_paid: 'Sent to Stripe', ts_failed: 'Failed', ts_reversed: 'Reversed',
       p_lead: 'Connect your own Stripe account to receive your commissions automatically. Endeavor never sees your bank details: you enter them directly with Stripe.',
@@ -58,7 +58,7 @@
       f_privacy: 'Não inclua SSN, ITIN, passaporte, dados bancários ou de cartão. Os documentos são coletados direto com o cliente pelo portal seguro.',
       f_submit: 'Enviar indicação', f_sent: 'Indicação enviada. A Endeavor vai entrar em contato com o cliente.', e_name: 'Informe o nome do cliente e um e-mail válido.', e_consent: 'Confirme que o cliente autorizou o contato.', e_rate: 'Limite diário de indicações atingido. Tente amanhã.',
       c_lead: 'Comissões sobre faturas pagas pelos clientes que você indicou. A sua parte vai automaticamente para a sua conta Stripe quando o cliente paga.',
-      c_date: 'Data', c_inv: 'Fatura', c_client: 'Cliente', c_total: 'Total da fatura', c_share: 'Sua parte', c_status: 'Fatura', c_payout: 'Repasse', c_none: 'Nenhuma comissão ainda.',
+      c_date: 'Data', c_inv: 'Fatura', c_client: 'Cliente', c_total: 'Total da fatura', c_share: 'Sua parte', c_status: 'Fatura', c_payout: 'Repasse', c_none: 'Nenhuma comissão ainda.', m_nav: 'Meus parceiros', m_lead: 'Seus parceiros, as indicações deles e a sua comissão de Master. Nome e documentos dos clientes deles não aparecem.', m_link: 'Seu link de convite', m_linkTxt: 'Quem se cadastra por ele fica ligado a você.', m_copy: 'Copiar', m_copied: 'Copiado.', m_k_partners: 'Parceiros', m_k_month: 'Indicações no mês', m_k_due: 'Master: a receber', m_k_paid: 'Master: recebido', m_partner: 'Parceiro', m_month: 'No mês', m_open: 'Em andamento', m_done: 'Concluídas', m_comm: 'Sua comissão', m_stages: 'Etapas', m_none: 'Nenhum parceiro ainda. Compartilhe o seu link de convite.', m_noRefs: 'Nenhuma indicação ainda.', m_date: 'Data', m_service: 'Serviço', m_stage: 'Etapa', m_pending: 'Aguardando aprovação', m_prev: 'Página anterior', m_next: 'Próxima página', ek_opening: 'Abertura (loja)', ek_master_opening: 'Master · abertura', ek_monthly: 'Mensalidade', es_pending: 'A receber', es_paid: 'Paga', es_void: 'Anulada', m_from: 'Parceiro: {n}',
       is_open: 'Aguardando pagamento', is_paid: 'Paga', is_void: 'Cancelada', is_uncollectible: 'Não cobrável',
       ts_none: '—', ts_scheduled: 'Automático no pagamento', ts_pending: 'Pendente (conecte o Stripe)', ts_paid: 'Enviado ao Stripe', ts_failed: 'Falhou', ts_reversed: 'Estornado',
       p_lead: 'Conecte a sua própria conta Stripe para receber as comissões automaticamente. A Endeavor não vê os seus dados bancários: você informa direto no Stripe.',
@@ -89,7 +89,7 @@
       f_privacy: 'No incluya SSN, ITIN, pasaporte, datos bancarios ni de tarjeta. Los documentos se recogen directamente con el cliente en el portal seguro.',
       f_submit: 'Enviar referido', f_sent: 'Referido enviado. Endeavor se comunicará con el cliente.', e_name: 'Ingrese el nombre del cliente y un correo válido.', e_consent: 'Confirme que el cliente autorizó el contacto.', e_rate: 'Se alcanzó el límite diario de referidos. Intente mañana.',
       c_lead: 'Comisiones sobre facturas pagadas por los clientes que usted refirió. Su parte va automáticamente a su cuenta Stripe cuando el cliente paga.',
-      c_date: 'Fecha', c_inv: 'Factura', c_client: 'Cliente', c_total: 'Total de la factura', c_share: 'Su parte', c_status: 'Factura', c_payout: 'Transferencia', c_none: 'Aún no hay comisiones.',
+      c_date: 'Fecha', c_inv: 'Factura', c_client: 'Cliente', c_total: 'Total de la factura', c_share: 'Su parte', c_status: 'Factura', c_payout: 'Transferencia', c_none: 'Aún no hay comisiones.', m_nav: 'Mis socios', m_lead: 'Sus socios, sus referidos y su comisión de Master. El nombre y los documentos de los clientes de ellos no se muestran.', m_link: 'Su enlace de invitación', m_linkTxt: 'Quien se registra por él queda vinculado a usted.', m_copy: 'Copiar', m_copied: 'Copiado.', m_k_partners: 'Socios', m_k_month: 'Referidos del mes', m_k_due: 'Master: por recibir', m_k_paid: 'Master: recibido', m_partner: 'Socio', m_month: 'Este mes', m_open: 'En curso', m_done: 'Completados', m_comm: 'Su comisión', m_stages: 'Etapas', m_none: 'Aún no hay socios. Comparta su enlace de invitación.', m_noRefs: 'Aún no hay referidos.', m_date: 'Fecha', m_service: 'Servicio', m_stage: 'Etapa', m_pending: 'En espera de aprobación', m_prev: 'Página anterior', m_next: 'Página siguiente', ek_opening: 'Apertura (tienda)', ek_master_opening: 'Master · apertura', ek_monthly: 'Mensualidad', es_pending: 'Por recibir', es_paid: 'Pagada', es_void: 'Anulada', m_from: 'Socio: {n}',
       is_open: 'Esperando pago', is_paid: 'Pagada', is_void: 'Anulada', is_uncollectible: 'Incobrable',
       ts_none: '—', ts_scheduled: 'Automática al pagar', ts_pending: 'Pendiente (conecte Stripe)', ts_paid: 'Enviada a Stripe', ts_failed: 'Falló', ts_reversed: 'Revertida',
       p_lead: 'Conecte su propia cuenta Stripe para recibir sus comisiones automáticamente. Endeavor no ve sus datos bancarios: usted los ingresa directamente en Stripe.',
@@ -404,16 +404,77 @@
 
       /* ---------- commissions ---------- */
       async function vComm(view) {
-        var rows = (await sb.rpc('partner_commissions')).data || [];
-        var paid = rows.filter(function (c) { return c.transfer_status === 'paid'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0);
-        var due = rows.filter(function (c) { return c.status !== 'void' && c.status !== 'uncollectible' && c.transfer_status !== 'paid' && c.transfer_status !== 'reversed'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0);
+        var rows = (await sb.rpc('partner_commissions')).data || [], gan = await ganhos();
+        var paid = rows.filter(function (c) { return c.transfer_status === 'paid'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0) + gan.filter(function (g) { return g.status === 'paid'; }).reduce(function (s, g) { return s + g.amount_cents; }, 0);
+        var due = rows.filter(function (c) { return c.status !== 'void' && c.status !== 'uncollectible' && c.transfer_status !== 'paid' && c.transfer_status !== 'reversed'; }).reduce(function (s, c) { return s + c.partner_amount_cents; }, 0) + gan.filter(function (g) { return g.status === 'pending'; }).reduce(function (s, g) { return s + g.amount_cents; }, 0);
+        var extra = gan.map(function (g) {
+          return '<tr><td>' + esc(C.fmtDate(g.created_at)) + '</td><td>' + esc(g.kind === 'master_opening' ? t('m_from').replace('{n}', g.source_partner || '—') : (g.client_label || '—')) + '</td><td>' + esc(t('ek_' + g.kind)) + '</td><td class="num">' + esc(money(g.base_cents, g.currency)) + '</td>' +
+            '<td class="num"><strong>' + esc(money(g.amount_cents, g.currency)) + '</strong> <span class="portal-muted">(' + esc(String(+g.pct)) + '%)</span></td><td>—</td><td>' + esc(t('es_' + g.status)) + '</td></tr>';
+        }).join('');
         view.innerHTML = C.head(t('r_nav_comm'), t('c_lead')) + '<div class="kpis" style="margin-bottom:1.25rem">' + C.kpi(t('k_earned'), money(paid), true) + C.kpi(t('k_due'), money(due), true) + '</div>' +
-          '<section class="portal-card">' + (rows.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('c_date') + '</th><th>' + t('c_client') + '</th><th>' + t('c_inv') + '</th><th class="num">' + t('c_total') + '</th><th class="num">' + t('c_share') + '</th><th>' + t('c_status') + '</th><th>' + t('c_payout') + '</th></tr></thead><tbody>' +
+          '<section class="portal-card">' + (rows.length || gan.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('c_date') + '</th><th>' + t('c_client') + '</th><th>' + t('c_inv') + '</th><th class="num">' + t('c_total') + '</th><th class="num">' + t('c_share') + '</th><th>' + t('c_status') + '</th><th>' + t('c_payout') + '</th></tr></thead><tbody>' +
             rows.map(function (c) {
               return '<tr><td>' + esc(C.fmtDate(c.created_at)) + '</td><td>' + esc(c.client_label) + '</td><td>' + esc(c.number || '—') + '</td><td class="num">' + esc(money(c.total_cents, c.currency)) + '</td>' +
                 '<td class="num"><strong>' + esc(money(c.partner_amount_cents, c.currency)) + '</strong>' + (c.partner_pct != null ? ' <span class="portal-muted">(' + esc(String(+c.partner_pct)) + '%)</span>' : '') + '</td>' +
                 '<td><span class="inv-st inv-st--' + esc(c.status) + '">' + esc(t('is_' + c.status)) + '</span></td><td>' + esc(t('ts_' + c.transfer_status)) + '</td></tr>';
-            }).join('') + '</tbody></table></div>' : '<div class="empty-state"><strong>' + t('c_none') + '</strong></div>') + '</section>';
+            }).join('') + extra + '</tbody></table></div>' : '<div class="empty-state"><strong>' + t('c_none') + '</strong></div>') + '</section>';
+      }
+
+      /* ---------- Master Partner ---------- */
+      // Na visualização do admin ("Entrar como parceiro") a sessão é a do admin: lê direto das tabelas, só leitura.
+      var COMO = /[?&]asp=/.test(location.search);
+      async function ganhos() {
+        if (!COMO) return (await sb.rpc('partner_earnings_list')).data || [];
+        var r = await sb.from('partner_earnings').select('id, created_at, kind, base_cents, pct, amount_cents, currency, status, paid_at, clients(name), origem:partners!partner_earnings_source_partner_id_fkey(name)').eq('partner_id', P.id).order('created_at', { ascending: false }).limit(500);
+        return (r.data || []).map(function (g) { g.client_label = g.kind === 'master_opening' ? null : g.clients && g.clients.name; g.source_partner = g.kind === 'master_opening' ? g.origem && g.origem.name : null; return g; });
+      }
+      async function rede() {
+        if (!COMO) return (await sb.rpc('master_overview')).data || { partners: [] };
+        var subs = (await sb.from('partners').select('id, name, company, status, program_status, created_at').eq('master_id', P.id).order('name')).data || [], ids = subs.map(function (x) { return x.id; });
+        var refs = ids.length ? (await sb.from('referrals').select('partner_id, status, created_at, service').in('partner_id', ids).order('created_at', { ascending: false })).data || [] : [];
+        var g = (await sb.from('partner_earnings').select('source_partner_id, amount_cents, status').eq('partner_id', P.id).eq('kind', 'master_opening')).data || [];
+        var mes = new Date(); mes = new Date(mes.getFullYear(), mes.getMonth(), 1).toISOString(); var soma = function (f) { return g.filter(f).reduce(function (a, x) { return a + x.amount_cents; }, 0); };
+        return { invite_code: P.invite_code, master_pct: P.master_pct, pending_cents: soma(function (x) { return x.status === 'pending'; }), paid_cents: soma(function (x) { return x.status === 'paid'; }),
+          partners: subs.map(function (x) { var r = refs.filter(function (y) { return y.partner_id === x.id; });
+            return { id: x.id, name: x.name, company: x.company, status: x.status, program_status: x.program_status, month: r.filter(function (y) { return y.created_at >= mes; }).length, open: r.filter(function (y) { return y.status !== 'completed' && y.status !== 'lost'; }).length,
+              done: r.filter(function (y) { return y.status === 'completed'; }).length, earned_cents: soma(function (y) { return y.source_partner_id === x.id && y.status !== 'void'; }), referrals: r.slice(0, 30) }; }) };
+      }
+      async function vMaster(view) {
+        if (!P.is_master) { ERoute.set('#/ref-home', true); return C.route(); }
+        var d = await rede(), ps = d.partners || [], link = C.siteUrl('partners.html') + '?m=' + (d.invite_code || '');
+        view.innerHTML = C.head(t('m_nav'), t('m_lead')) +
+          '<div class="kpis" style="margin-bottom:1rem">' + C.kpi(t('m_k_partners'), String(ps.length), true) + C.kpi(t('m_k_month'), String(ps.reduce(function (a, x) { return a + (x.month || 0); }, 0)), true) + C.kpi(t('m_k_due'), money(d.pending_cents || 0), true) + C.kpi(t('m_k_paid'), money(d.paid_cents || 0), true) + '</div>' +
+          '<section class="portal-card" style="margin-bottom:1rem;padding-block:.7rem"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.92rem"><strong>' + t('m_link') + '</strong><code id="ms-link" style="user-select:all;overflow-wrap:anywhere;font-size:.85rem">' + esc(link) + '</code>' +
+          '<button class="btn btn--ghost btn--xs" type="button" id="ms-cp">' + t('m_copy') + '</button><span class="portal-muted" id="ms-m" role="status">' + t('m_linkTxt') + '</span></div></section>' +
+          '<section class="portal-card" id="ms-card" style="padding-block:1rem">' + (ps.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('m_partner') + '</th><th class="num">' + t('m_month') + '</th><th class="num">' + t('m_open') + '</th><th class="num">' + t('m_done') + '</th><th class="num">' + t('m_comm') + '</th><th></th></tr></thead><tbody></tbody></table></div><nav class="sv-pager" id="ms-pg" hidden></nav>'
+            : '<div class="empty-state"><strong>' + t('m_none') + '</strong></div>') + '</section>';
+        C.$('#ms-cp').onclick = async function () { try { await navigator.clipboard.writeText(link); C.$('#ms-m').textContent = t('m_copied'); } catch (e) { var r = document.createRange(); r.selectNodeContents(C.$('#ms-link')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+        if (!ps.length) return;
+        var linhas = ps.map(function (x, i) {
+          return '<tr><td><strong>' + esc(x.name) + '</strong>' + (x.company ? ' <span class="portal-muted">· ' + esc(x.company) + '</span>' : '') + (x.program_status === 'pending' ? ' <span class="badge badge--contacted">' + t('m_pending') + '</span>' : '') + '</td><td class="num">' + (x.month || 0) + '</td><td class="num">' + (x.open || 0) + '</td><td class="num">' + (x.done || 0) + '</td>' +
+            '<td class="num"><strong>' + esc(money(x.earned_cents || 0)) + '</strong></td><td><button class="btn btn--ghost btn--xs" type="button" data-ms="' + i + '">' + t('m_stages') + '</button></td></tr>';
+        });
+        // página fixa: cabem as linhas que a janela comporta, o resto vai para as flechas (no celular mostra tudo)
+        var tb = C.$('#ms-card tbody'), nav = C.$('#ms-pg'), por = 500, pg = 0, fixo = window.innerWidth >= 1000 && window.innerHeight >= 560;
+        var rola = function () { var e = tb.parentElement; while (e && e !== document.body) { var o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return true; e = e.parentElement; } return document.scrollingElement.scrollHeight > window.innerHeight + 1; };
+        var mostra = function () {
+          var n = Math.max(1, Math.ceil(linhas.length / por)); pg = Math.max(0, Math.min(pg, n - 1)); tb.innerHTML = linhas.slice(pg * por, pg * por + por).join('');
+          nav.hidden = n < 2; nav.innerHTML = '<button type="button" class="sv-seta" data-p="-1" aria-label="' + t('m_prev') + '"' + (pg === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (pg + 1) + '/' + n + '</span><button type="button" class="sv-seta" data-p="1" aria-label="' + t('m_next') + '"' + (pg >= n - 1 ? ' disabled' : '') + '>›</button>';
+          nav.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { pg += +b.dataset.p; mostra(); }; });
+          tb.querySelectorAll('[data-ms]').forEach(function (b) { b.onclick = function () { etapas(ps[+b.dataset.ms]); }; });
+        };
+        if (fixo) { tb.innerHTML = linhas[0]; var h = tb.firstElementChild.getBoundingClientRect().height || 52; por = Math.max(2, Math.floor((window.innerHeight - tb.getBoundingClientRect().top - 60) / h)); }
+        mostra();
+        if (fixo) for (var v = 0; v < 12 && por > 2 && rola(); v++) { por--; mostra(); }
+      }
+      // etapas das indicações de um parceiro do master: data, serviço e etapa, sem o nome do cliente
+      function etapas(x) {
+        var rs = (x.referrals || []).slice(0, 12);
+        var o = C.openOverlay('<div class="drawer__head"><h2 class="portal-h2" style="margin:0">' + esc(x.name) + '</h2><button class="close-x" type="button" aria-label="×">×</button></div>' +
+          (rs.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + t('m_date') + '</th><th>' + t('m_service') + '</th><th>' + t('m_stage') + '</th></tr></thead><tbody>' + rs.map(function (r) {
+            return '<tr><td>' + esc(C.fmtDate(r.created_at)) + '</td><td>' + esc(r.service || '—') + '</td><td><span class="badge badge--' + (r.status === 'completed' ? 'client' : r.status === 'lost' ? 'lost' : 'contacted') + '">' + esc(t('st_' + r.status)) + '</span></td></tr>'; }).join('') + '</tbody></table></div>'
+            : '<p class="portal-muted">' + t('m_noRefs') + '</p>'));
+        o.querySelectorAll('.close-x').forEach(function (b) { b.onclick = C.closeOverlay; });
       }
 
       /* ---------- Stripe payouts ---------- */
@@ -582,9 +643,9 @@
       }
 
       return {
-        nav: (P.onboarding_done_at ? [] : [['onboarding', t('o_nav'), 'i-play']]).concat([['ref-home', t('r_nav_home'), 'i-grid'], ['referrals', t('r_nav_refs'), 'i-users'], ['ref-new', t('r_nav_new'), 'i-plus'], ['commissions', t('r_nav_comm'), 'i-chart'], ['payouts', t('r_nav_pay'), 'i-card']]).concat(P.partner_type === 'attorney' && window.EAttorney ? [['ref-agenda', EAttorney.label(L, 'nav'), 'i-cal']] : []).concat(P.onboarding_done_at ? [['onboarding', t('o_nav'), 'i-play']] : []),
+        nav: (P.onboarding_done_at ? [] : [['onboarding', t('o_nav'), 'i-play']]).concat([['ref-home', t('r_nav_home'), 'i-grid'], ['referrals', t('r_nav_refs'), 'i-users'], ['ref-new', t('r_nav_new'), 'i-plus'], ['commissions', t('r_nav_comm'), 'i-chart']]).concat(P.is_master ? [['my-partners', t('m_nav'), 'i-users']] : []).concat([['payouts', t('r_nav_pay'), 'i-card']]).concat(P.partner_type === 'attorney' && window.EAttorney ? [['ref-agenda', EAttorney.label(L, 'nav'), 'i-cal']] : []).concat(P.onboarding_done_at ? [['onboarding', t('o_nav'), 'i-play']] : []),
         sep: t('r_sep_clients'), accLabel: t('ac_nav'),
-        views: { onboarding: vOnb, 'ref-home': vHome, referrals: vRefs, 'ref-new': vNew, commissions: vComm, payouts: vPayRoute, settings: vAccount, 'ref-agenda': function (view) { return window.EAttorney && P.partner_type === 'attorney' ? EAttorney.partnerView(view, Object.assign({}, C, { S: Object.assign({}, C.S, { partner: P }) })) : ERoute.set('#/ref-home', true); } }
+        views: { onboarding: vOnb, 'ref-home': vHome, referrals: vRefs, 'ref-new': vNew, commissions: vComm, 'my-partners': vMaster, payouts: vPayRoute, settings: vAccount, 'ref-agenda': function (view) { return window.EAttorney && P.partner_type === 'attorney' ? EAttorney.partnerView(view, Object.assign({}, C, { S: Object.assign({}, C.S, { partner: P }) })) : ERoute.set('#/ref-home', true); } }
       };
     }
   };

@@ -100,7 +100,7 @@
     btn.disabled = true; btn.textContent = t('sending'); m.className = 'portal-alert'; m.textContent = '';
     try {
       await EP.fn('partner-invite', { action: 'signup', name: name, email: email, phone: phone.e164(), company: $('p-company').value.trim(), partner_type: $('p-type').value,
-        country: $('p-country').value.trim(), language: $('p-lang').value, notes: $('p-notes').value.trim(), consent: true, website: $('p-web').value, elapsed: Date.now() - t0 });
+        country: $('p-country').value.trim(), language: $('p-lang').value, notes: $('p-notes').value.trim(), consent: true, website: $('p-web').value, elapsed: Date.now() - t0, master: (new URLSearchParams(location.search).get('m') || '').slice(0, 40) });
       $('pf').hidden = true; $('done').hidden = false;
       $('done-text').textContent = t('doneText').replace('{email}', email);
       $('done').focus();

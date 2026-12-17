@@ -240,10 +240,14 @@ async function signup(req: Request, b: Row) {
   if (dup?.length) throw new Fail("already_registered", 409);
   const { data: adm } = await db.from("admins").select("email").eq("email", email).limit(1);
   if (adm?.length) throw new Fail("email_in_use", 409);
+  // invite link of a Master Partner (?m=code): the new partner is linked to that master. One level only: enforced by the database.
+  let master: Row | null = null;
+  const code = clip(b.master, 40).toLowerCase();
+  if (/^[a-z0-9]{8,40}$/.test(code)) { const { data: m } = await db.from("partners").select("id, name").eq("invite_code", code).eq("is_master", true).is("master_id", null).neq("status", "suspended").maybeSingle(); master = m || null; }
   // the partner starts "pending" with the default commission; the account is activated automatically when the onboarding steps are done
   const { data: p, error } = await db.from("partners").insert({ name, email, phone, company: clip(b.company, 200) || null, partner_type: type, language: lang, country: clip(b.country, 100) || null,
-    notes: clip((b.notes ? "Sobre os clientes: " + clip(b.notes, 1500) + "\n" : "") + "Cadastro pelo site em " + now().slice(0, 10) + ".", 5000), status: "invited", program_status: "pending", default_share_pct: DEFAULT_PCT,
-    signup_source: "site" }).select("*").single();
+    notes: clip((b.notes ? "Sobre os clientes: " + clip(b.notes, 1500) + "\n" : "") + "Cadastro pelo site em " + now().slice(0, 10) + "." + (master ? "\nConvite do Master Partner " + clip(master.name, 120) + "." : ""), 5000), status: "invited", program_status: "pending", default_share_pct: DEFAULT_PCT,
+    signup_source: "site", master_id: master ? master.id : null }).select("*").single();
   if (error) throw error;
   // CRM: the partner appears as a partner contact (no follow-ups: the onboarding agent takes over)
   await db.from("leads").insert({ name, email, phone, company: clip(b.company, 200) || null, country: clip(b.country, 100) || null, assistance: "Partner Program", language: lang, source: "contact_form",

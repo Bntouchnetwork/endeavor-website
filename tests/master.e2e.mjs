@@ -1,0 +1,153 @@
+// Master Partner: aba "Meus parceiros" no portal do parceiro, comissões registradas e a ficha do master no Admin. Supabase simulado.
+//   1. python3 -m http.server 8113   2. node tests/master.e2e.mjs [http://localhost:8113] [pasta-capturas]
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const BASE = process.argv[2] || "http://localhost:8113", OUT = process.argv[3] || ".";
+let falhas = 0; const ok = (c, n) => { console.log((c ? "✓ " : "✗ ") + n); if (!c) falhas++; };
+const MID = "99999999-2222-4333-8444-555555555555", SOLO = "88888888-2222-4333-8444-555555555555";
+const sub = (i) => "aaaaaaaa-2222-4333-8444-" + String(i).padStart(12, "0");
+const hoje = new Date().toISOString();
+const subs = Array.from({ length: 14 }, (_, i) => ({ id: sub(i), name: "Parceiro " + String(i + 1).padStart(2, "0"), company: i % 2 ? "Contábil " + i : null, status: "active", program_status: i === 3 ? "pending" : "approved", master_id: MID, created_at: "2026-10-01" }));
+const DADOS = { partners: [{ id: MID, name: "Ana Master", company: "Rede Ana", email: "ana@teste.com", status: "active", program_status: "approved", default_share_pct: 10, monthly_pct: 10, master_pct: 5, is_master: true, master_id: null, invite_code: "abc123def456", onboarding_done_at: hoje, user_id: "u1", contract_status: "signed" },
+    { id: SOLO, name: "Beto Solto", email: "beto@teste.com", status: "active", program_status: "approved", default_share_pct: 10, monthly_pct: 10, master_pct: 5, is_master: false, master_id: null, onboarding_done_at: hoje, user_id: "u2", contract_status: "signed" }, ...subs],
+  referrals: [{ id: "r1", partner_id: sub(0), name: "CLIENTE SECRETO DA SILVA", email: "secreto@x.com", status: "onboarding", service: "LLC", created_at: hoje }, { id: "r2", partner_id: sub(0), name: "OUTRO SECRETO", status: "completed", service: "Corp", created_at: "2026-09-01T00:00:00Z" }, { id: "r3", partner_id: sub(1), name: "TERCEIRO SECRETO", status: "submitted", service: null, created_at: hoje }],
+  partner_earnings: [{ id: "e1", partner_id: MID, kind: "master_opening", source_partner_id: sub(0), client_id: "c1", base_cents: 99900, pct: 5, amount_cents: 4995, currency: "usd", status: "pending", created_at: hoje, clients: { name: "CLIENTE SECRETO DA SILVA" }, origem: { name: "Parceiro 01" } },
+    { id: "e2", partner_id: MID, kind: "monthly", source_partner_id: MID, client_id: "c9", base_cents: 5900, pct: 10, amount_cents: 590, currency: "usd", status: "paid", created_at: hoje, clients: { name: "Cliente Direto LLC" }, origem: { name: "Ana Master" } }],
+  invoices: [], leads: [], admins: [], stripe_settings: [], clients: [], client_users: [], companies: [] };
+// mesmo Supabase simulado do teste de "Entrar como", com respostas de RPC por teste
+const como = readFileSync(new URL("./como.e2e.mjs", import.meta.url), "utf8");
+const trecho = como.slice(como.indexOf("const fakeSb ="), como.indexOf("const browser =")).replace("n === 'client_is_member' ? false : []", "n === 'client_is_member' ? false : (window.__RPC && n in window.__RPC) ? window.__RPC[n] : []");
+const fakeSb = new Function("DADOS", trecho + "; return fakeSb;")(DADOS);
+const browser = await chromium.launch();
+async function abre(url, alt, rpc) {
+  const p = await (await browser.newContext({ viewport: { width: 1366, height: alt || 900 } })).newPage();
+  p.on("pageerror", (e) => { console.log("pageerror:", e.message); falhas++; });
+  await p.addInitScript((r) => { window.__RPC = r; }, rpc || {});
+  await p.route("**/supabase-js@*/**", (r) => r.fulfill({ contentType: "application/javascript", body: fakeSb(true) }));
+  await p.route("**/*.supabase.co/**", (r) => r.fulfill({ json: { ok: true } }));
+  if (process.env.DBG) p.on("console", (m) => console.log("console:", m.text().slice(0, 300)));
+  await p.goto(BASE + url);
+  if (process.env.DBG) { await p.waitForTimeout(2500); console.log(await p.evaluate(() => location.hash + " | " + document.body.innerText.slice(0, 500))); }
+  return p;
+}
+const semRolar = (p) => p.evaluate(() => { const c = document.querySelector(".console__content"); return document.scrollingElement.scrollHeight <= innerHeight + 1 && (!c || c.scrollHeight <= c.clientHeight + 1); });
+/* ---------- portal do master (visualização do admin: lê das tabelas) ---------- */
+for (const alt of [900, 640]) {
+  const p = await abre("/partner.html?lang=pt&asp=" + MID + "#/my-partners", alt);
+  await p.waitForSelector("#ms-card tbody tr");
+  const v = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".console__nav a")].map((a) => a.textContent.trim()), link: document.querySelector("#ms-link").textContent, linhas: document.querySelectorAll("#ms-card tbody tr").length, pg: document.querySelector("#ms-pg").hidden ? "" : document.querySelector("#ms-pg span").textContent,
+    kpis: [...document.querySelectorAll(".kpi__value")].map((k) => k.textContent.trim()), txt: document.querySelector(".console__content").textContent }));
+  if (alt === 900) {
+    ok(v.menu.some((m) => m.includes("Meus parceiros")), "Master: o menu do portal ganha a aba Meus parceiros");
+    ok(/partners\.html\?m=abc123def456$/.test(v.link), "Link de convite próprio do master: " + v.link.replace(/^.*\//, ""));
+    ok(v.kpis[0] === "14" && v.kpis[1] === "2" && /49[.,]95/.test(v.kpis[2]), "Resumo: 14 parceiros, 2 indicações no mês, comissão de master a receber US$ 49,95 " + JSON.stringify(v.kpis));
+    ok(!/SECRETO|secreto@/.test(v.txt), "O nome e o e-mail do cliente de outro parceiro não aparecem na lista");
+  }
+  ok(await semRolar(p) && v.linhas < 14 && /^1\/\d+$/.test(v.pg), `Tela fixa em ${alt}px de altura: ${v.linhas} parceiros por página, flechas ${v.pg}, sem rolagem`);
+  if (alt === 900) {
+    await p.screenshot({ path: OUT + "/master-meus-parceiros.png" });
+    await p.click('#ms-pg [data-p="1"]'); ok((await p.textContent("#ms-pg span")).startsWith("2/"), "As flechas passam para a página seguinte");
+    await p.click('#ms-pg [data-p="-1"]'); await p.click('[data-ms="0"]'); await p.waitForSelector(".drawer__head");
+    const g = await p.evaluate(() => document.querySelector(".drawer__head").parentElement.textContent);
+    ok(g.includes("Parceiro 01") && g.includes("Cadastro") && g.includes("Concluída") && g.includes("LLC") && !/SECRETO/.test(g), "Etapas: mostra data, serviço e etapa de cada indicação do parceiro, sem o nome do cliente");
+    await p.screenshot({ path: OUT + "/master-etapas.png" });
+  }
+  await p.context().close();
+}
+/* ---------- portal do master com o login dele (funções do banco) ---------- */
+{
+  const eu = DADOS.partners[0];
+  const p = await abre("/partner.html?lang=pt#/my-partners", 900, { claim_partner: [eu], partner_sync_email: [], portal_mfa_policy: { optional: true },
+    master_overview: { invite_code: "abc123def456", master_pct: 5, pending_cents: 4995, paid_cents: 0, partners: [{ id: sub(0), name: "Parceiro 01", company: null, status: "active", program_status: "approved", month: 1, open: 1, done: 1, earned_cents: 4995, referrals: [{ status: "onboarding", created_at: hoje, service: "LLC" }] }] },
+    partner_earnings_list: [{ id: "e1", created_at: hoje, kind: "master_opening", source_partner: "Parceiro 01", client_label: null, base_cents: 99900, pct: 5, amount_cents: 4995, currency: "usd", status: "pending" }, { id: "e2", created_at: hoje, kind: "monthly", source_partner: null, client_label: "Cliente Direto LLC", base_cents: 5900, pct: 10, amount_cents: 590, currency: "usd", status: "paid" }], partner_commissions: [] });
+  await p.waitForSelector("#ms-card tbody tr");
+  const usou = await p.evaluate(() => (window.__rpc || []).map((x) => x[0]));
+  ok(usou.includes("master_overview") && (await p.locator("#ms-card tbody tr").count()) === 1, "Com o login do master, a lista vem da função do banco (que não devolve nome de cliente)");
+  await p.evaluate(() => { location.hash = "#/commissions"; }); await p.waitForSelector("table.data tbody tr");
+  const c = await p.evaluate(() => ({ linhas: [...document.querySelectorAll("table.data tbody tr")].map((r) => r.textContent), kpis: [...document.querySelectorAll(".kpi__value")].map((k) => k.textContent.trim()) }));
+  ok(c.linhas.length === 2 && c.linhas[0].includes("Master · abertura") && c.linhas[0].includes("Parceiro: Parceiro 01") && c.linhas[0].includes("(5%)") && c.linhas[1].includes("Mensalidade") && c.linhas[1].includes("(10%)"), "Comissões: entram a parte do master (5%, com o parceiro de origem) e a mensalidade (10%)");
+  ok(/5[.,]90/.test(c.kpis[0]) && /49[.,]95/.test(c.kpis[1]), "Totais: recebido US$ 5,90 e a receber US$ 49,95");
+  await p.screenshot({ path: OUT + "/master-comissoes.png" });
+  await p.context().close();
+}
+/* ---------- parceiro comum ---------- */
+{
+  const p = await abre("/partner.html?lang=pt&asp=" + SOLO + "#/my-partners", 900);
+  await p.waitForSelector(".console__nav a"); await p.waitForTimeout(400);
+  const v = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".console__nav a")].map((a) => a.textContent.trim()), tem: !!document.querySelector("#ms-card") }));
+  ok(!v.menu.some((m) => m.includes("Meus parceiros")) && !v.tem, "Parceiro comum: sem a aba e sem acesso à tela pelo endereço");
+  await p.context().close();
+}
+/* ---------- cadastro pelo link do master ---------- */
+{
+  const p = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage(); let corpo = null;
+  await p.route("**/supabase-js@*/**", (r) => r.fulfill({ contentType: "application/javascript", body: fakeSb(false) }));
+  await p.route("**/*.supabase.co/**", (r) => { if (r.request().url().includes("partner-invite")) corpo = JSON.parse(r.request().postData() || "{}"); return r.fulfill({ json: { ok: true } }); });
+  await p.goto(BASE + "/partners.html?lang=pt&m=abc123def456"); await p.waitForSelector("#pf");
+  await p.fill("#p-name", "Novo Parceiro"); await p.fill("#p-email", "novo@teste.com");
+  const tel = p.locator("#pf input[type=tel]").first(); await tel.fill("4075550123");
+  await p.selectOption("#p-type", { index: 1 });
+  await p.evaluate(() => { document.querySelectorAll("#pf input[type=checkbox]").forEach((c) => { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }); });
+  await p.waitForTimeout(2700); await p.click("#p-submit"); await p.waitForTimeout(800);
+  ok(corpo && corpo.action === "signup" && corpo.master === "abc123def456", "Cadastro pelo link de convite: o código do master vai junto com o cadastro" + (corpo ? "" : " (o formulário não enviou: " + (await p.textContent("#p-msg")) + ")"));
+  await p.context().close();
+}
+/* ---------- Admin: ficha do master ---------- */
+{
+  const ganhos = Array.from({ length: 20 }, (_, i) => ({ id: "g" + i, partner_id: MID, kind: i % 3 === 0 ? "master_opening" : i % 3 === 1 ? "monthly" : "opening", source_partner_id: sub(0), base_cents: 99900, pct: i % 3 === 0 ? 5 : 10, amount_cents: i % 3 === 0 ? 4995 : 9990, currency: "usd", status: i === 1 ? "paid" : "pending", created_at: hoje, clients: { name: "Cliente " + i }, origem: { name: "Parceiro 01" } }));
+  const D = { ...DADOS, partner_earnings: ganhos };
+  const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${BASE}/styles.css"><link rel="stylesheet" href="${BASE}/portal.css"></head><body class="portal"><main id="v" style="padding:1.5rem 2rem"></main><div class="overlay" id="overlay" hidden></div>
+<script>window.__h = location.hash; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; }, go: function (h) { window.__h = h; return window.go(); } };</script><script src="${BASE}/admin-hub.js"></script><script src="${BASE}/admin-payments.js"></script><script>
+var D = ${JSON.stringify(D)}, ov = document.getElementById("overlay"); window.__up = [];
+function Q(t) { var f = {}, um = false, up = null; var o = new Proxy({}, { get: function (_, m) {
+  if (m === 'then') return function (res) { if (up) { window.__up.push({ t: t, v: up, f: f }); return Promise.resolve({ data: null, error: window.__erro ? { message: window.__erro } : null }).then(res); }
+    var r = (D[t] || []).filter(function (x) { return Object.keys(f).every(function (k) { return f[k].indexOf(x[k] == null ? null : x[k]) > -1; }); }); return Promise.resolve({ data: um ? (r[0] || null) : r, error: null, count: r.length }).then(res); };
+  if (m === 'eq') return function (k, v) { f[k] = [v]; return o; }; if (m === 'in') return function (k, v) { f[k] = v; return o; };
+  if (m === 'single' || m === 'maybeSingle') return function () { um = true; return o; };
+  if (m === 'update' || m === 'insert') return function (v) { up = v; return o; };
+  return function () { return o; }; } }); return o; }
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+var ctx = { sb: { from: Q, auth: { getUser: function () { return Promise.resolve({ data: { user: { email: "admin@endeavor.test" } } }); }, getSession: function () { return Promise.resolve({ data: { session: { access_token: "t" } } }); } } }, q: function (x) { return Promise.resolve(x).then(function (r) { return r.data; }); },
+  CFG: { functionsUrl: "https://fx.test/functions/v1", supabaseKey: "k" }, esc: esc, fmtDate: function (d) { return String(d).slice(0, 10); }, fmtDT: function (d) { return String(d || "").slice(0, 16); },
+  msg: function (el, t, k) { el.hidden = false; el.style.display = "block"; el.className = "portal-alert portal-alert--" + (k || "info"); el.textContent = t; }, errText: function (e) { return e.message; }, $: function (s, r) { return (r || document).querySelector(s); },
+  route: function () { return window.go(); }, openOverlay: function (h) { ov.innerHTML = '<div class="drawer" role="dialog">' + h + '</div>'; ov.hidden = false; return ov; }, closeOverlay: function () { ov.hidden = true; ov.innerHTML = ""; } };
+window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(document.getElementById("v"), ctx); };
+</script></body></html>`;
+  const p = await (await browser.newContext({ viewport: { width: 1366, height: 800 } })).newPage();
+  p.on("pageerror", (e) => { console.log("pageerror", e.message); falhas++; });
+  await p.route("**/admin-teste.html*", (r) => r.fulfill({ contentType: "text/html", body: HTML }));
+  await p.route("https://fx.test/**", (r) => r.fulfill({ json: { ok: true } }));
+  const rola = () => p.evaluate(() => document.scrollingElement.scrollHeight > innerHeight + 1);
+  await p.goto(BASE + "/admin-teste.html#/parceiros?id=" + MID + "&tab=comissoes&ver=registradas"); await p.evaluate(() => window.go()); await p.waitForSelector("#pe-box tbody tr");
+  let v = await p.evaluate(() => ({ selos: [...document.querySelectorAll(".badge")].map((b) => b.textContent), abas: [...document.querySelectorAll(".subtabs a")].map((a) => a.textContent), linhas: document.querySelectorAll("#pe-box tbody tr").length, pg: document.querySelector("#pe-box [data-pg] span").textContent, apagar: document.querySelector("#pe-apagar").textContent, l0: document.querySelector("#pe-box tbody tr").textContent }));
+  ok(v.selos.some((x) => x === "Master Partner · 5%") && v.selos.some((x) => x.startsWith("Mensalidade 10%")) && v.abas.includes("Parceiros dele"), "Admin, ficha do master: selos Master Partner 5% e Mensalidade 10%, e a aba Parceiros dele");
+  ok(v.l0.includes("Master · abertura") && v.l0.includes("Parceiro: Parceiro 01") && v.l0.includes("Marcar como paga") && v.linhas < 20 && !(await rola()), `Comissões registradas: ${v.linhas} por página (${v.pg}), a pagar ${v.apagar}, sem rolagem`);
+  await p.screenshot({ path: OUT + "/master-admin-comissoes.png" });
+  await p.click('#pe-box [data-pe="paid"]'); await p.waitForTimeout(300);
+  let up = await p.evaluate(() => window.__up.pop());
+  ok(up && up.t === "partner_earnings" && up.v.status === "paid" && up.v.paid_by === "admin@endeavor.test" && up.v.paid_at && up.f.id[0] === "g0", "Marcar como paga grava a data e quem marcou");
+  await p.click('#pe-box [data-pg] [data-p="1"]'); await p.click('#pe-box [data-pe]');  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.__up.length === 1), "Os botões continuam valendo depois de trocar de página");
+  await p.evaluate((id) => window.go("#/parceiros?id=" + id + "&tab=rede"), MID); await p.waitForSelector("#rd-box tbody tr");
+  v = await p.evaluate(() => ({ link: document.querySelector("#rd-link").textContent, linhas: document.querySelectorAll("#rd-box tbody tr").length, l0: [...document.querySelector("#rd-box tbody tr").children].map((c) => c.textContent.trim()) }));
+  ok(v.link.endsWith("partners.html?m=abc123def456") && v.l0[0] === "Parceiro 01" && v.l0[2] === "1" && v.l0[3] === "1" && v.l0[4] === "1" && /349\.65/.test(v.l0[5]) && !(await rola()), `Parceiros dele: link de convite, ${v.linhas} parceiros na página com indicações do mês, em andamento e concluídas, sem rolagem ` + JSON.stringify(v.l0));
+  await p.screenshot({ path: OUT + "/master-admin-rede.png" });
+  // editar: virar master, trocar master, porcentagens
+  await p.evaluate((id) => window.go("#/parceiros?id=" + id + "&tab=dados"), SOLO); await p.waitForSelector('.row-actions--head [data-act="edit"]'); await p.click('.row-actions--head [data-act="edit"]'); await p.waitForSelector("#pf-level");
+  await p.waitForFunction(() => document.querySelectorAll("#pf-master option").length === 2);
+  v = await p.evaluate(() => ({ ops: [...document.querySelectorAll("#pf-master option")].map((o) => o.textContent), msHid: document.querySelector("#pf-mspct-f").hidden, mHid: document.querySelector("#pf-master-f").hidden }));
+  ok(v.ops.join("|") === "Sem master|Ana Master · Rede Ana" && v.msHid && !v.mHid, "Editar parceiro: lista só os Master Partners para ligar à mão; a comissão de master fica escondida para o parceiro comum");
+  await p.selectOption("#pf-master", MID); await p.fill("#pf-pct", "12"); await p.fill("#pf-mpct", "8"); await p.screenshot({ path: OUT + "/master-admin-editar.png" }); await p.click("#pf button[type=submit]"); await p.waitForTimeout(300);
+  up = await p.evaluate(() => window.__up.pop());
+  ok(up && up.t === "partners" && up.v.master_id === MID && up.v.is_master === false && up.v.default_share_pct === 12 && up.v.monthly_pct === 8, "Salvar grava o master escolhido e as porcentagens do parceiro (abertura 12%, mensalidade 8%)");
+  await p.evaluate((id) => window.go("#/parceiros?id=" + id + "&tab=dados"), SOLO); await p.waitForSelector('.row-actions--head [data-act="edit"]'); await p.click('.row-actions--head [data-act="edit"]'); await p.waitForSelector("#pf-level");
+  await p.selectOption("#pf-level", "master"); v = await p.evaluate(() => ({ msHid: document.querySelector("#pf-mspct-f").hidden, mHid: document.querySelector("#pf-master-f").hidden }));
+  await p.fill("#pf-mspct", "7"); await p.evaluate(() => { window.__erro = "master_cannot_have_master"; }); await p.click("#pf button[type=submit]"); await p.waitForTimeout(300);
+  const erro = await p.textContent("#pf-msg"); up = await p.evaluate(() => window.__up.pop());
+  ok(!v.msHid && v.mHid && up.v.is_master === true && up.v.master_id === null && up.v.master_pct === 7 && erro.includes("Só um nível"), "Tornar Master: some o campo de master, grava a comissão de master (7%); a recusa do banco por causa do nível único aparece em português");
+  await p.context().close();
+}
+await browser.close();
+console.log(falhas ? falhas + " falha(s)" : "tudo certo"); process.exit(falhas ? 1 : 0);
