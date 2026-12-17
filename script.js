@@ -369,18 +369,20 @@
     statusEl.classList.remove('is-error');
     // Also record the lead in the CRM (best effort, never blocks the email delivery)
     var CFG = window.ENDEAVOR_CFG;
+    var crm = Promise.resolve(false); // true when the lead was saved in the CRM
     if (CFG && CFG.supabaseUrl) {
       try {
-        fetch(CFG.supabaseUrl + '/rest/v1/rpc/submit_lead', {
+        crm = fetch(CFG.supabaseUrl + '/rest/v1/rpc/submit_lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey },
           body: JSON.stringify({ p_name: payload.name || '', p_email: payload.email || '', p_phone: payload.phone || null, p_country: payload.country || null,
             p_company: payload.company || null, p_assistance: payload.assistance || null, p_message: payload.message || null,
             p_language: lang, p_marketing_consent: payload.marketing_consent === 'yes' })
-        }).catch(function () { /* ignore */ });
+        }).then(function (r) { return r.ok; }).catch(function () { return false; });
       } catch (e) { /* ignore */ }
     }
-    fetch(FORM_ENDPOINT, {
+    // The e-mail relay can be slow or fail. If the lead is already saved in the CRM, the visitor is not kept waiting for it.
+    var mail = fetch(FORM_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload)
@@ -388,7 +390,12 @@
       return res.json().catch(function () { return {}; }).then(function (json) {
         if (!res.ok || String(json.success) === 'false') throw new Error(json.message || 'send failed');
       });
-    }).then(function () {
+    });
+    var saved = function () { return crm.then(function (ok) { if (!ok) throw new Error('not saved'); }); };
+    Promise.race([
+      mail.catch(saved),
+      new Promise(function (res, rej) { setTimeout(function () { saved().then(res, function () { mail.then(res, rej); }); }, 6000); })
+    ]).then(function () {
       formSent = true;
       statusEl.textContent = ui('success');
       form.reset();
