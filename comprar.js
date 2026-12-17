@@ -167,24 +167,24 @@
   /* ---------------- pacotes de abertura: escolha do tipo de LLC, add-ons um a um (Essencial) e carrinho ---------------- */
   var PD = {
     en: { s0: 'Package', who: 'Who owns the company?', single: 'Only me (single member LLC)', multi: 'Me and partner(s) (multi-member LLC)', samePrice: 'Same price for both.', next: 'Continue',
-      step: 'Add-on {n} of {t}', add: 'Add', noThanks: 'No, thanks', skip: 'Skip and finish', added: 'Added', cart: 'Your order', today: 'Today', thenMonth: 'Then', perMonth: '/month', setup: 'setup', firstMonth: '1st month', once: 'one-time', included: 'Included',
+      step: 'Add-on {n} of {t}', add: 'Add', noThanks: 'No, thanks', skip: 'Skip and finish', added: 'Added', cart: 'Your order', today: 'Today', thenMonth: 'Then', perMonth: '/month', setup: 'setup', firstMonth: '1st month', once: 'one-time', included: 'Included', stateFee: "The state's annual renewal fee (annual report) is not included and is paid separately every year; filing the renewal for you is part of the monthly plan.",
       switchT: 'Take the Complete package and save', switchL: 'With these add-ons, the Complete package costs less: {s} less in the first year, and it also includes {x}.', switchYes: 'Switch to Complete', switchNo: 'Keep Essential',
       changeAddons: 'Change add-ons', recommended: 'Recommended',
       why: { operating_agreement: 'Recommended for every LLC, with or without partners: banks usually ask for it, and it helps keep your personal assets separate from the company.', bookkeeping: 'Keeps the company books up to date from the first month, which makes the yearly tax return easier and cheaper.', telefone: 'A U.S. number makes your company look local to clients and banks, and you answer it from anywhere.' } },
     pt: { s0: 'Pacote', who: 'Quem é dono da empresa?', single: 'Só eu (LLC single member)', multi: 'Eu e sócio(s) (LLC com mais de um sócio)', samePrice: 'O preço é o mesmo nos dois casos.', next: 'Continuar',
-      step: 'Adicional {n} de {t}', add: 'Adicionar', noThanks: 'Não, obrigado', skip: 'Pular e finalizar', added: 'Adicionado', cart: 'Seu pedido', today: 'Hoje', thenMonth: 'Depois', perMonth: '/mês', setup: 'abertura', firstMonth: '1º mês', once: 'pagamento único', included: 'Incluído',
+      step: 'Adicional {n} de {t}', add: 'Adicionar', noThanks: 'Não, obrigado', skip: 'Pular e finalizar', added: 'Adicionado', cart: 'Seu pedido', today: 'Hoje', thenMonth: 'Depois', perMonth: '/mês', setup: 'abertura', firstMonth: '1º mês', once: 'pagamento único', included: 'Incluído', stateFee: 'A taxa anual de renovação cobrada pelo Estado (annual report) não está incluída e é paga à parte todo ano; o serviço de fazer a renovação por você já está na mensalidade.',
       switchT: 'Leve o Completo e economize', switchL: 'Com esses adicionais, o pacote Completo sai mais barato: {s} a menos no primeiro ano, e ainda inclui {x}.', switchYes: 'Trocar para o Completo', switchNo: 'Continuar com o Essencial',
       changeAddons: 'Mudar os adicionais', recommended: 'Recomendado',
       why: { operating_agreement: 'Recomendado para toda LLC, com ou sem sócio: os bancos costumam pedir, e ele ajuda a separar o seu patrimônio pessoal do da empresa.', bookkeeping: 'Mantém a contabilidade da empresa em dia desde o primeiro mês, o que deixa a declaração anual mais fácil e mais barata.', telefone: 'Um número americano faz a sua empresa parecer local para clientes e bancos, e você atende de qualquer lugar.' } },
     es: { s0: 'Paquete', who: '¿Quién es dueño de la empresa?', single: 'Solo yo (LLC de un solo miembro)', multi: 'Yo y socio(s) (LLC de varios miembros)', samePrice: 'El precio es el mismo en los dos casos.', next: 'Continuar',
-      step: 'Adicional {n} de {t}', add: 'Agregar', noThanks: 'No, gracias', skip: 'Omitir y finalizar', added: 'Agregado', cart: 'Su pedido', today: 'Hoy', thenMonth: 'Después', perMonth: '/mes', setup: 'apertura', firstMonth: '1er mes', once: 'pago único', included: 'Incluido',
+      step: 'Adicional {n} de {t}', add: 'Agregar', noThanks: 'No, gracias', skip: 'Omitir y finalizar', added: 'Agregado', cart: 'Su pedido', today: 'Hoy', thenMonth: 'Después', perMonth: '/mes', setup: 'apertura', firstMonth: '1er mes', once: 'pago único', included: 'Incluido', stateFee: 'La tasa anual de renovación que cobra el Estado (annual report) no está incluida y se paga aparte cada año; el servicio de hacer la renovación por usted ya está en la mensualidad.',
       switchT: 'Lleve el Completo y ahorre', switchL: 'Con estos adicionales, el paquete Completo sale más barato: {s} menos en el primer año, y además incluye {x}.', switchYes: 'Cambiar al Completo', switchNo: 'Seguir con el Esencial',
       changeAddons: 'Cambiar los adicionales', recommended: 'Recomendado',
       why: { operating_agreement: 'Recomendado para toda LLC, con o sin socios: los bancos suelen pedirlo, y ayuda a separar su patrimonio personal del de la empresa.', bookkeeping: 'Mantiene la contabilidad de la empresa al día desde el primer mes, lo que hace la declaración anual más fácil y económica.', telefone: 'Un número de EE. UU. hace que su empresa parezca local para clientes y bancos, y usted atiende desde cualquier lugar.' } }
   };
   function PT(k, v) { var s = PD[L][k] != null ? PD[L][k] : PD.en[k]; if (v && typeof s === 'string') Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
-  var ADDONS = { pkg_essencial: ['operating_agreement', 'bookkeeping', 'telefone'], pkg_completo: [] };
-  var INCLUDED_EXTRA = ['operating_agreement', 'bookkeeping', 'telefone']; // o que o Completo tem a mais
+  var ADDONS = { pkg_essencial: ['operating_agreement', 'bookkeeping', 'telefone'], pkg_completo: ['telefone'] };
+  var INCLUDED_EXTRA = ['operating_agreement', 'bookkeeping']; // o que o Completo tem a mais
   // a lista de extras de cada pacote vem do Admin › Add-ons › Pacotes; se a leitura falhar, vale a lista padrão acima
   var REGRAS = (window.fetch ? fetch(CFG.supabaseUrl + '/rest/v1/store_package_items?select=package_code,product_code,mode', { headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey } })
     .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
@@ -217,7 +217,7 @@
       '<ul class="cart">' + row(esc(name(pk)) + ' · ' + PT('setup'), EStore.money(p.setup_cents)) + row(esc(name(pk)) + ' · ' + PT('firstMonth'), EStore.money(p.price_cents)) +
       PACK.items.map(function (c) { var a = PACK.by[c]; return row('+ ' + esc(name(c)), EStore.money(a.price_cents) + (a.interval === 'month' ? PT('perMonth') : ''), 'cart__row--add'); }).join('') + '</ul>' +
       '<div class="cart__tot"><div><span>' + PT('today') + '</span><strong id="cart-today">' + EStore.money(tt.hoje) + '</strong></div><div><span>' + PT('thenMonth') + '</span><strong id="cart-month">' + EStore.money(tt.mes) + '<small>' + PT('perMonth') + '</small></strong></div></div>' +
-      '<p class="portal-muted" style="font-size:.85rem">' + t('perMonth') + '</p>' +
+      '<p class="portal-muted" style="font-size:.85rem">' + t('perMonth') + '</p><p class="portal-muted" id="cart-state-fee" style="font-size:.85rem">' + PT('stateFee') + '</p>' +
       '<p class="portal-muted" style="font-size:.88rem;margin-top:1rem">' + t('already') + ' <a href="client.html?lang=' + L + '">' + t('signIn') + '</a></p></aside>';
   }
   function shell(inner) { app.innerHTML = '<div class="buy">' + cartHtml() + '<section class="portal-card" id="pk-step">' + steps(-1) + inner + '</section></div>'; var h = app.querySelector('#pk-step h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }

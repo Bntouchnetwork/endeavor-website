@@ -85,3 +85,8 @@ Deno.test("Serviço por empresa: a linha da empresa cobre só ela; a linha sem e
   eq(coberto([{ company_id: "a" }], null, "a"), true, "sem empresa escolhida vale a primeira");
   eq(coberto([], "a", "a"), false);
 });
+
+Deno.test("Completo não inclui o telefone: ele fica como adicional à parte", () => {
+  const m = PACOTES.pkg_completo;
+  if (m.incluidos.includes("telefone") || !m.addons.includes("telefone") || !m.incluidos.includes("bookkeeping")) throw new Error(JSON.stringify(m));
+});

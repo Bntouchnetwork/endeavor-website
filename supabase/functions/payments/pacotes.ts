@@ -7,7 +7,7 @@ export type Linha = { code: string; cents: number; recorrente: boolean; abertura
 // a abertura nunca é vendida sozinha: sempre com registered agent e endereço virtual
 export const PACOTES: Record<string, { incluidos: string[]; addons: string[] }> = {
   pkg_essencial: { incluidos: ["registered_agent", "virtual_address"], addons: ["operating_agreement", "bookkeeping", "telefone"] },
-  pkg_completo: { incluidos: ["registered_agent", "virtual_address", "operating_agreement", "bookkeeping", "telefone"], addons: [] },
+  pkg_completo: { incluidos: ["registered_agent", "virtual_address", "operating_agreement", "bookkeeping"], addons: ["telefone"] },
 };
 export const ehPacote = (code: string) => Object.prototype.hasOwnProperty.call(PACOTES, code);
 export type Regras = Record<string, { incluidos: string[]; addons: string[] }>;
