@@ -1,5 +1,5 @@
 // Portal › Billing com o Supabase e o Stripe simulados (nenhum pagamento de verdade).
-//   1. python3 -m http.server 8113   2. node tests/billing.e2e.mjs [http://localhost:8113] [pasta-capturas]
+//   1. python3 tests/serve.py 8113   2. node tests/billing.e2e.mjs [http://localhost:8113] [pasta-capturas]
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");

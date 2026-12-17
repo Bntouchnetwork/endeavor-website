@@ -1,5 +1,5 @@
 // Sessão: Login verde na home quando logado, login.html volta direto ao portal, saída automática por inatividade.
-//   1. python3 -m http.server 8113   2. SUPABASE_UMD=<supabase.js local> node tests/session.e2e.mjs [http://localhost:8113] [pasta-capturas]
+//   1. python3 tests/serve.py 8113   2. SUPABASE_UMD=<supabase.js local> node tests/session.e2e.mjs [http://localhost:8113] [pasta-capturas]
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");

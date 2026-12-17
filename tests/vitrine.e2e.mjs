@@ -1,5 +1,5 @@
 // Site › "Ferramentas e serviços à la carte": os serviços à venda aparecem primeiro; os "Em breve" vêm depois. Catálogo simulado.
-//   1. python3 -m http.server 8113   2. node tests/vitrine.e2e.mjs [http://localhost:8113] [pasta-capturas]
+//   1. python3 tests/serve.py 8113   2. node tests/vitrine.e2e.mjs [http://localhost:8113] [pasta-capturas]
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");

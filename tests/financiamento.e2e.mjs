@@ -1,5 +1,5 @@
 // Financiamento Empresarial: aba do cliente (apresentação, formulário em etapas, trava por estado, extratos, ofertas) e tela do Admin. Banco simulado em tests/fixtures/loans.html.
-//   1. python3 -m http.server 8113   2. node tests/financiamento.e2e.mjs [http://localhost:8113] [pasta-capturas]
+//   1. python3 tests/serve.py 8113   2. node tests/financiamento.e2e.mjs [http://localhost:8113] [pasta-capturas]
 import { createRequire } from "node:module";
 import { writeFileSync, readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
@@ -14,7 +14,8 @@ async function abre(q, hash, vp) {
   await p.goto(BASE + "/tests/fixtures/loans.html" + (q || "") + (hash || "#/financiamento")); await p.waitForFunction(() => window.__pronto); await p.waitForTimeout(150);
   return p;
 }
-const pronto = async (p) => { const n = await p.evaluate(() => window.__pronto); await p.waitForFunction((x) => window.__pronto > x, n); await p.waitForTimeout(80); };
+// faz a ação e espera a tela ser refeita (o contador é lido antes da ação, para não perder uma tela que se refaz rápido)
+const feito = async (p, acao) => { const n = await p.evaluate(() => window.__pronto); await acao(); await p.waitForFunction((x) => window.__pronto > x, n); await p.waitForTimeout(80); };
 const semRolagem = (p) => p.evaluate(() => { const v = document.querySelector("#view"); return v.scrollHeight <= v.clientHeight + 1 && document.documentElement.scrollHeight <= innerHeight + 1; });
 const txt = (p) => p.evaluate(() => document.querySelector("#view").innerText);
 
@@ -45,19 +46,19 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1280, height: 640 }, { 
 
 /* ---------- formulário em etapas (empresa da Flórida) ---------- */
 {
-  const p = await abre(); await p.click("[data-apply]"); await pronto(p);
+  const p = await abre(); await feito(p, () => p.click("[data-apply]"));
   ok(/Pedido/.test(await txt(p)) && await semRolagem(p), "Etapa 1 abre, sem rolagem");
   await p.click("#ln-f button[type=submit]"); ok(/Informe o valor/.test(await txt(p)), "Etapa 1 exige o valor");
   await p.fill("#ln-amount", "50000"); await p.click("#ln-f button[type=submit]"); ok(/Escolha a finalidade/.test(await txt(p)), "Etapa 1 exige a finalidade");
   ok(await p.evaluate(() => document.querySelectorAll("#ln-purpose option").length === 9 && document.querySelectorAll("#ln-term option").length === 7), "Dropdowns de finalidade e prazo");
-  await p.selectOption("#ln-purpose", "working_capital"); await p.selectOption("#ln-term", "12"); await p.click("#ln-f button[type=submit]"); await pronto(p);
+  await p.selectOption("#ln-purpose", "working_capital"); await p.selectOption("#ln-term", "12"); await feito(p, () => p.click("#ln-f button[type=submit]"));
   const e2 = await txt(p); ok(/Alfa LLC/.test(e2) && /111 N Orange Ave/.test(e2) && /FL/.test(e2), "Etapa 2 já traz os dados da empresa do portal"); ok(await semRolagem(p), "Etapa 2 sem rolagem");
   await p.click("#ln-f button[type=submit]"); ok(/Confirme os dados da empresa/.test(await txt(p)), "Etapa 2 exige a confirmação");
-  await p.check("#ln-conf"); await p.click("#ln-f button[type=submit]"); await pronto(p);
+  await p.check("#ln-conf"); await feito(p, () => p.click("#ln-f button[type=submit]"));
   const e3 = await p.evaluate(() => ({ nome: document.querySelector("#ln-oname").value, mail: document.querySelector("#ln-oemail").value, campos: [...document.querySelectorAll("#ln-f input")].map((i) => i.id + " " + (i.name || "") + " " + (i.autocomplete || "")).join("|"), t: document.querySelector("#view").innerText }));
   ok(e3.nome === "Maria Teste" && e3.mail === "maria@teste.invalid", "Etapa 3 já traz nome e e-mail");
   ok(!/ssn|social|itin/i.test(e3.campos) && /Não pedimos o seu SSN/.test(e3.t), "Etapa 3 não tem campo de SSN e avisa isso"); ok(await semRolagem(p), "Etapa 3 sem rolagem"); await p.screenshot({ path: OUT + "/fin-etapa3.png" });
-  await p.fill("#ln-otitle", "Dona"); await p.fill("#ln-opct", "100"); await p.click("#ln-f button[type=submit]"); await pronto(p);
+  await p.fill("#ln-otitle", "Dona"); await p.fill("#ln-opct", "100"); await feito(p, () => p.click("#ln-f button[type=submit]"));
   ok(await p.locator(".ln-doc").count() === 4 && /Conectar o banco/.test(await txt(p)) && /Em breve/.test(await txt(p)), "Etapa 4: 4 meses de extrato e o espaço do banco (em breve)"); ok(await semRolagem(p), "Etapa 4 sem rolagem");
   await p.click("#ln-f button[type=submit]"); ok(/Envie os 4 meses/.test(await txt(p)), "Etapa 4 exige os 4 meses");
   for (let i = 0; i < 4; i++) { await p.locator(".ln-doc:not(.is-ok) input[type=file]").first().setInputFiles(PDF); await p.waitForFunction((k) => document.querySelectorAll(".ln-doc.is-ok").length === k, i + 1); }
@@ -65,19 +66,19 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1280, height: 640 }, { 
   ok(arqs.n === 4 && arqs.ok && arqs.docs === 4, "Os 4 extratos vão para a pasta privada do pedido"); await p.screenshot({ path: OUT + "/fin-etapa4.png" });
   const antes = await p.evaluate(() => Object.keys(DB.files).join()); await p.locator(".ln-doc.is-ok input[type=file]").first().setInputFiles(PDF); await p.waitForFunction((x) => Object.keys(DB.files).join() !== x && Object.keys(DB.files).length === 4 && document.querySelectorAll(".ln-doc.is-ok").length === 4, antes); await p.waitForTimeout(150);
   ok(await p.evaluate(() => Object.keys(DB.files).length === 4 && DB.loan_documents.length === 4), "Trocar um extrato não deixa o arquivo antigo para trás");
-  await p.click("#ln-f button[type=submit]"); await pronto(p);
+  await feito(p, () => p.click("#ln-f button[type=submit]"));
   const e5 = await txt(p); ok(/\$\s?50[.,]000/.test(e5) && /Alfa LLC/.test(e5) && /4 de 4 meses/.test(e5) && /Autorizo a Endeavor a compartilhar/.test(e5), "Etapa 5: revisão e consentimento"); ok(await semRolagem(p), "Etapa 5 sem rolagem"); await p.screenshot({ path: OUT + "/fin-etapa5.png" });
   await p.click("#ln-f button[type=submit]"); ok(/Marque a autorização/.test(await txt(p)), "Sem consentimento não envia");
   await p.check("#ln-consent"); await p.click("#ln-f button[type=submit]"); await p.waitForSelector(".ln-done");
   const ap = await p.evaluate(() => DB.loan_applications[0]);
   ok(ap.status === "submitted" && ap.amount_cents === 5000000 && ap.purpose === "working_capital" && ap.term_months === 12 && ap.state === "FL" && !JSON.stringify(ap).match(/ssn/i), "Pedido enviado com valor, finalidade, prazo e estado, sem SSN");
-  await p.click(".ln-done a"); await pronto(p); ok(/Alfa LLC/.test(await txt(p)) && /Enviado/.test(await txt(p)) && await semRolagem(p), "Meus pedidos mostra o pedido enviado");
+  await feito(p, () => p.click(".ln-done a")); ok(/Alfa LLC/.test(await txt(p)) && /Enviado/.test(await txt(p)) && await semRolagem(p), "Meus pedidos mostra o pedido enviado");
   await p.context().close();
 }
 /* ---------- trava por estado ---------- */
 {
   const p = await abre("?uf=TX", "#/financiamento?p=apply");
-  await p.fill("#ln-amount", "20000"); await p.selectOption("#ln-purpose", "equipment"); await p.click("#ln-f button[type=submit]"); await pronto(p);
+  await p.fill("#ln-amount", "20000"); await p.selectOption("#ln-purpose", "equipment"); await feito(p, () => p.click("#ln-f button[type=submit]"));
   const g = await txt(p); ok(/Em breve na sua região/.test(g) && await p.locator("#ln-f button[type=submit]").count() === 0, "Empresa fora da Flórida: Em breve na sua região, sem botão para continuar");
   await p.fill("#ln-wphone", "+1 713 555 0100"); await p.click("#ln-wjoin"); await p.waitForFunction(() => DB.loan_waitlist.length === 1);
   const w = await p.evaluate(() => ({ w: DB.loan_waitlist[0], n: DB.loan_applications.length }));

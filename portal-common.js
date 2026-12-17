@@ -69,9 +69,21 @@
         if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true');
       });
       buildLangDropdowns(lang);
+      // Public site pages use clean addresses (no ".html", no "?lang="): the language is remembered. Portal pages keep "?lang=".
+      var PUB = /^(index|schedule|partners|community|privacy-policy|terms-of-use|contato)\.html(?=$|[?#])/;
       document.querySelectorAll('[data-keep-lang]').forEach(function (a) {
-        var href = a.getAttribute('href'); a.setAttribute('href', href + (href.indexOf('?') > -1 ? '&' : '?') + 'lang=' + lang);
+        var href = a.getAttribute('href');
+        if (PUB.test(href)) { a.setAttribute('href', href.replace(/^index\.html/, './').replace(/^([a-z-]+)\.html/, '$1')); return; }
+        a.setAttribute('href', href + (href.indexOf('?') > -1 ? '&' : '?') + 'lang=' + lang);
       });
+      try {   // clean this page's own address when it is one of the public pages (the booking token, product code etc. stay)
+        var u = new URL(location.href), nome = u.pathname.split('/').pop();
+        if (/^(schedule|partners|community|comprar)(\.html)?$/.test(nome)) {
+          u.searchParams.delete('lang');
+          var limpo = u.pathname.replace(/\.html$/, '') + u.search + u.hash;
+          if (limpo !== location.pathname + location.search + location.hash) history.replaceState(null, '', limpo);
+        }
+      } catch (e) { /* ignore */ }
       return t;
     },
     rpc: async function (fn, args) {

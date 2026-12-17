@@ -76,16 +76,14 @@
     var numSec = 0;
     document.querySelectorAll('.eyebrow__num').forEach(function (n) { if (n.closest('[hidden]')) return; numSec++; n.textContent = (numSec < 10 ? '0' : '') + numSec; });
     // WhatsApp links carry a greeting in the current language
-    document.querySelectorAll('.js-sched').forEach(function (l) { l.href = 'schedule.html?lang=' + lang; });
-    // links to the product pages, and from them back to a section of the home page, keep the language
-    document.querySelectorAll('.js-pg').forEach(function (l) { l.href = l.getAttribute('data-pg') + '?lang=' + lang; });
-    document.querySelectorAll('.js-home').forEach(function (l) { var a = l.getAttribute('data-assist-q'); l.href = 'index.html?lang=' + lang + (a ? '&assist=' + encodeURIComponent(a) : '') + '#' + (l.getAttribute('data-h') || 'top'); });
-    document.querySelectorAll('.js-partners').forEach(function (l) { l.href = 'partners.html?lang=' + lang; });
-    document.querySelectorAll('.js-partners-signup').forEach(function (l) { l.href = 'partners.html?lang=' + lang + '#cadastro'; });
+    document.querySelectorAll('.js-sched').forEach(function (l) { l.href = 'schedule'; });
+        // clean addresses: the language is remembered, so links carry no "?lang=" and no ".html"
+    document.querySelectorAll('.js-partners').forEach(function (l) { l.href = 'partners'; });
+    document.querySelectorAll('.js-partners-signup').forEach(function (l) { l.href = 'partners#cadastro'; });
     document.querySelectorAll('.js-login').forEach(function (l) { l.href = 'login.html?lang=' + lang; });
-    document.querySelectorAll('.js-community').forEach(function (l) { l.href = 'community.html?lang=' + lang; });
+    document.querySelectorAll('.js-community').forEach(function (l) { l.href = 'community'; });
     document.querySelectorAll('.js-client').forEach(function (l) { l.href = 'client.html?lang=' + lang; });
-    document.querySelectorAll('.js-buy').forEach(function (l) { l.href = 'comprar.html?p=' + l.getAttribute('data-p') + '&lang=' + lang; });
+    document.querySelectorAll('.js-buy').forEach(function (l) { l.href = 'comprar?p=' + l.getAttribute('data-p'); });
     document.querySelectorAll('.js-partner').forEach(function (l) { l.href = 'partner.html?lang=' + lang; });
     document.querySelectorAll('#wa-float, .js-wa').forEach(function (l) {
       l.href = 'https://wa.me/' + ((window.ENDEAVOR_CFG || {}).whatsapp || '') + '?text=' + encodeURIComponent(ui('waText'));
@@ -98,7 +96,8 @@
     }
     if (persist) {
       store.set(LANG_KEY, lang);
-      try { var u = new URL(window.location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u); } catch (e) { /* ignore */ }
+      // pages with their own text engine (Community) are reloaded so everything switches together
+      if (document.body.hasAttribute('data-reload-lang')) window.location.reload();
     }
   }
   function openLangMenu() { langMenu.hidden = false; langToggle.setAttribute('aria-expanded', 'true'); var cur = langMenu.querySelector('[aria-current="true"]'); (cur || langMenu.querySelector('button')).focus(); }
@@ -139,7 +138,7 @@
   function initialLanguage() {
     var q = null;
     try { q = new URL(window.location.href).searchParams.get('lang'); } catch (e) { /* ignore */ }
-    if (q && LANGS[q]) return q;
+    if (q && LANGS[q]) { store.set(LANG_KEY, q); return q; }   // ?lang= (ad links) becomes the visitor's remembered choice
     var saved = store.get(LANG_KEY);
     if (saved && LANGS[saved]) return saved;
     var geo = window.ENDEAVOR_GEO_LANG && window.ENDEAVOR_GEO_LANG();
@@ -236,8 +235,12 @@
   document.querySelectorAll('[data-assist]').forEach(function (a) {
     a.addEventListener('click', function () { if (assistSelect) assistSelect.value = a.getAttribute('data-assist'); });
   });
-  // arriving from a product page: index.html?assist=EIN%20%2F%20ITIN#contact preselects the subject
-  try { var qa = new URL(window.location.href).searchParams.get('assist'); if (qa && assistSelect && Array.prototype.some.call(assistSelect.options, function (o) { return o.value === qa; })) assistSelect.value = qa; } catch (e) { /* ignore */ }
+  // arriving from a product page: the "Talk to us" button there remembers the subject, and the contact page preselects it
+  document.querySelectorAll('a[data-assist-q]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem('endeavor-assist', a.getAttribute('data-assist-q')); } catch (e) { /* ignore */ } }); });
+  try {
+    var qa = new URL(window.location.href).searchParams.get('assist') || sessionStorage.getItem('endeavor-assist');
+    if (qa && assistSelect && Array.prototype.some.call(assistSelect.options, function (o) { return o.value === qa; })) { assistSelect.value = qa; sessionStorage.removeItem('endeavor-assist'); }
+  } catch (e) { /* ignore */ }
 
   /* ---------- Accessibility tools ---------- */
   var A11Y_KEY = 'endeavor-a11y';
@@ -318,10 +321,10 @@
     var C = window.ENDEAVOR_CFG, box = document.getElementById('loan-site'), onLoanPage = document.body.getAttribute('data-page') === 'business-loan'; if (!C || !C.supabaseUrl || !box) return;
     fetch(C.supabaseUrl + '/rest/v1/rpc/loan_public_info', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey }, body: '{}' })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || !d.show) { if (onLoanPage) location.replace('index.html#financing'); return; }
+        if (!d || !d.show) { if (onLoanPage) location.replace('./#financing'); return; }
         box.hidden = false;
         Array.prototype.forEach.call(document.querySelectorAll('.js-loan-li, [data-loan-more]'), function (li) { li.hidden = false; });
-      }).catch(function () { if (onLoanPage) location.replace('index.html#financing'); });
+      }).catch(function () { if (onLoanPage) location.replace('./#financing'); });
   })();
 
   /* ---------- Contact form validation ---------- */
@@ -444,6 +447,16 @@
   });
 
   setLanguage(initialLanguage(), false);
+  (function () {
+    try {
+      var u = new URL(window.location.href), p = u.pathname;
+      u.searchParams.delete('lang'); u.searchParams.delete('assist');
+      p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+      var h = u.hash === '#top' ? '' : u.hash;
+      var limpo = p + u.search + h;
+      if (limpo !== window.location.pathname + window.location.search + window.location.hash) history.replaceState(null, '', limpo);
+    } catch (e) { /* ignore */ }
+  })();
 
   /* ---------- Year ---------- */
   var y = document.getElementById('year');

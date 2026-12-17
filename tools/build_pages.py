@@ -13,7 +13,7 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-V = '20270236'
+V = '20270237'
 TAG = 'GTM-W3PZFXG2'
 ARW = ' <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>'
 
@@ -323,7 +323,23 @@ PAGES = [
                'Indicamos os clientes a lenders licenciados, que tomam todas as decisões de crédito.',
                'Remitimos a los clientes a lenders con licencia, que toman todas las decisiones de crédito.')),
          ]),
+    dict(key='contato', file='contato.html', assist='', sections=['contact'], how=False, contact=True,
+         name=('Contact', 'Contato', 'Contacto'),
+         title=('Contact | Endeavor Business Hub', 'Contato | Endeavor Business Hub', 'Contacto | Endeavor Business Hub'),
+         desc=('Talk to Endeavor Business Hub in Orlando, FL. We answer in English, Portuguese and Spanish.',
+               'Fale com a Endeavor Business Hub em Orlando, FL. Atendemos em português, inglês e espanhol.',
+               'Hable con Endeavor Business Hub en Orlando, FL. Atendemos en español, portugués e inglés.'),
+         h1=('Talk to Endeavor', 'Fale com a Endeavor', 'Hable con Endeavor'),
+         lead=('Tell us what you need. We answer in English, Portuguese and Spanish.', 'Conte o que você precisa. Atendemos em português, inglês e espanhol.', 'Cuéntenos qué necesita. Atendemos en español, portugués e inglés.'),
+         details=[], faq=[]),
 ]
+
+# título e descrição da Comunidade (a página é escrita à mão; o gerador só encaixa o topo e o rodapé do site nela)
+COMMUNITY_META = {
+    'en': {'title': 'Community | Endeavor Business Hub', 'description': 'Companies and professionals that are part of the Endeavor Business Hub community.'},
+    'pt': {'title': 'Comunidade | Endeavor Business Hub', 'description': 'Empresas e profissionais que fazem parte da comunidade Endeavor Business Hub.'},
+    'es': {'title': 'Comunidad | Endeavor Business Hub', 'description': 'Empresas y profesionales que forman parte de la comunidad Endeavor Business Hub.'},
+}
 
 
 def esc(s):
@@ -340,7 +356,7 @@ def main():
     sec = {m.group(1): m.group(0) for m in re.finditer(r'<section class="[^"]*" id="([a-z-]+)"[^>]*>.*?</section>', idx, re.S)}
 
     def to_home(html, assist):
-        """Fora da home, os links para seções (#contact...) passam a apontar para a home, mantendo idioma e assunto."""
+        """Fora da home, os links para seções passam a apontar para a home (./#services) ou para a página de contato, com endereço limpo."""
         def link(m):
             pre, anchor, post = m.group(1), m.group(2), m.group(3)
             if anchor == 'main':
@@ -348,10 +364,13 @@ def main():
             a = re.search(r'data-assist="([^"]*)"', pre + post)
             q = a.group(1) if a else (assist if anchor == 'contact' else '')
             rest = re.sub(r'\s*data-assist="[^"]*"', '', pre + post)
-            cls = re.search(r'class="([^"]*)"', rest)
-            rest = rest.replace(cls.group(0), 'class="%s js-home"' % cls.group(1)) if cls else rest + ' class="js-home"'
-            return '<a%s data-h="%s"%s href="index.html#%s"' % (rest, anchor, ' data-assist-q="%s"' % q if q else '', anchor)
+            dest = './' if anchor == 'top' else 'contato' if anchor == 'contact' else './#' + anchor
+            return '<a%s%s href="%s"' % (rest, ' data-assist-q="%s"' % q if q else '', dest)
         return re.sub(r'<a((?:\s+(?!href=)[\w-]+(?:="[^"]*")?)*)\s+href="#([\w-]+)"((?:\s+[\w-]+(?:="[^"]*")?)*)', link, html)
+
+    def shell_header(key):
+        hd = to_home(header, '')
+        return hd.replace('data-pg="%s" href="%s"' % (key, key), 'data-pg="%s" href="%s" aria-current="page"' % (key, key))
 
     strings = list(UI)
     meta = {}
@@ -364,16 +383,17 @@ def main():
 
         body = []
         # topo da página
-        btns = '<a class="btn btn--gold btn--lg js-sched" href="schedule.html">Schedule a Consultation</a>'
+        btns = '<a class="btn btn--gold btn--lg js-sched" href="schedule">Schedule a Consultation</a>'
         if p.get('loan'):
-            btns = '<a class="btn btn--gold btn--lg" href="client.html#/financiamento">Request financing in the Client Portal%s</a>' % ARW + '\n          <a class="btn btn--outline-light btn--lg js-sched" href="schedule.html">Schedule a Consultation</a>'
+            btns = '<a class="btn btn--gold btn--lg" href="client.html#/financiamento">Request financing in the Client Portal%s</a>' % ARW + '\n          <a class="btn btn--outline-light btn--lg js-sched" href="schedule">Schedule a Consultation</a>'
         else:
-            btns += '\n          <a class="btn btn--outline-light btn--lg js-home" data-h="contact"%s href="index.html#contact">Talk to us</a>' % (' data-assist-q="%s"' % p['assist'] if p['assist'] else '')
+            if not p.get('contact'):
+                btns += '\n          <a class="btn btn--outline-light btn--lg"%s href="contato">Talk to us</a>' % (' data-assist-q="%s"' % p['assist'] if p['assist'] else '')
         if p.get('packages'):
-            btns += '\n          <a class="link-arrow link-arrow--light js-home" data-h="services" href="index.html#services">See packages and prices%s</a>' % ARW
+            btns += '\n          <a class="link-arrow link-arrow--light" href="./#services">See packages and prices%s</a>' % ARW
         body.append('''  <section class="hero page-hero" aria-labelledby="page-title">
     <div class="container">
-      <nav class="crumbs" aria-label="You are here:"><a class="js-home" data-h="top" href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>
+      <nav class="crumbs" aria-label="You are here:"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>
       <h1 id="page-title" class="hero__title">%s</h1>
       <p class="hero__lead">%s</p>
       <div class="btn-row">
@@ -411,12 +431,12 @@ def main():
     </div>
   </section>
 ''' % '\n'.join('      <details class="page-faq__q reveal"><summary>%s</summary><p>%s</p></details>' % (esc(en(a)), esc(en(b))) for a, b in p['faq']))
-        body.append('  ' + to_home(cta.replace('Start Your Business', 'Talk to us'), p['assist']) + '\n')
+        if not p.get('contact'):
+            body.append('  ' + to_home(cta.replace('Start Your Business', 'Talk to us'), p['assist']) + '\n')
 
-        hd = to_home(header, '').replace('<a class="brand" href="index.html#top"', '<a class="brand" href="index.html"')
-        hd = hd.replace('data-pg="%s" href="%s"' % (p['file'], p['file']), 'data-pg="%s" href="%s" aria-current="page"' % (p['file'], p['file']))
-        tl = to_home(tail, '').replace('<script src="script.js', '<script src="script.js')
-        url = 'https://endeavorbiz.com/' + p['file']
+        hd = shell_header(p['key'])
+        tl = to_home(tail, '')
+        url = 'https://endeavorbiz.com/' + p['key']
         page = '''<!doctype html>
 <html lang="en">
 <head>
@@ -454,6 +474,17 @@ def main():
 %(tail)s''' % dict(tag=TAG, title=esc(en(p['title'])), desc=esc(en(p['desc'])).replace('"', '&quot;'), url=url, v=V, key=p['key'], sprite=sprite, header=hd, body='\n'.join(body), tail=tl,
                    robots='\n  <meta name="robots" content="noindex">' if p.get('loan') else '')
         (ROOT / p['file']).write_text(page)
+
+    # Comunidade: mesmo topo e mesmo rodapé do site, encaixados entre as marcas da página
+    meta['community'] = COMMUNITY_META
+    cm = (ROOT / 'community.html').read_text()
+    cm_tail = to_home(tail, '').replace('</main>', '', 1)
+    cm_tail = re.sub(r'<script src="(app-config|session-keep)\.js[^>]*></script>\n', '', cm_tail)    # a Comunidade carrega esses dois antes, sem "defer"
+    hd = shell_header('community').replace('class="js-community" href="community"', 'class="js-community" href="community" aria-current="page"')
+    for nome, novo in (('topo', sprite + hd), ('rodape', cm_tail[:cm_tail.index('</body>')])):
+        a, b = '<!-- site:%s:inicio -->' % nome, '<!-- site:%s:fim -->' % nome
+        cm = cm[:cm.index(a) + len(a)] + '\n' + novo.strip() + '\n' + cm[cm.index(b):]
+    (ROOT / 'community.html').write_text(cm)
 
     # traduções novas + título e descrição de cada página
     seen, pt, es = set(), {}, {}

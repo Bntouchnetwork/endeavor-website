@@ -1,5 +1,5 @@
 // Admin: o menu da esquerda fica fixo, sem rolagem, em qualquer altura de janela de computador. Supabase simulado.
-//   1. python3 -m http.server 8113   2. node tests/menu.e2e.mjs [http://localhost:8113] [pasta-capturas]
+//   1. python3 tests/serve.py 8113   2. node tests/menu.e2e.mjs [http://localhost:8113] [pasta-capturas]
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);

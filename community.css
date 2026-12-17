@@ -26,7 +26,9 @@ button.cm-card:hover { border-color: #c8a45d; box-shadow: 0 6px 18px rgb(16 24 4
 .cm-perfil__foto { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; margin-left: auto; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(16 24 40 / .2); }
 
 /* página pública */
-body.cm-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #f5f6fa; }
+/* A Comunidade usa o topo e o rodapé do site. A primeira tela (lista com páginas) ocupa a janela abaixo do topo; o rodapé vem depois, rolando. */
+body.cm-page { background: #f5f6fa; }
+.cm-tela { height: calc(100vh - var(--header-offset, 4.25rem)); height: calc(100dvh - var(--header-offset, 4.25rem)); display: flex; flex-direction: column; overflow: hidden; }
 .cm-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: min(82rem, 100%); margin: 0 auto; padding: 1.25rem 1.25rem 1rem; }
 .cm-main > * { flex: none; }
 .cm-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .5rem 1.5rem; margin-bottom: .9rem; }
@@ -84,7 +86,7 @@ body.cm-page { height: 100vh; height: 100dvh; display: flex; flex-direction: col
 .cm-nota-radio label:has(input:checked) { border-color: #b7862a; background: #fbf3e2; }
 .cm-nota-radio label:has(input:focus-visible) { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 @media (min-width: 860px) { .cm-perfil__corpo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; } .cm-perfil__corpo > * { min-height: 0; overflow: auto; } }
-@media (max-width: 859px), (max-height: 520px) { body.cm-page { height: auto; overflow: visible; display: block; } .cm-grade { overflow: visible; grid-auto-rows: auto; } .cm-perfil { max-height: 96vh; overflow: auto; display: block; } }
+@media (max-width: 859px), (max-height: 520px) { .cm-tela { height: auto; overflow: visible; display: block; } .cm-grade { overflow: visible; grid-auto-rows: auto; } .cm-perfil { max-height: 96vh; overflow: auto; display: block; } }
 /* ajustes de densidade: o perfil cabe na janela sem cortar o botão */
 .cm-card__aval { white-space: nowrap; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cm-card__ver { font-size: .85rem; }

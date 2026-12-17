@@ -125,7 +125,10 @@
   "Should the company be opened before the purchase?": "A empresa deve ser aberta antes da compra?",
   "It is usually simpler when the company exists before the contract is signed, but it depends on the case. Your attorney confirms the best sequence.": "Costuma ser mais simples quando a empresa já existe antes de assinar o contrato, mas depende do caso. O seu advogado confirma a melhor ordem.",
   "Can Endeavor help with financing?": "A Endeavor ajuda com o financiamento?",
-  "We refer clients to licensed lenders, who make all credit decisions.": "Indicamos os clientes a lenders licenciados, que tomam todas as decisões de crédito."
+  "We refer clients to licensed lenders, who make all credit decisions.": "Indicamos os clientes a lenders licenciados, que tomam todas as decisões de crédito.",
+  "Talk to Endeavor": "Fale com a Endeavor",
+  "Contact": "Contato",
+  "Tell us what you need. We answer in English, Portuguese and Spanish.": "Conte o que você precisa. Atendemos em português, inglês e espanhol."
  },
  "es": {
   "Learn more": "Más información",
@@ -249,7 +252,10 @@
   "Should the company be opened before the purchase?": "¿La empresa debe constituirse antes de la compra?",
   "It is usually simpler when the company exists before the contract is signed, but it depends on the case. Your attorney confirms the best sequence.": "Suele ser más sencillo cuando la empresa ya existe antes de firmar el contrato, pero depende del caso. Su abogado confirma la mejor secuencia.",
   "Can Endeavor help with financing?": "¿Endeavor ayuda con el financiamiento?",
-  "We refer clients to licensed lenders, who make all credit decisions.": "Remitimos a los clientes a lenders con licencia, que toman todas las decisiones de crédito."
+  "We refer clients to licensed lenders, who make all credit decisions.": "Remitimos a los clientes a lenders con licencia, que toman todas las decisiones de crédito.",
+  "Talk to Endeavor": "Hable con Endeavor",
+  "Contact": "Contacto",
+  "Tell us what you need. We answer in English, Portuguese and Spanish.": "Cuéntenos qué necesita. Atendemos en español, portugués e inglés."
  }
 };
   ['pt', 'es'].forEach(function (l) { I.text[l] = I.text[l] || {}; Object.keys(T[l]).forEach(function (k) { if (!(k in I.text[l])) I.text[l][k] = T[l][k]; }); });
@@ -378,6 +384,34 @@
   "es": {
    "title": "Estructuras para inmuebles en Estados Unidos | Endeavor Business Hub",
    "description": "Constituya las entidades que serán dueñas de sus inmuebles en Estados Unidos, también para inversionistas internacionales, con la estructura definida junto con su abogado y su asesor fiscal."
+  }
+ },
+ "contato": {
+  "en": {
+   "title": "Contact | Endeavor Business Hub",
+   "description": "Talk to Endeavor Business Hub in Orlando, FL. We answer in English, Portuguese and Spanish."
+  },
+  "pt": {
+   "title": "Contato | Endeavor Business Hub",
+   "description": "Fale com a Endeavor Business Hub em Orlando, FL. Atendemos em português, inglês e espanhol."
+  },
+  "es": {
+   "title": "Contacto | Endeavor Business Hub",
+   "description": "Hable con Endeavor Business Hub en Orlando, FL. Atendemos en español, portugués e inglés."
+  }
+ },
+ "community": {
+  "en": {
+   "title": "Community | Endeavor Business Hub",
+   "description": "Companies and professionals that are part of the Endeavor Business Hub community."
+  },
+  "pt": {
+   "title": "Comunidade | Endeavor Business Hub",
+   "description": "Empresas e profissionais que fazem parte da comunidade Endeavor Business Hub."
+  },
+  "es": {
+   "title": "Comunidad | Endeavor Business Hub",
+   "description": "Empresas y profesionales que forman parte de la comunidad Endeavor Business Hub."
   }
  }
 };

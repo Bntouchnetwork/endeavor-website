@@ -8,8 +8,8 @@
   var D = {
     en: { loading: 'Loading…', skip: 'Skip to content', notFound: 'This service was not found.', back: 'Back to services', soon: 'This service is coming soon. Join the waiting list and we will let you know.', wait: 'Join the waiting list',
       s1: 'Your details', s2: 'Payment', s3: 'Portal access', name: 'Full name', company: 'Company name', email: 'E-mail', emailHint: 'Your login to the portal. We will send the access link here.', phone: 'Cell phone / WhatsApp', phoneHint: 'Choose the country and type the number. U.S. and Brazilian numbers are accepted, among others.', cc: 'Country code',
-      terms: 'I agree to the <a href="terms-of-use.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>, and I understand the plan renews automatically until I cancel it in the portal.',
-      termsOnce: 'I agree to the <a href="terms-of-use.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.',
+      terms: 'I agree to the <a href="terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>, and I understand the plan renews automatically until I cancel it in the portal.',
+      termsOnce: 'I agree to the <a href="terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.',
       cont: 'Continue to payment', edit: 'Edit my details', secure: 'Payment is processed by Stripe. Endeavor never sees or stores your card details.', included: 'What is included', perMonth: 'Billed monthly. Cancel anytime in the portal.', perYear: 'Billed yearly.',
       already: 'Already a client? Sign in to the portal and add this service under Services, with the same login.', signIn: 'Sign in to the portal',
       e_invalid_name: 'Enter your full name.', e_invalid_company: 'Enter the company name (or your name, if you work on your own).', e_invalid_email: 'Enter a valid e-mail.', e_invalid_phone: 'Check the cell phone number: choose the country and type the full number.', e_terms_required: 'Please accept the terms to continue.',
@@ -19,8 +19,8 @@
       pending: 'Your payment is still being processed. This can take a moment for bank payments. You will receive the access e-mail as soon as it is confirmed.', failed: 'We received your payment, but could not finish creating your account automatically. Our team was notified and will contact you shortly.', expired: 'This checkout expired. Please start again.', again: 'Start again' },
     pt: { loading: 'Carregando…', skip: 'Pular para o conteúdo', notFound: 'Serviço não encontrado.', back: 'Voltar aos serviços', soon: 'Este serviço chega em breve. Entre na lista de espera que avisamos você.', wait: 'Entrar na lista de espera',
       s1: 'Seus dados', s2: 'Pagamento', s3: 'Acesso ao portal', name: 'Nome completo', company: 'Nome da empresa', email: 'E-mail', emailHint: 'É o seu login no portal. Vamos mandar o link de acesso para cá.', phone: 'Celular / WhatsApp', phoneHint: 'Escolha o país e digite o número. Aceita números dos EUA e do Brasil, entre outros.', cc: 'Código do país',
-      terms: 'Concordo com os <a href="terms-of-use.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacy-policy.html" target="_blank" rel="noopener">Política de Privacidade</a>, e entendo que o plano renova automaticamente até eu cancelar no portal.',
-      termsOnce: 'Concordo com os <a href="terms-of-use.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacy-policy.html" target="_blank" rel="noopener">Política de Privacidade</a>.',
+      terms: 'Concordo com os <a href="terms-of-use" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacy-policy" target="_blank" rel="noopener">Política de Privacidade</a>, e entendo que o plano renova automaticamente até eu cancelar no portal.',
+      termsOnce: 'Concordo com os <a href="terms-of-use" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacy-policy" target="_blank" rel="noopener">Política de Privacidade</a>.',
       cont: 'Continuar para o pagamento', edit: 'Editar meus dados', secure: 'Pagamento processado pelo Stripe. A Endeavor não vê nem guarda os dados do seu cartão.', included: 'O que está incluído', perMonth: 'Cobrança mensal. Cancele quando quiser pelo portal.', perYear: 'Cobrança anual.',
       already: 'Já é cliente? Entre no portal e contrate este serviço em Serviços, com o mesmo login.', signIn: 'Entrar no portal',
       e_invalid_name: 'Informe o seu nome completo.', e_invalid_company: 'Informe o nome da empresa (ou o seu nome, se trabalha por conta própria).', e_invalid_email: 'Informe um e-mail válido.', e_invalid_phone: 'Confira o celular: escolha o país e digite o número completo, com DDD.', e_terms_required: 'Aceite os termos para continuar.',
@@ -30,8 +30,8 @@
       pending: 'O seu pagamento ainda está sendo processado. Pagamentos bancários podem levar alguns instantes. Você recebe o e-mail de acesso assim que ele for confirmado.', failed: 'Recebemos o seu pagamento, mas não conseguimos terminar a criação da conta automaticamente. A nossa equipe já foi avisada e entra em contato em breve.', expired: 'Este pagamento expirou. Comece de novo.', again: 'Começar de novo' },
     es: { loading: 'Cargando…', skip: 'Saltar al contenido', notFound: 'Servicio no encontrado.', back: 'Volver a los servicios', soon: 'Este servicio llega pronto. Únase a la lista de espera y le avisamos.', wait: 'Unirse a la lista de espera',
       s1: 'Sus datos', s2: 'Pago', s3: 'Acceso al portal', name: 'Nombre completo', company: 'Nombre de la empresa', email: 'Correo', emailHint: 'Es su login en el portal. Le enviaremos aquí el enlace de acceso.', phone: 'Celular / WhatsApp', phoneHint: 'Elija el país y escriba el número. Acepta números de EE. UU. y de Brasil, entre otros.', cc: 'Código de país',
-      terms: 'Acepto los <a href="terms-of-use.html" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="privacy-policy.html" target="_blank" rel="noopener">Política de Privacidad</a>, y entiendo que el plan se renueva automáticamente hasta que lo cancele en el portal.',
-      termsOnce: 'Acepto los <a href="terms-of-use.html" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="privacy-policy.html" target="_blank" rel="noopener">Política de Privacidad</a>.',
+      terms: 'Acepto los <a href="terms-of-use" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="privacy-policy" target="_blank" rel="noopener">Política de Privacidad</a>, y entiendo que el plan se renueva automáticamente hasta que lo cancele en el portal.',
+      termsOnce: 'Acepto los <a href="terms-of-use" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="privacy-policy" target="_blank" rel="noopener">Política de Privacidad</a>.',
       cont: 'Continuar al pago', edit: 'Editar mis datos', secure: 'Pago procesado por Stripe. Endeavor no ve ni guarda los datos de su tarjeta.', included: 'Qué incluye', perMonth: 'Cobro mensual. Cancele cuando quiera en el portal.', perYear: 'Cobro anual.',
       already: '¿Ya es cliente? Entre al portal y contrate este servicio en Servicios, con el mismo login.', signIn: 'Entrar al portal',
       e_invalid_name: 'Escriba su nombre completo.', e_invalid_company: 'Escriba el nombre de la empresa (o su nombre, si trabaja por cuenta propia).', e_invalid_email: 'Escriba un correo válido.', e_invalid_phone: 'Revise el celular: elija el país y escriba el número completo.', e_terms_required: 'Acepte los términos para continuar.',
@@ -50,7 +50,7 @@
     var u = new URL(location.href); u.searchParams.set('lang', a.getAttribute('data-lang')); a.href = u.pathname.split('/').pop() + u.search;
     if (a.getAttribute('data-lang') === L) a.setAttribute('aria-current', 'true');
   });
-  document.getElementById('home-link').href = 'index.html?lang=' + L + '#online-services';
+  document.getElementById('home-link').href = './#online-services';
   if (window.EP && EP.langMenu) EP.langMenu(L);
 
   async function api(body) {
@@ -80,10 +80,10 @@
     var rows = [];
     try { rows = await EStore.loadCatalog(CFG); } catch (e) { /* below */ }
     var p = rows.find(function (r) { return r.code === code; });
-    if (!p || !EStore.info(code, L)) { app.innerHTML = '<div class="portal-card"><p>' + t('notFound') + '</p><a class="btn btn--navy" href="index.html?lang=' + L + '#online-services">' + t('back') + '</a></div>'; return; }
+    if (!p || !EStore.info(code, L)) { app.innerHTML = '<div class="portal-card"><p>' + t('notFound') + '</p><a class="btn btn--navy" href="./#online-services">' + t('back') + '</a></div>'; return; }
     document.title = EStore.info(code, L).name + ' | Endeavor Business Hub';
     if (p.kind === 'package') return packageStart(p, rows);
-    if (p.kind === 'addon') { app.innerHTML = '<div class="portal-card"><p>' + t('notFound') + '</p><a class="btn btn--navy" href="index.html?lang=' + L + '#online-services">' + t('back') + '</a></div>'; return; }
+    if (p.kind === 'addon') { app.innerHTML = '<div class="portal-card"><p>' + t('notFound') + '</p><a class="btn btn--navy" href="./#online-services">' + t('back') + '</a></div>'; return; }
     if (p.status !== 'active') { app.innerHTML = '<div class="buy">' + summary(code, p) + '<section class="portal-card"><p>' + t('soon') + '</p><a class="btn btn--gold" href="index.html?lang=' + L + '#contact">' + t('wait') + '</a></section></div>'; return; }
     formView(p);
   }
