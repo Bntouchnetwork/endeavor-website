@@ -153,6 +153,8 @@
         '<ol>' + t('okSteps').map(function (s) { return '<li>' + s.replace('{e}', esc(r.email_hint)) + '</li>'; }).join('') + '</ol>' +
         '<div class="portal-btn-row" style="justify-content:center"><a class="btn btn--navy" href="' + portal + '">' + t('openPortal') + '</a><a class="btn btn--ghost" href="' + portal + '&forgot=1">' + t('forgot') + '</a></div>' +
         '<p class="portal-muted" style="font-size:.85rem;margin-top:1rem">' + t('noMail') + '</p></div>';
+      // Paid: go to the purchase confirmation page, which Google Ads counts as a purchase. The order number and the session id stay out of that address.
+      try { sessionStorage.setItem('endeavor-bought', JSON.stringify({ html: box.innerHTML, lang: L })); location.replace('compra-confirmada'); return; } catch (e) { /* no sessionStorage: confirm on this page */ }
       box.querySelector('h1').setAttribute('tabindex', '-1'); box.querySelector('h1').focus();
     } else if (r && r.status === 'expired') {
       box.innerHTML = '<p>' + t('expired') + '</p><a class="btn btn--navy" href="comprar.html?p=' + esc(r.product || code) + '&lang=' + L + '">' + t('again') + '</a>';

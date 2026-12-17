@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Purchase confirmation. Google Ads counts a purchase when this page loads, so:
+       - it only opens right after a confirmed payment (the checkout leaves a note in this browser tab; without it, the visitor goes to the home page);
+       - the Google tag loads once per purchase (reloading the page does not count again);
+       - the address carries no order number and no personal data. -->
+  <script>
+    (function () {
+      var d = null; try { d = JSON.parse(sessionStorage.getItem('endeavor-bought')); } catch (e) { d = null; }
+      if (!d || !d.html) { location.replace('./'); return; }
+      window.__bought = d;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      if (!d.counted) {
+        d.counted = true; try { sessionStorage.setItem('endeavor-bought', JSON.stringify(d)); } catch (e) { /* ignore */ }
+        gtag('js', new Date());
+        var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-W3PZFXG2'; document.head.appendChild(s);
+      }
+    })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase confirmed | Endeavor Business Hub</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20270239">
+  <link rel="stylesheet" href="portal.css?v=20270239">
+  <style>
+    .buy { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    @media (min-width: 900px) { .buy { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); } }
+    .buy__sum h1 { font-family: var(--font-serif); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.15; margin: .35rem 0 .5rem; color: var(--ink); }
+    .buy__price { display: flex; align-items: baseline; gap: .3rem; margin: 1rem 0; color: var(--ink); }
+    .buy__price strong { font-family: var(--font-serif); font-size: 2.4rem; line-height: 1; }
+    .buy__feats { display: grid; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+    .buy__feats li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: .5rem; }
+    .buy__feats li::before { content: "✓"; color: var(--gold-ink); font-weight: 700; }
+    .buy__steps { display: flex; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
+    .buy__steps li { display: flex; align-items: center; gap: .35rem; }
+    .buy__steps li span { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--gray-100); color: var(--navy-900); font-weight: 700; font-size: .78rem; }
+    .buy__steps li.is-on { color: var(--ink); font-weight: 600; }
+    .buy__steps li.is-on span { background: var(--navy-900); color: #fff; }
+    .buy__secure { display: flex; gap: .5rem; align-items: flex-start; font-size: .85rem; color: var(--muted); margin-top: 1rem; }
+    #checkout { min-height: 22rem; }
+    .buy__done { text-align: center; padding: 1rem 0; }
+    .buy__done .ok { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #e6f4ea; color: var(--success); font-size: 1.8rem; font-weight: 700; margin-bottom: .75rem; }
+    .buy__done ol { text-align: left; max-width: 32rem; margin: 1rem auto; display: grid; gap: .45rem; }
+    .buy__check { display: flex; gap: .55rem; align-items: flex-start; font-size: .9rem; }
+    .buy__check input { margin-top: .25rem; width: 1.05rem; height: 1.05rem; flex: none; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .buy > * { margin-top: 0 !important; }
+    .cart { list-style: none; margin: 1rem 0 .75rem; padding: .75rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .4rem; font-size: .92rem; }
+    .cart__row { display: flex; justify-content: space-between; gap: 1rem; }
+    .cart__row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cart__row--add { color: var(--navy-900); font-weight: 600; }
+    .cart__tot { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: .85rem 1rem; border-radius: 12px; background: var(--gray-50, #f6f7f9); margin-bottom: .5rem; }
+    .cart__tot span { display: block; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .cart__tot strong { font-family: var(--font-serif); font-size: 1.6rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .cart__tot small { font-family: var(--font-sans, inherit); font-size: .85rem; color: var(--muted); font-weight: 400; }
+    .pk-who { border: 0; padding: 0; margin: 0 0 .5rem; display: grid; gap: .6rem; }
+    .pk-opt { display: flex; gap: .7rem; align-items: center; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+    .pk-opt:has(input:checked) { border-color: var(--gold); background: #fffaf0; }
+    .pk-opt input { width: 1.15rem; height: 1.15rem; flex: none; }
+    .pk-count { font-size: .85rem; font-weight: 600; color: var(--muted); margin: 0 0 .5rem; }
+    .pk-addon h2 { margin: .4rem 0 .5rem; }
+    .pk-addon__price, .pk-offer__price { font-size: 1.05rem; margin: .75rem 0 1rem; }
+    .pk-addon__price strong, .pk-offer__price strong { font-family: var(--font-serif); font-size: 1.5rem; color: var(--ink); }
+    .pk-skip { display: block; margin: 1.25rem auto 0; background: none; border: 0; color: var(--navy-900); font-weight: 600; text-decoration: underline; cursor: pointer; padding: .5rem; }
+    .pk-offer { border: 2px solid var(--gold); border-radius: 14px; padding: 1.1rem 1.2rem; background: #fffaf0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body class="portal">
+<a class="skip-link" href="#main" data-t="skip">Skip to content</a>
+<header class="portal-top">
+  <div class="portal-top__inner">
+    <a href="./" aria-label="Endeavor Business Hub, home"><img class="portal-top__logo" src="logo-endeavor.svg?v=4" alt="" width="950" height="180"></a>
+  </div>
+</header>
+<main class="portal-main" id="main" tabindex="-1" style="max-width:72rem">
+  <div id="app"><section class="portal-card" style="max-width:44rem;margin:0 auto" id="bought"></section></div>
+</main>
+<script src="app-config.js?v=20261212"></script>
+<script src="portal-common.js?v=20270237"></script>
+<script>
+  (function () {
+    var D = { en: { docTitle: 'Purchase confirmed | Endeavor Business Hub', skip: 'Skip to content' }, pt: { docTitle: 'Compra confirmada | Endeavor Business Hub', skip: 'Pular para o conteúdo' }, es: { docTitle: 'Compra confirmada | Endeavor Business Hub', skip: 'Saltar al contenido' } };
+    if (window.EP) EP.init(D);
+    var d = window.__bought, box = document.getElementById('bought'); if (!d || !box) return;
+    box.innerHTML = d.html;   // written by the checkout page (comprar.js) in this same tab, already escaped there
+    var h = box.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+  })();
+</script>
+</body>
+</html>
