@@ -94,6 +94,7 @@
   }
 
   /* ================= Parceiros ================= */
+  var semAcento = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   async function partnersList(view, ctx) {
     var esc = ctx.esc, sb = ctx.sb;
     var res = await Promise.all([ctx.q(sb.from('partners').select('*').order('name')), ctx.q(sb.from('referrals').select('partner_id, status')), ctx.q(sb.from('invoices').select('partner_id, partner_amount_cents, transfer_status, status').not('partner_id', 'is', null))]);
@@ -103,20 +104,34 @@
     view.innerHTML = head(esc, 'Parceiros', 'Programa de indicações: convide parceiros, acompanhe as indicações e os repasses de comissão via Stripe Connect.', '<div class="portal-btn-row"><a class="btn btn--ghost" href="#/crm?auto=1">Vídeo e automações</a><button class="btn btn--navy" type="button" id="pt-new">Novo parceiro</button></div>') +
       '<div class="kpis" style="margin-bottom:1.25rem">' + kpi(esc, 'Parceiros ativos', parts.filter(function (p) { return p.status === 'active' && p.program_status !== 'pending'; }).length) + kpi(esc, 'Aguardando aprovação', parts.filter(function (p) { return p.program_status === 'pending'; }).length) + kpi(esc, 'Indicações', refs.length) +
       kpi(esc, 'Viraram clientes', refs.filter(function (r) { return ['onboarding', 'in_process', 'completed'].indexOf(r.status) > -1; }).length) + kpi(esc, 'Repasses pendentes', money(pendingAll)) + '</div>' +
-      (parts.length ? '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Tipo</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+      (parts.length ? '<div class="toolbar" style="gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem"><label class="sr-only" for="pt-q">Buscar parceiro por nome</label><input id="pt-q" type="search" placeholder="Buscar por nome" autocomplete="off" style="max-width:18rem">' +
+        '<label class="sr-only" for="pt-lv">Filtrar por nível</label><select id="pt-lv" style="max-width:12rem"><option value="">Todos os níveis</option><option value="master">Master Partner</option><option value="partner">Partner</option></select><span class="portal-muted" id="pt-n" aria-live="polite"></span></div>' +
+        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Tipo</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
         parts.map(function (p) {
           var n = refs.filter(function (r) { return r.partner_id === p.id; }).length;
-          return '<tr data-id="' + p.id + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td><td>' + esc(TYPE[p.partner_type]) + '</td>' +
+          var ms = p.master_id ? parts.find(function (x) { return x.id === p.master_id; }) : null;
+          return '<tr data-id="' + p.id + '" data-lv="' + (p.is_master ? 'master' : 'partner') + '" data-q="' + esc(semAcento([p.name, p.company].filter(Boolean).join(' '))) + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td>' +
+            '<td>' + (p.is_master ? '<span class="badge badge--client">Master Partner</span>' : 'Partner' + (ms ? '<span class="sub">Master: ' + esc(ms.name) + '</span>' : '')) + '</td><td>' + esc(TYPE[p.partner_type]) + '</td>' +
             '<td>' + pBadge(p) + '</td><td class="num">' + esc(pctOf(p)) + '</td><td>' + stripeOf(p) + '</td>' +
             '<td class="num">' + n + '</td><td class="num">' + esc(money(total(p.id, function (i) { return i.transfer_status === 'paid'; }))) + '</td><td class="num">' + esc(money(total(p.id, function (i) { return ['scheduled', 'pending', 'failed'].indexOf(i.transfer_status) > -1 && i.status !== 'void'; }))) + '</td>' +
             '<td class="row-actions"><button type="button" class="btn btn--ghost btn--xs act-dots" data-menu="' + p.id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Ações do parceiro" title="Ações">⋯</button></td></tr>';
-        }).join('') + '</tbody></table></div>'
+        }).join('') + '</tbody></table></div><p class="portal-muted" id="pt-vazio" hidden>Nenhum parceiro com esse nome ou nível.</p>'
         : '<div class="empty-state portal-card"><strong>Nenhum parceiro ainda</strong><p>Convide contadores, corretores, advogados e outros parceiros que indicam clientes.</p></div>');
     view.querySelectorAll('tr[data-id]').forEach(function (tr) {
       var go = function () { ERoute.go('#/parceiros?id=' + tr.dataset.id); };
       tr.onclick = function (e) { if (!e.target.closest('.row-actions')) go(); };
       tr.onkeydown = function (e) { if (e.key === 'Enter' && e.target === tr) go(); };
     });
+    // busca por nome e filtro por nível (ficam guardados enquanto o Admin está aberto)
+    if (ctx.$('#pt-q')) {
+      var F = window.__ptFiltro = window.__ptFiltro || { q: '', lv: '' }, iq = ctx.$('#pt-q'), il = ctx.$('#pt-lv'); iq.value = F.q; il.value = F.lv;
+      var filtra = function () {
+        F.q = iq.value; F.lv = il.value; var q = semAcento(F.q.trim()), n = 0;
+        view.querySelectorAll('tr[data-id]').forEach(function (tr) { var ok = (!q || tr.dataset.q.indexOf(q) > -1) && (!F.lv || tr.dataset.lv === F.lv); tr.hidden = !ok; if (ok) n++; });
+        ctx.$('#pt-vazio').hidden = n > 0; view.querySelector('table.data--partners').hidden = n === 0; ctx.$('#pt-n').textContent = q || F.lv ? n + ' de ' + parts.length : '';
+      };
+      iq.oninput = filtra; il.onchange = filtra; filtra();
+    }
     // per-row menu (fixed popover so the table scroll does not cut it)
     var closeMenu = function () { var m = document.getElementById('pt-menu'); if (m) m.remove(); view.querySelectorAll('[data-menu][aria-expanded=true]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); };
     view.querySelectorAll('[data-menu]').forEach(function (btn) {

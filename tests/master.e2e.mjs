@@ -41,6 +41,7 @@ for (const alt of [900, 640]) {
     kpis: [...document.querySelectorAll(".kpi__value")].map((k) => k.textContent.trim()), txt: document.querySelector(".console__content").textContent }));
   if (alt === 900) {
     ok(v.menu.some((m) => m.includes("Meus parceiros")), "Master: o menu do portal ganha a aba Meus parceiros");
+    ok((await p.textContent(".console__nav-title")).trim() === "Portal do Parceiro Master", "Master: o título no alto do menu é Portal do Parceiro Master");
     ok(/partners\.html\?m=abc123def456$/.test(v.link), "Link de convite próprio do master: " + v.link.replace(/^.*\//, ""));
     ok(v.kpis[0] === "14" && v.kpis[1] === "2" && /49[.,]95/.test(v.kpis[2]), "Resumo: 14 parceiros, 2 indicações no mês, comissão de master a receber US$ 49,95 " + JSON.stringify(v.kpis));
     ok(!/SECRETO|secreto@/.test(v.txt), "O nome e o e-mail do cliente de outro parceiro não aparecem na lista");
@@ -78,6 +79,7 @@ for (const alt of [900, 640]) {
   await p.waitForSelector(".console__nav a"); await p.waitForTimeout(400);
   const v = await p.evaluate(() => ({ menu: [...document.querySelectorAll(".console__nav a")].map((a) => a.textContent.trim()), tem: !!document.querySelector("#ms-card") }));
   ok(!v.menu.some((m) => m.includes("Meus parceiros")) && !v.tem, "Parceiro comum: sem a aba e sem acesso à tela pelo endereço");
+  ok((await p.textContent(".console__nav-title")).trim() === "Portal do Parceiro", "Parceiro comum: o título continua Portal do Parceiro");
   await p.context().close();
 }
 /* ---------- cadastro pelo link do master ---------- */
@@ -120,7 +122,18 @@ window.go = function (h) { if (h) window.__h = h; return AdminPayments.partners(
   await p.route("**/admin-teste.html*", (r) => r.fulfill({ contentType: "text/html", body: HTML }));
   await p.route("https://fx.test/**", (r) => r.fulfill({ json: { ok: true } }));
   const rola = () => p.evaluate(() => document.scrollingElement.scrollHeight > innerHeight + 1);
-  await p.goto(BASE + "/admin-teste.html#/parceiros?id=" + MID + "&tab=comissoes&ver=registradas"); await p.evaluate(() => window.go()); await p.waitForSelector("#pe-box tbody tr");
+  await p.goto(BASE + "/admin-teste.html#/parceiros"); await p.evaluate(() => window.go()); await p.waitForSelector("tr[data-id]");
+  const lista = () => p.evaluate(() => ({ vis: [...document.querySelectorAll("tr[data-id]")].filter((r) => !r.hidden).map((r) => r.children[0].querySelector("strong").textContent + "=" + r.children[1].textContent), n: document.querySelector("#pt-n").textContent, vazio: !document.querySelector("#pt-vazio").hidden, th: document.querySelectorAll("table.data--partners th")[1].textContent }));
+  let l = await lista();
+  ok(l.th === "Nível" && l.vis.length === 16 && l.vis.includes("Ana Master=Master Partner") && l.vis.includes("Beto Solto=Partner") && l.vis.includes("Parceiro 01=PartnerMaster: Ana Master"), "Lista de parceiros: coluna Nível com Master Partner, Partner e o nome do master de quem tem");
+  await p.screenshot({ path: OUT + "/master-admin-lista.png" });
+  await p.selectOption("#pt-lv", "master"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Ana Master") && l.n === "1 de 16", "Filtro por nível: Master Partner mostra só o master (" + l.n + ")");
+  await p.selectOption("#pt-lv", "partner"); l = await lista(); ok(l.vis.length === 15 && !l.vis.some((x) => x.startsWith("Ana Master")), "Filtro por nível: Partner mostra os 15 parceiros comuns");
+  await p.selectOption("#pt-lv", ""); await p.fill("#pt-q", "BETO"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Beto Solto"), "Busca por nome: acha sem diferenciar maiúsculas");
+  await p.fill("#pt-q", "contabil 5"); l = await lista(); ok(l.vis.length === 1 && l.vis[0].startsWith("Parceiro 06"), "Busca: acha também pelo nome da empresa, sem acento");
+  await p.fill("#pt-q", "zzz"); l = await lista(); ok(l.vis.length === 0 && l.vazio, "Busca sem resultado: mostra o aviso em vez da tabela vazia");
+  await p.fill("#pt-q", "");
+  await p.evaluate((u) => window.go(u), "#/parceiros?id=" + MID + "&tab=comissoes&ver=registradas"); await p.waitForSelector("#pe-box tbody tr");
   let v = await p.evaluate(() => ({ selos: [...document.querySelectorAll(".badge")].map((b) => b.textContent), abas: [...document.querySelectorAll(".subtabs a")].map((a) => a.textContent), linhas: document.querySelectorAll("#pe-box tbody tr").length, pg: document.querySelector("#pe-box [data-pg] span").textContent, apagar: document.querySelector("#pe-apagar").textContent, l0: document.querySelector("#pe-box tbody tr").textContent }));
   ok(v.selos.some((x) => x === "Master Partner · 5%") && v.selos.some((x) => x.startsWith("Mensalidade 10%")) && v.abas.includes("Parceiros dele"), "Admin, ficha do master: selos Master Partner 5% e Mensalidade 10%, e a aba Parceiros dele");
   ok(v.l0.includes("Master · abertura") && v.l0.includes("Parceiro: Parceiro 01") && v.l0.includes("Marcar como paga") && v.linhas < 20 && !(await rola()), `Comissões registradas: ${v.linhas} por página (${v.pg}), a pagar ${v.apagar}, sem rolagem`);

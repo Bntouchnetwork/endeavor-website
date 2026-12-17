@@ -30,7 +30,7 @@
   /* ---------------- i18n ---------------- */
   var D = {
     en: {
-      p_portal: 'Partner Portal', p_loginTitle: 'Partner portal', p_loginLead: 'For referral partners and for accountants, bookkeepers and property managers invited by Endeavor clients.',
+      p_portal: 'Partner Portal', p_portalMaster: 'Master Partner Portal', p_loginTitle: 'Partner portal', p_loginLead: 'For referral partners and for accountants, bookkeepers and property managers invited by Endeavor clients.',
       p_overviewLead: 'Documents and deadlines {c} shared with you.', p_clients: 'Client', p_noAccess: 'No partner access', p_noAccessText: 'This account is not linked to a partner program or to any client. If you were invited, confirm you used the same email. Questions: support@endeavorbiz.com.',
       useClientPortal: 'This account is a client account. Open the Client Portal instead.', usePartnerPortal: 'This account has partner access only. Open the Partner Portal instead.', openClient: 'Open Client Portal', openPartner: 'Open Partner Portal',
       access: 'Access', permCompanies: 'Companies', permAll: 'All companies (including new ones)', permDocs: 'Documents they can see', permOther: 'Other permissions',
@@ -81,7 +81,7 @@
       switchClient: 'Account', privacyNote: 'Access to every file is recorded for your security.', generic: 'Something went wrong. Please try again.'
     },
     pt: {
-      p_portal: 'Portal do Parceiro', p_loginTitle: 'Portal do parceiro', p_loginLead: 'Para parceiros de indicação e para contadores, bookkeepers e administradores de imóveis convidados por clientes da Endeavor.',
+      p_portal: 'Portal do Parceiro', p_portalMaster: 'Portal do Parceiro Master', p_loginTitle: 'Portal do parceiro', p_loginLead: 'Para parceiros de indicação e para contadores, bookkeepers e administradores de imóveis convidados por clientes da Endeavor.',
       p_overviewLead: 'Documentos e prazos que {c} compartilhou com você.', p_clients: 'Cliente', p_noAccess: 'Sem acesso de parceiro', p_noAccessText: 'Esta conta não está ligada ao programa de parceiros nem a nenhum cliente. Se você foi convidado, confira se usou o mesmo e-mail. Dúvidas: support@endeavorbiz.com.',
       useClientPortal: 'Esta é uma conta de cliente. Abra o Portal do Cliente.', usePartnerPortal: 'Esta conta tem só acesso de parceiro. Abra o Portal do Parceiro.', openClient: 'Abrir Portal do Cliente', openPartner: 'Abrir Portal do Parceiro',
       access: 'Acesso', permCompanies: 'Empresas', permAll: 'Todas as empresas (inclusive novas)', permDocs: 'Documentos que pode ver', permOther: 'Outras permissões',
@@ -132,7 +132,7 @@
       switchClient: 'Conta', privacyNote: 'O acesso a cada arquivo é registrado para a sua segurança.', generic: 'Algo deu errado. Tente de novo.'
     },
     es: {
-      p_portal: 'Portal de Socios', p_loginTitle: 'Portal de socios', p_loginLead: 'Para socios de referidos y para contadores, bookkeepers y administradores de propiedades invitados por clientes de Endeavor.',
+      p_portal: 'Portal de Socios', p_portalMaster: 'Portal de Socios Master', p_loginTitle: 'Portal de socios', p_loginLead: 'Para socios de referidos y para contadores, bookkeepers y administradores de propiedades invitados por clientes de Endeavor.',
       p_overviewLead: 'Documentos y plazos que {c} compartió con usted.', p_clients: 'Cliente', p_noAccess: 'Sin acceso de socio', p_noAccessText: 'Esta cuenta no está vinculada al programa de socios ni a ningún cliente. Si fue invitado, confirme que usó el mismo correo. Dudas: support@endeavorbiz.com.',
       useClientPortal: 'Esta es una cuenta de cliente. Abra el Portal del Cliente.', usePartnerPortal: 'Esta cuenta solo tiene acceso de socio. Abra el Portal de Socios.', openClient: 'Abrir Portal del Cliente', openPartner: 'Abrir Portal de Socios',
       access: 'Acceso', permCompanies: 'Empresas', permAll: 'Todas las empresas (incluso nuevas)', permDocs: 'Documentos que puede ver', permOther: 'Otros permisos',
@@ -547,7 +547,7 @@
         : '<div style="padding:0 .85rem .75rem;color:#fff;font-weight:600">' + esc(S.client.name) + '</div>';
     var navLi = function (n) { return n[0] === '-' ? '<li class="nav-sep" role="presentation">' + esc(n[1]) + '</li>' + (S.ref ? '<li role="presentation">' + clientBox + '</li>' : '') : '<li><a href="#/' + n[0] + '" data-view="' + n[0] + '"><svg class="icon" aria-hidden="true"><use href="#' + n[2] + '"/></svg>' + esc(n[1]) + (n[0] === 'invoices' ? '<span class="nav-badge" id="inv-badge" hidden></span>' : '') + (n[0] === 'documents' ? '<span class="nav-badge nav-badge--info" id="doc-badge" hidden></span>' : '') + (n[0] === 'mailbox' ? '<span class="nav-badge nav-badge--info" id="mail-badge" hidden></span>' : '') + '</a></li>'; };
     app.innerHTML = '<div class="console" id="console"><nav class="console__nav" id="console-nav" aria-label="' + t('portal') + '">' +
-      '<div class="console__nav-title">' + t('portal') + '</div>' +
+      '<div class="console__nav-title">' + t(PARTNER && S.partner && S.partner.is_master ? 'p_portalMaster' : 'portal') + '</div>' +
       (S.ref ? '<div style="padding:0 .85rem .75rem;color:#fff;font-weight:600">' + esc(S.partner.company || S.partner.name) + '<div style="font-weight:400;font-size:.8rem;color:var(--on-dark-muted)">' + esc(t('p_partnerLead')) + '</div></div>' : clientBox) +
       '<ul>' + navItems().map(navLi).join('') + '</ul>' +
       '<div class="console__nav-foot">' + esc(window.ENDEAVOR_FOOT ? ENDEAVOR_FOOT() : CFG.companyName) + '<br><a href="mailto:support@endeavorbiz.com" style="color:inherit">support@endeavorbiz.com</a></div></nav><div class="nav-backdrop" id="nav-backdrop"></div>' +
