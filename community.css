@@ -103,3 +103,37 @@ body.cm-page { background: #f5f6fa; }
 .cm-dados dd { margin: 0; font-weight: 600; color: #0b1f3a; overflow-wrap: anywhere; }
 .cm-dados a { color: #0b1f3a; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 520px) { .cm-dados > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---- 17/12/2026: banner no card, perfil aberto maior com os contatos à direita do logo, WhatsApp e estrelas vazias ---- */
+.cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* card com banner: a faixa no topo e o logo logo abaixo, um pouco por cima dela */
+.cm-card--ban { grid-template-rows: auto auto auto 1fr auto; padding-top: 0; overflow: hidden; }
+.cm-card__ban { grid-column: 1 / -1; height: 2.75rem; margin: 0 -1rem .25rem; background: #fff center / cover no-repeat; border-bottom: 1px solid #eef0f4; }
+.cm-card--ban .cm-avatar { grid-row: 2 / span 2; margin-top: -1.1rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(16 24 40 / .18); background-color: #fff; }
+.cm-card--ban { padding-bottom: .8rem; }
+.cm-card--ban .cm-avatar { width: 3rem; height: 3rem; }
+.cm-card--ban .cm-card__txt { margin-top: .2rem; line-height: 1.4; }
+.cm-card--ban .cm-card__pe { margin-top: .25rem; }
+/* perfil aberto: maior, com nome e segmento em cima e os contatos embaixo, à direita do logo */
+.cm-perfil { width: min(72rem, 100%); max-height: min(54rem, 94vh); }
+.cm-banner { height: 6.5rem; background-color: #fff; }
+.cm-perfil__id { align-items: flex-start; gap: 1.25rem; margin-top: 0; padding: .9rem 1.5rem 0; }
+.cm-perfil__id > .cm-avatar--lg { margin-top: -3rem; width: 6.5rem; height: 6.5rem; background-color: #fff; }
+.cm-perfil__id > div.cm-perfil__info { flex: 1 1 auto; padding-bottom: 0; }
+.cm-perfil__nome { margin: 0 0 .25rem; font-size: 1.6rem; }
+.cm-perfil__aval .cm-stars { font-size: 1.05rem; }
+.cm-perfil__corpo { padding: 1rem 1.5rem 1.5rem; }
+.cm-dados { margin: .7rem 0 0; display: grid; gap: .6rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cm-dados > div { display: block; padding: .45rem .75rem; border: 1px solid #e3e7ee; border-radius: 10px; background: #f8f9fc; min-width: 0; }
+.cm-dados > .cm-dados__end { grid-column: span 2; }
+.cm-dados dt { margin-bottom: .1rem; }
+.cm-dados dd { font-size: .95rem; line-height: 1.35; }
+.cm-dados__wa { border-color: #bfe3cd !important; background: #f0faf4 !important; }
+.cm-dados__wa a { color: #0e6b38; }
+@media (max-width: 700px) {
+  .cm-perfil__id { flex-wrap: wrap; padding-inline: 1rem; }
+  .cm-perfil__id > .cm-avatar--lg { width: 5rem; height: 5rem; margin-top: -2.5rem; }
+  .cm-dados { grid-template-columns: 1fr 1fr; } .cm-perfil__corpo { padding: 1rem; }
+}
+@media (max-width: 420px) { .cm-dados { grid-template-columns: 1fr; } .cm-dados > .cm-dados__end { grid-column: auto; } }
+.pf-prev .cm-card--ban .cm-card__txt { -webkit-line-clamp: 1; }
