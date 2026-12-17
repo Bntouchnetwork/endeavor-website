@@ -4,9 +4,9 @@
   'use strict';
   var T = {
     en: {
-      nav: 'Financing', title: 'Business Financing', lead: 'Request financing for your company and compare offers from our partner lenders.',
+      nav: 'Capital', title: 'Business Financing', lead: 'Request financing for your company and compare offers from our partner lenders.',
       d_broker: 'Endeavor is a broker, not a lender. Offers are made by our partner lenders.', d_fee: 'No upfront fee. Endeavor is paid only when the loan closes.',
-      h_title: 'Capital for your company to grow', h_sub: 'One request, sent to partner lenders. You compare the offers side by side and choose, with no upfront fee.',
+      h_title: 'Capital for your business', h_sub: 'One request, sent to partner lenders. You compare the offers side by side and choose, with no upfront fee.',
       apply: 'Request financing', mine: 'My requests', back: 'Back', next: 'Continue', prev: 'Previous', pages: 'Pages', save: 'Save', close: 'Close',
       pr_title: 'Products', pr_loc: 'Line of credit', pr_loc_d: 'An approved limit you draw from when you need it. You pay only on what you use.',
       pr_term: 'Term loan', pr_term_d: 'One amount received at once, repaid in fixed payments over a set term.',
@@ -44,9 +44,9 @@
       ownerOnly: 'Only the account owner can request financing.'
     },
     pt: {
-      nav: 'Financiamento', title: 'Financiamento Empresarial', lead: 'Peça financiamento para a sua empresa e compare as ofertas dos nossos lenders parceiros.',
+      nav: 'Capital', title: 'Financiamento Empresarial', lead: 'Peça financiamento para a sua empresa e compare as ofertas dos nossos lenders parceiros.',
       d_broker: 'A Endeavor é um broker, não um lender. As ofertas são feitas pelos lenders parceiros.', d_fee: 'Sem taxa antecipada. A Endeavor só é paga quando o empréstimo fecha.',
-      h_title: 'Capital para a sua empresa crescer', h_sub: 'Um pedido só, enviado aos lenders parceiros. Você compara as ofertas lado a lado e escolhe, sem taxa antecipada.',
+      h_title: 'Capital para a sua empresa', h_sub: 'Um pedido só, enviado aos lenders parceiros. Você compara as ofertas lado a lado e escolhe, sem taxa antecipada.',
       apply: 'Solicitar financiamento', mine: 'Meus pedidos', back: 'Voltar', next: 'Continuar', prev: 'Anterior', pages: 'Páginas', save: 'Salvar', close: 'Fechar',
       pr_title: 'Produtos', pr_loc: 'Linha de crédito', pr_loc_d: 'Um limite aprovado que você usa quando precisa. Paga só sobre o que usar.',
       pr_term: 'Term loan', pr_term_d: 'Um valor recebido de uma vez, pago em parcelas fixas por um prazo definido.',
@@ -84,9 +84,9 @@
       ownerOnly: 'Só o dono da conta pode pedir financiamento.'
     },
     es: {
-      nav: 'Financiamiento', title: 'Financiamiento Empresarial', lead: 'Solicite financiamiento para su empresa y compare las ofertas de nuestros lenders aliados.',
+      nav: 'Capital', title: 'Financiamiento Empresarial', lead: 'Solicite financiamiento para su empresa y compare las ofertas de nuestros lenders aliados.',
       d_broker: 'Endeavor es un broker, no un lender. Las ofertas las hacen los lenders aliados.', d_fee: 'Sin cargo anticipado. Endeavor solo cobra cuando el préstamo se cierra.',
-      h_title: 'Capital para que su empresa crezca', h_sub: 'Una sola solicitud, enviada a los lenders aliados. Usted compara las ofertas lado a lado y elige, sin cargo anticipado.',
+      h_title: 'Capital para tu empresa', h_sub: 'Una sola solicitud, enviada a los lenders aliados. Usted compara las ofertas lado a lado y elige, sin cargo anticipado.',
       apply: 'Solicitar financiamiento', mine: 'Mis solicitudes', back: 'Volver', next: 'Continuar', prev: 'Anterior', pages: 'Páginas', save: 'Guardar', close: 'Cerrar',
       pr_title: 'Productos', pr_loc: 'Línea de crédito', pr_loc_d: 'Un límite aprobado que usa cuando lo necesita. Paga solo sobre lo que use.',
       pr_term: 'Term loan', pr_term_d: 'Un monto recibido de una vez, pagado en cuotas fijas durante un plazo definido.',

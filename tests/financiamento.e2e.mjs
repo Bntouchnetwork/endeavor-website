@@ -27,7 +27,8 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1280, height: 640 }, { 
 }
 {
   const p = await abre(); const t1 = await txt(p);
-  ok(/Capital para a sua empresa crescer/.test(t1) && /Solicitar financiamento/.test(t1), "Hero com título, subtítulo e botão Solicitar financiamento");
+  ok(/Capital para a sua empresa/.test(t1) && /Solicitar financiamento/.test(t1), "Hero com título, subtítulo e botão Solicitar financiamento");
+  ok(await p.evaluate(() => ELoans.label("pt") === "Capital" && ELoans.label("en") === "Capital" && ELoans.label("es") === "Capital") && /'financiamento', 'Capital'/.test(readFileSync("admin.js", "utf8")), "A aba se chama Capital no Portal do Cliente e no Admin, nos três idiomas");
   ok(/A Endeavor é um broker, não um lender\. As ofertas são feitas pelos lenders parceiros\./.test(t1) && /Sem taxa antecipada\. A Endeavor só é paga quando o empréstimo fecha\./.test(t1), "Os dois avisos fixos aparecem");
   await p.screenshot({ path: OUT + "/fin-hero.png" });
   await p.click('#ln-nav [data-d="1"]'); ok(/Linha de crédito/.test(await txt(p)) && /Term loan/.test(await txt(p)) && /MCA/.test(await txt(p)), "Produtos: linha de crédito, term loan e MCA");
@@ -37,7 +38,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 1280, height: 640 }, { 
   await p.click(".ln-faq details:nth-child(3) summary"); ok(await p.evaluate(() => [...document.querySelectorAll(".ln-faq details")].filter((d) => d.open).length) === 1 && await semRolagem(p), "FAQ: uma resposta aberta por vez, sem rolagem");
   await p.context().close();
   const q = await abre("?req=1"); for (let i = 0; i < 3; i++) await q.click('#ln-nav [data-d="1"]'); ok(/Tempo de empresa\s*6 meses ou mais/i.test(await txt(q)), "Requisito escrito pelo admin aparece para o cliente"); await q.context().close();
-  for (const [l, re] of [["en", /Endeavor is a broker, not a lender/], ["es", /Endeavor es un broker, no un lender/]]) { const r = await abre("?lang=" + l); ok(re.test(await txt(r)), "Idioma " + l); await r.context().close(); }
+  for (const [l, re] of [["en", /Capital for your business[\s\S]*Endeavor is a broker, not a lender/], ["es", /Capital para tu empresa[\s\S]*Endeavor es un broker, no un lender/]]) { const r = await abre("?lang=" + l); ok(re.test(await txt(r)), "Idioma " + l); await r.context().close(); }
   const m = await abre("", "", { width: 390, height: 800 }); ok(await m.evaluate(() => [...document.querySelectorAll("#ln-pages > *")].filter((x) => !x.hidden).length) === 5, "No celular as 5 seções aparecem uma abaixo da outra"); await m.context().close();
   const c = await abre("?colab=1"); ok(/Só o dono da conta/.test(await txt(c)), "Colaborador não pede financiamento"); await c.context().close();
 }

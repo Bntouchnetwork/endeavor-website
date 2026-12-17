@@ -30,8 +30,8 @@
   async function view(el, X) {
     var sb = X.sb, esc = X.esc, tab = param('tab') || 'pedidos', abrir = param('id');
     var abas = [['pedidos', 'Pedidos'], ['lenders', 'Lenders'], ['espera', 'Lista de espera'], ['config', 'Configurações']];
-    var topo = '<div class="console__head"><div><h1>Financiamento</h1><p class="portal-muted">Pedidos de financiamento empresarial. A Endeavor é broker: monta o pedido, envia aos lenders parceiros e libera as ofertas para o cliente comparar.</p></div></div>' +
-      '<nav class="subtabs" aria-label="Financiamento">' + abas.map(function (a) { return '<a href="#/financiamento?tab=' + a[0] + '"' + (a[0] === tab ? ' aria-current="page"' : '') + '>' + a[1] + '</a>'; }).join('') + '</nav><div class="portal-alert" id="lo-m" role="status"></div>';
+    var topo = '<div class="console__head"><div><h1>Capital</h1><p class="portal-muted">Pedidos de financiamento empresarial. A Endeavor é broker: monta o pedido, envia aos lenders parceiros e libera as ofertas para o cliente comparar.</p></div></div>' +
+      '<nav class="subtabs" aria-label="Capital">' + abas.map(function (a) { return '<a href="#/financiamento?tab=' + a[0] + '"' + (a[0] === tab ? ' aria-current="page"' : '') + '>' + a[1] + '</a>'; }).join('') + '</nav><div class="portal-alert" id="lo-m" role="status"></div>';
     var de = function () { return view(el, X); }, m = function () { return el.querySelector('#lo-m'); };
     var faz = async function (p, ok) { var r = await p; if (r.error) { X.msg(m(), X.errText(r.error), 'error'); return false; } await de(); if (ok) X.msg(m(), ok, 'ok'); return true; };
 
