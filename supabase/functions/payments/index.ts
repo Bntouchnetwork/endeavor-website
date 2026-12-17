@@ -794,6 +794,35 @@ async function handle(req: Request, body: any) {
     await admin.from("billing_requests").update({ sent_at: new Date().toISOString() }).eq("id", br!.id);
     return { ok: true, url };
   }
+  // Admin › Teste de e-mails: sends one automatic e-mail with sample data to the address typed on the screen. Nothing is saved and no real link is created.
+  if (a === "email_test") {
+    needAdmin(c);
+    const to = String(body.to || "").trim().toLowerCase(), l = ["pt", "en", "es"].includes(body.lang) ? body.lang : "pt", key = String(body.key || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) throw new Fail("invalid_email");
+    const ex = `${SITE}/index.html?lang=${l}#teste`, name = "Maria Exemplo", in7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString();
+    const one = [{ description: l === "en" ? "LLC formation (example)" : l === "es" ? "Apertura de LLC (ejemplo)" : "Abertura de LLC (exemplo)", amount_cents: 99700, quantity: 1 }];
+    const mon = [{ description: l === "en" ? "Monthly maintenance (example)" : l === "es" ? "Mantenimiento mensual (ejemplo)" : "Manutenção mensal (exemplo)", amount_cents: 5700, quantity: 1, recurring: "month" }];
+    const make: Record<string, () => { subject: string; html: string; text: string }> = {
+      invoice: () => invoiceEmail({ lang: l, name, number: "TESTE-0001", total: 99700, cur: "usd", due: in7, items: one, description: null, payUrl: ex, pdfUrl: null }),
+      invoice_reminder: () => invoiceEmail({ lang: l, name, number: "TESTE-0001", total: 99700, cur: "usd", due: in7, items: one, description: null, payUrl: ex, pdfUrl: null, reminder: 1 }),
+      invoice_overdue: () => invoiceEmail({ lang: l, name, number: "TESTE-0001", total: 99700, cur: "usd", due: new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10), items: one, description: null, payUrl: ex, pdfUrl: null, reminder: 2, daysLate: 5 }),
+      receipt: () => receiptEmail({ lang: l, name, number: "TESTE-0001", amount: 105400, cur: "usd", paidAt: today, items: one.concat(mon as any), receiptUrl: ex, pdfUrl: null, portalUrl: `${SITE}/client.html?lang=${l}`, monthly: { cents: 5700, first: in7 } }),
+      failed: () => failedEmail({ lang: l, name, number: "TESTE-0002", amount: 5700, cur: "usd", payUrl: ex }),
+      proposal: () => proposalEmail({ lang: l, name, title: l === "en" ? "Proposal (example)" : l === "es" ? "Propuesta (ejemplo)" : "Proposta (exemplo)", intro: null, included: ["LLC", "EIN", "Registered Agent"], items: one.concat(mon as any), cur: "usd", oneTime: 99700, monthly: 5700, validUntil: in7, acceptUrl: ex, rejectUrl: ex, number: "TESTE-P01" }),
+      intake: () => intakeEmail({ lang: l, name, url: ex }),
+      intake_reminder: () => intakeEmail({ lang: l, name, url: ex, reminder: true }),
+      doc_request: () => docRequestEmail({ lang: l, name, items: [{ title: l === "en" ? "Passport of the member (example)" : l === "es" ? "Pasaporte del socio (ejemplo)" : "Passaporte do sócio (exemplo)", company: "Exemplo LLC", due: in7, note: null }], url: ex }),
+      ach: () => achEmail({ lang: l, name, url: ex, monthly: 5700, cur: "usd" }),
+      access_client: () => accessEmail({ lang: l, kind: "client", reset: false, name, clientName: "Exemplo LLC", link: ex, page: "client.html" }),
+      access_store: () => accessEmail({ lang: l, kind: "store", reset: false, name, clientName: "Exemplo LLC", link: ex, page: "client.html", services: ["Registered Agent", "Business Address with Mailing Service"] }),
+      access_reset: () => accessEmail({ lang: l, kind: "client", reset: true, name, clientName: "Exemplo LLC", link: ex, page: "client.html" }),
+      team: () => teamEmail("Compra pela loja (exemplo)", [["Cliente", name], ["Produto", "Pacote Essencial de Abertura"], ["Valor", "$1,054.00"]], { url: SITE + "/admin.html#/pagamentos", label: "Abrir no admin" }),
+    };
+    if (!make[key]) throw new Fail("unknown_email", 404);
+    const m = make[key]();
+    await sendMail(to, "[TESTE] " + m.subject, m.html, m.text);
+    return { ok: true, subject: m.subject };
+  }
   if (a === "invoice_create") {
     needAdmin(c);
     const id = await createInvoice({ ...body, created_by: c.email });

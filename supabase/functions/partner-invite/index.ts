@@ -388,6 +388,30 @@ Deno.serve(async (req) => {
     }
 
     if (!isAdmin) return json({ error: "forbidden" }, 403);
+    // Admin › Teste de e-mails: the partner e-mails with sample data, to the address typed on the screen. Nothing is saved, no access link is created.
+    if (body.action === "email_test") {
+      const to = String(body.to || "").trim().toLowerCase(), lang = L(body.lang), key = String(body.key || "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) return json({ error: "invalid_email" }, 400);
+      const first = "Maria", portal = `${SITE}/partner.html?lang=${lang}`, ex = `${SITE}/partners.html?lang=${lang}#teste`, t = T[lang] as Record<string, string>, w = W[lang];
+      let m: { subject: string; html: string; text: string } | null = null;
+      if (key === "partner_invite") m = { subject: f(t.subject, first), html: emailHtml(lang, first, ex, portal), text: emailText(lang, first, ex, portal) };
+      if (key === "partner_welcome") {
+        const inner = P_(f(w.hi, first)) + P_(w.intro) + H_(w.next) + STEPS([[w.s1, w.s1d], [w.s2, w.s2d], [w.s3, w.s3d, w.s3n], [w.s4, w.s4d]]);
+        m = { subject: f(w.subject, first), html: shell(lang, { title: f(w.subject, first), kicker: w.kicker, h1: w.h1, pre: w.pre, body: inner, cta: w.cta, url: ex, note: t.ctaNote }), text: [f(w.hi, first), "", w.intro, "", w.cta + ": " + ex].join("\n") };
+      }
+      if (key === "partner_contract") {
+        const c = C[lang], inner = P_(f(t.hi, first)) + P_(c.body.replace("{pct}", "10%")) + P_(c.body2);
+        m = { subject: c.subject, html: shell(lang, { title: c.subject, kicker: w.kicker, h1: c.h1, pre: c.pre, body: inner, cta: c.cta, url: ex, note: c.note }), text: [f(t.hi, first), "", c.body.replace("{pct}", "10%"), c.body2, "", c.cta + ": " + ex].join("\n") };
+      }
+      if (key === "partner_contract_done") {
+        const d = D[lang], inner = P_(f(t.hi, first)) + P_(d.body) + P_(d.body2);
+        m = { subject: d.subject, html: shell(lang, { title: d.subject, kicker: w.kicker, h1: d.h1, pre: d.pre, body: inner, cta: d.cta, url: portal }), text: [d.body, d.body2, "", d.cta + ": " + portal].join("\n") };
+      }
+      if (!m) return json({ error: "unknown_email" }, 404);
+      if (SMTP_PASS.length < 8) return json({ error: "mail_not_configured" }, 503);
+      await mailer().sendMail({ from: { name: FROM_NAME, address: SMTP_USER }, to, replyTo: SMTP_USER, subject: "[TESTE] " + m.subject, html: m.html, text: m.text });
+      return json({ ok: true, subject: m.subject });
+    }
     const { data: me } = await user.auth.getUser();
     const adminEmail = me?.user?.email || "admin";
     const { data: p } = await db.from("partners").select("*").eq("id", String(body.partner_id || "")).single();

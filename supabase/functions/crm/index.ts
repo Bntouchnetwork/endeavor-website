@@ -494,6 +494,27 @@ Deno.serve(async (req) => {
       if (!isAdmin) return json({ error: "forbidden" }, 403);
       const email = (await user.auth.getUser()).data.user?.email ?? "admin";
       if (body.action === "status") return json({ email: mailOn(), via: sesOn() ? "ses" : mailOn() ? "gmail" : null, whatsapp: waOn(), whatsapp_webhook: !!(WA_VERIFY && WA_SECRET), ai: !!AI_ON });
+      // Admin › Teste de e-mails: the partner and lead notices with sample data, to the address typed on the screen. Not logged, no dedupe.
+      if (body.action === "email_test") {
+        const to = String(body.to || "").trim().toLowerCase(), l = lang(body.lang), key = String(body.key || "");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 200) return json({ error: "invalid_email" }, 400);
+        if (!mailOn()) return json({ error: "mail_not_configured" }, 503);
+        await loadFrom();
+        const n = "Maria", c = "Exemplo LLC", a2 = money(9970, "usd", l), v = { c, a: a2, i: "TESTE-0001" }, ref = portal(l, "#/referrals"), com = portal(l, "#/commissions");
+        const st = ["contacted", "proposal", "onboarding", "in_process", "completed"].includes(String(body.step)) ? String(body.step) : "contacted";
+        const mk: Record<string, () => { subject: string; mail: Parameters<typeof shell>[1] }> = {
+          ref_step: () => ({ subject: fill(T[l].refSubj, { c, s: ST[l][st] }), mail: { kicker: T[l].kRef, h1: fill(T[l].refH1, { c, s: ST[l][st] }), pre: STD[l][st], paras: [hi(l, n), esc(STD[l][st])], cta: T[l].refCta, url: ref } }),
+          client_paid: () => ({ subject: fill(T[l].paidSubj, v), mail: { kicker: T[l].kRef, h1: fill(T[l].paidH1, v), pre: fill(T[l].paidP, v).replace(/<[^>]+>/g, ""), paras: [hi(l, n), fill(T[l].paidP, v), esc(T[l].paidHeld)], cta: T[l].refCta, url: com } }),
+          commission_paid: () => ({ subject: fill(T[l].commSubj, v), mail: { kicker: T[l].kRef, h1: T[l].commH1, pre: fill(T[l].commP, v).replace(/<[^>]+>/g, ""), paras: [hi(l, n), fill(T[l].commP, v), esc(T[l].commStripe)], cta: T[l].refCta, url: com } }),
+          master_paid: () => { const cc = fill(T[l].eFrom, { n: "João Exemplo" }), a5 = money(4985, "usd", l); return { subject: fill(T[l].ePaidSubj, { c: cc }), mail: { kicker: T[l].kRef, h1: T[l].ePaidH1, pre: fill(T[l].ePaidP, { c: cc, a: a5 }).replace(/<[^>]+>/g, ""), paras: [hi(l, n), fill(T[l].ePaidP, { c: esc(cc), a: esc(a5) }), esc(T[l].paidHeld)], cta: T[l].refCta, url: com } }; },
+          followup_1: () => ({ subject: fill(T[l].f1Subj, { n }), mail: { kicker: T[l].kLead, h1: T[l].f1H1, pre: T[l].f1P, paras: [hi(l, n), esc(T[l].f1P)], cta: T[l].fCta, url: `${SITE}/schedule.html?lang=${l}`, foot: T[l].fStop } }),
+          followup_2: () => ({ subject: T[l].f2Subj, mail: { kicker: T[l].kLead, h1: T[l].f2H1, pre: T[l].f2P, paras: [hi(l, n), esc(T[l].f2P)], cta: T[l].fCta, url: `${SITE}/schedule.html?lang=${l}`, foot: T[l].fStop } }),
+        };
+        if (!mk[key]) return json({ error: "unknown_email" }, 404);
+        const m = mk[key]();
+        await transport().sendMail({ from: { name: "Endeavor Business Hub", address: FROM }, to, replyTo: SUPPORT, subject: "[TESTE] " + m.subject, html: shell(l, m.mail), text: textOf(m.mail, l) });
+        return json({ ok: true, subject: m.subject });
+      }
       if (body.action === "run_now") return json(await tick());
       // skill Prazos fiscais: verifica agora a próxima empresa da fila (ou a empresa indicada)
       if (body.action === "deadlines_run") return json(await deadlinesNext(db, { companyId: body.company_id ? String(body.company_id) : undefined, force: true }));
