@@ -750,7 +750,9 @@ export const adminRoutes: Route[] = [
     need(ctx, "settings:write");
     return await withApp(async (t) => {
       const [s] = await t`select value from settings where key = 'general'`;
-      const v = { ...(s?.value ?? {}), ...pick(body, ["issuer_name", "issuer_address", "invoice_net_days", "default_alert_thresholds"]) };
+      const v: R = { ...(s?.value ?? {}), ...pick(body, ["issuer_name", "issuer_address", "invoice_net_days", "default_alert_thresholds"]) };
+      // access keys hidden from the console list (Admin > Hub AI > Chaves de acesso): only a list of ids, nothing is deleted
+      if (Array.isArray(body.hidden_api_key_ids)) v.hidden_api_key_ids = [...new Set((body.hidden_api_key_ids as unknown[]).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(x)))].slice(0, 1000);
       await t`insert into settings (key, value) values ('general', ${t.json(v)}) on conflict (key) do update set value = excluded.value`;
       await ctx.audit(t, "settings.update", "", "", null, body);
       return { general: v };

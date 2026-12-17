@@ -16,7 +16,7 @@ const D = {
   budgets: [{ id: "BGT1", company_id: "CMP1", company_name: "Endeavor", platform_id: null, monthly_budget: 300, daily_limit: null, hard_limit: 500, mtd_spend: "4.55", today_spend: "0.20", auto_suspend: true, measure: "billable", alert_thresholds: [50, 80, 100] }],
 };
 const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${B}/styles.css"><link rel="stylesheet" href="${B}/portal.css"></head><body class="portal"><main id="v" style="padding:1.5rem 2rem"></main><div class="overlay" id="overlay" hidden></div>
-<script>window.__h = location.hash || "#/hubai"; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; } };</script><script src="${B}/admin-hub.js"></script><script src="${B}/admin-projects.js"></script><script>
+<script>window.__h = location.hash || "#/hubai"; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; }, go: function (h) { window.__h = h; return window.go(); } };</script><script src="${B}/admin-hub.js"></script><script src="${B}/admin-projects.js"></script><script>
 var ov = document.getElementById("overlay");
 function Q() { var o = { select: function () { return o; }, gte: function () { return o; }, lt: function () { return o; }, order: function () { return o; }, limit: function () { return o; }, eq: function () { return o; }, then: function (r) { return Promise.resolve({ data: [], error: null }).then(r); } }; return o; }
 var ctx = { sb: { from: Q, auth: { getSession: function () { return Promise.resolve({ data: { session: { access_token: "tok.endeavor.admin" } } }); } } }, q: function (x) { return Promise.resolve(x).then(function (r) { return r.data; }); },
@@ -33,6 +33,7 @@ await p.route(HUB + "/**", (r) => { const q = r.request(), u = new URL(q.url()),
   if (m === "OPTIONS") return r.fulfill({ status: 204, headers: H });
   const j = (x, s = 200) => r.fulfill({ status: s, headers: H, json: x });
   if (globalThis.__nega) return j({ detail: "Not authenticated" }, 401);
+  if (path.endsWith("/settings")) { if (m === "PUT") globalThis.__ocultas = b.hidden_api_key_ids; return j({ general: { hidden_api_key_ids: globalThis.__ocultas || [] } }); }
   if (m === "GET") { if (path.endsWith("/providers")) return j({ providers: D.providers, provider_types: ["anthropic", "openai", "google"] }); if (path.endsWith("/api-keys")) return j({ keys: D.keys, scopes: [] }); return j(D[path.split("/").pop()] || []); }
   if (path.endsWith("/test")) return j({ ok: true, message: "3 modelos disponíveis", status: "connected" });
   if (path.endsWith("/api-keys") || path.endsWith("/rotate")) return j({ key: D.keys[0], secret: "hub_live_SEGREDO_DE_TESTE_123456" });
@@ -87,6 +88,15 @@ u = ult("POST", "/platforms"); ok(u && u.b.company_id === "CMP1" && u.b.name ===
 
 await abre("chaves"); t = await p.textContent(".hb-tab");
 ok(t.includes("hub_live_abc123…") && t.includes("Trocada") && await p.locator('[data-troca="KEY0"]').count() === 0, "Chaves: só o começo da chave aparece; chave trocada não tem ações");
+// ocultar chave que já não vale (nada é apagado)
+ok(await p.locator('[data-oculta="KEY1"]').count() === 0 && (await p.textContent('[data-oculta="KEY0"]')) === "Ocultar" && await p.locator("#hb-ocultas").count() === 0, "Chaves: Ocultar só nas que já não valem; a ativa não tem o botão");
+await p.click('[data-oculta="KEY0"]'); await p.waitForSelector("#hb-ocultas");
+u = ult("PUT", "/settings"); ok(u && u.b.hidden_api_key_ids.join() === "KEY0" && !(await p.textContent(".hb-tab")).includes("Antiga") && (await p.textContent("#hb-ocultas")) === "Mostrar ocultas (1)", "Chaves: Ocultar tira a chave da lista e guarda só o id no motor");
+await p.evaluate(() => window.go("#/hubai?aba=chaves&ocultas=1")); await p.waitForSelector('[data-oculta="KEY0"]');
+ok((await p.textContent(".hb-tab")).includes("Antiga") && (await p.textContent('[data-oculta="KEY0"]')) === "Mostrar" && (await p.textContent("#hb-ocultas")) === "Esconder ocultas", "Chaves: Mostrar ocultas traz a chave de volta, marcada como oculta");
+await p.screenshot({ path: OUT + "/hub-chaves-ocultas.png" });
+await p.click('[data-oculta="KEY0"]'); await p.waitForFunction(() => !document.querySelector("#hb-ocultas") && !!document.querySelector('[data-oculta="KEY0"]'));
+u = ult("PUT", "/settings"); ok(u.b.hidden_api_key_ids.length === 0 && (await p.textContent('[data-oculta="KEY0"]')) === "Ocultar", "Chaves: Mostrar devolve a chave para a lista normal");
 await p.click("#hb-novo"); await p.waitForSelector("#hk-n"); await p.selectOption("#hk-p", "PLT2"); await p.fill("#hk-n", "Produção LOS"); await p.fill("#hk-g", "50"); await p.click("#overlay button[type=submit]"); await p.waitForSelector("#hk-seg");
 u = ult("POST", "/api-keys"); ok(u && u.b.platform_id === "PLT2" && u.b.name === "Produção LOS" && u.b.monthly_spend_limit === 50 && (await p.inputValue("#hk-seg")) === "hub_live_SEGREDO_DE_TESTE_123456", "Chaves: nova chave mostra o segredo uma vez, com o botão Copiar");
 await p.screenshot({ path: OUT + "/hub-chave.png" }); await p.click("#hk-ok"); await p.waitForSelector(".hb-card tbody tr");
