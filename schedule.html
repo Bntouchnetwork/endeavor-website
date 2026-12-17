@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Google tag (Google Ads): not loaded when the address carries a private link, an order or personal data -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    if (!/[?&](reschedule|embed|email|name|o|session_id)=/.test(location.search)) {
+      gtag('js', new Date());
+      var gt = document.createElement('script'); gt.async = true;
+      gt.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-W3PZFXG2';
+      document.head.appendChild(gt);
+    }
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Schedule a Call | Endeavor Business Hub</title>
@@ -9,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270116">
-  <link rel="stylesheet" href="portal.css?v=20270230">
+  <link rel="stylesheet" href="portal.css?v=20270231">
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('is-embed');</script>
 </head>
 <body class="portal">
@@ -102,6 +113,6 @@
 <script src="app-config.js?v=20261212"></script>
 <script src="portal-common.js?v=20261212"></script>
 <script src="phone-intl.js?v=20261212"></script>
-<script src="schedule.js?v=20270116"></script>
+<script src="schedule.js?v=20270231"></script>
 </body>
 </html>

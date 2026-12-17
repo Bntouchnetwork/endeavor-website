@@ -203,7 +203,16 @@
         when_client: whenText(start) + ' [' + userTz + ']', notes: $('b-notes').value.trim(),
         _autoresponse: t('doneTitle') + ' – ' + whenText(start) + '. ' + t('doneText')
       });
-      showDone(start, end, mt, topicSel.options[topicSel.selectedIndex].text);
+      var topicLabel = topicSel.options[topicSel.selectedIndex].text;
+      // public page: go to the confirmation page (Google Ads counts the lead there); inside a portal (embed) it stays here
+      if (!/[?&]embed=1/.test(location.search)) {
+        try {
+          sessionStorage.setItem('endeavor-booked', JSON.stringify({ start: start.toISOString(), end: end.toISOString(), when: whenText(start), note: info.meeting_note || '',
+            text: $('done-text').textContent, title: t('evTitle'), details: doneDetails(mt, topicLabel) }));
+          location.assign('obrigado.html?t=agenda&lang=' + EP.lang); return;
+        } catch (e3) { /* no sessionStorage: confirm on this page */ }
+      }
+      showDone(start, end, mt, topicLabel);
     } catch (e) {
       var code = String(e.code || e.message || '');
       var key = ['slot_unavailable', 'too_many_bookings', 'invalid_email', 'invalid_name', 'invalid_phone'].filter(function (k) { return code.indexOf(k) > -1; })[0];
@@ -213,12 +222,13 @@
     }
   });
 
+  function doneDetails(mt, topicLabel) { return topicLabel + ' · ' + (mt === 'video' ? t('video') : mt === 'phone' ? t('phoneCall') : 'WhatsApp') + '\nsupport@endeavorbiz.com · +1 (407) 436-9567'; }
   function icsDate(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
   function showDone(start, end, mt, topicLabel) {
     $('booking').hidden = true; $('done').hidden = false;
     $('done-when').textContent = whenText(start);
     $('done-note').textContent = info.meeting_note || '';
-    var title = t('evTitle'), details = topicLabel + ' · ' + (mt === 'video' ? t('video') : mt === 'phone' ? t('phoneCall') : 'WhatsApp') + '\nsupport@endeavorbiz.com · +1 (407) 436-9567';
+    var title = t('evTitle'), details = doneDetails(mt, topicLabel);
     $('gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + icsDate(start) + '/' + icsDate(end) + '&details=' + encodeURIComponent(details);
     $('ics').onclick = function () {
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Endeavor Business Hub//Scheduling//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',

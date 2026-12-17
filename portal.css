@@ -1941,3 +1941,14 @@ table.data.hb-tab tr.hb-oculta td { opacity: .6; }
 .hb-lim .field { margin-bottom: .35rem; }
 .hb-lim .portal-btn-row { margin-top: .5rem; }
 .hb-lim .portal-alert { margin-top: .4rem; }
+
+/* Confirmation page (obrigado.html): one card, fixed, no scrolling on desktop */
+.thanks__main { max-width: 40rem; }
+.thanks__card { text-align: center; }
+.thanks__ok { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #e7f5ec; color: #1e7a45; margin-bottom: .75rem; }
+.thanks__btns { justify-content: center; margin-top: var(--space-3); }
+.thanks__help { margin: var(--space-3) 0 0; font-size: .9rem; }
+@media (min-width: 900px) {
+  body.thanks { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  body.thanks .thanks__main { flex: 1; width: 100%; display: grid; place-items: center; padding-top: 1rem; padding-bottom: 1rem; }
+}

@@ -392,6 +392,8 @@
       formSent = true;
       statusEl.textContent = ui('success');
       form.reset();
+      // confirmation page: Google Ads counts the lead when it loads
+      location.assign('obrigado.html?t=contato&lang=' + lang);
       rules.forEach(function (r) { document.getElementById(r.id).removeAttribute('aria-invalid'); });
     }).catch(function () {
       formSent = false;
