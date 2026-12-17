@@ -220,6 +220,20 @@
       NAV.map(function (n) { return '<li><a href="#/' + n[0] + '" data-view="' + n[0] + '"><svg class="icon" aria-hidden="true"><use href="#' + n[2] + '"/></svg>' + n[1] + '</a></li>'; }).join('') +
       '</ul><div class="console__nav-foot">' + (window.ENDEAVOR_FOOT ? ENDEAVOR_FOOT() : 'Endeavor Business Hub') + '<br>Acesso restrito</div></nav><div class="nav-backdrop" id="nav-backdrop"></div><main class="console__content" id="view" tabindex="-1"></main></div>' +
       '<div class="overlay" id="overlay" hidden></div>';
+    // menu da esquerda fixo: a altura de cada item acompanha a janela; se nem assim couber, os itens vão para duas colunas. No celular o menu abre por cima e rola normalmente.
+    var fitNav = function () {
+      var nav = $('#console-nav'), ul = nav && nav.querySelector('ul'); if (!ul) return;
+      nav.classList.remove('nav-fit', 'nav-2col', 'nav-compacto'); ul.style.removeProperty('--nav-h');
+      if (window.innerWidth < 1000) return;
+      var n = ul.children.length, pe = nav.querySelector('.console__nav-foot'), ti = nav.querySelector('.console__nav-title');
+      var livre = function () { var cs = getComputedStyle(nav); return nav.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (pe ? pe.offsetHeight : 0) - (ti ? ti.offsetHeight : 0) - 12; };
+      var h = Math.floor(livre() / n) - 2;
+      if (h >= 42) return;                                   // cabe no tamanho normal
+      nav.classList.add('nav-fit'); h = Math.floor(livre() / n) - 2;   // no modo compacto o rodapé e as margens encolhem
+      if (h < 20) { nav.classList.add('nav-2col'); h = Math.floor(livre() / Math.ceil(n / 2)) - 2; if (h < 27) nav.classList.add('nav-compacto'); }
+      ul.style.setProperty('--nav-h', Math.max(20, Math.min(h, 41)) + 'px');
+    };
+    fitNav(); if (!window.__fitNavOn) { window.__fitNavOn = true; window.addEventListener('resize', function () { if (document.getElementById('console-nav')) fitNav(); }); }
     var tgl = $('#nav-toggle'), con = $('#console');
     tgl.hidden = false;
     function setNav(open) { con.classList.toggle('nav-open', open); tgl.setAttribute('aria-expanded', String(open)); tgl.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); }
