@@ -116,20 +116,20 @@
     var total = function (pid, f) { return invs.filter(function (i) { return i.partner_id === pid && f(i); }).reduce(function (s, i) { return s + i.partner_amount_cents; }, 0); };
     var pendingAll = invs.filter(function (i) { return i.status === 'paid' && i.transfer_status === 'pending'; }).reduce(function (s, i) { return s + i.partner_amount_cents; }, 0);
     view.innerHTML = head(esc, 'Parceiros', 'Programa de indicações: convide parceiros, acompanhe as indicações e os repasses de comissão via Stripe Connect.', '<div class="portal-btn-row"><a class="btn btn--ghost" href="#/crm?auto=1">Vídeo e automações</a><button class="btn btn--navy" type="button" id="pt-new">Novo parceiro</button></div>') +
-      '<div class="kpis" style="margin-bottom:1.25rem">' + kpi(esc, 'Parceiros ativos', parts.filter(function (p) { return p.status === 'active' && p.program_status !== 'pending'; }).length) + kpi(esc, 'Aguardando aprovação', parts.filter(function (p) { return p.program_status === 'pending'; }).length) + kpi(esc, 'Indicações', refs.length) +
+      '<div class="kpis kpis--linha" style="margin-bottom:1rem">' + kpi(esc, 'Parceiros ativos', parts.filter(function (p) { return p.status === 'active' && p.program_status !== 'pending'; }).length) + kpi(esc, 'Aguardando aprovação', parts.filter(function (p) { return p.program_status === 'pending'; }).length) + kpi(esc, 'Indicações', refs.length) +
       kpi(esc, 'Viraram clientes', refs.filter(function (r) { return ['payment', 'onboarding', 'in_process', 'completed', 'payout_sent'].indexOf(r.status) > -1; }).length) + kpi(esc, 'Repasses pendentes', money(pendingAll)) + '</div>' +
       (parts.length ? '<div class="toolbar" style="gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem"><label class="sr-only" for="pt-q">Buscar parceiro por nome</label><input id="pt-q" type="search" placeholder="Buscar por nome" autocomplete="off" style="max-width:18rem">' +
         '<label class="sr-only" for="pt-lv">Filtrar por nível</label><select id="pt-lv" style="max-width:12rem"><option value="">Todos os níveis</option><option value="master">Master</option><option value="partner">Partner</option></select><label class="sr-only" for="pt-pais">Filtrar por país</label><select id="pt-pais" style="max-width:12rem"></select><label class="sr-only" for="pt-uf">Filtrar por estado</label><select id="pt-uf" style="max-width:12rem"></select><span class="portal-muted" id="pt-n" aria-live="polite"></span></div>' +
-        '<div class="table-wrap"><table class="data data--partners"><thead><tr><th>Parceiro</th><th>Nível</th><th>Master</th><th>Tipo</th><th>País</th><th>Estado</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num">Indicações</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table class="data data--partners"><colgroup>' + [14.5, 7.5, 9, 7, 7, 4.5, 8, 6.5, 11.5, 3.5, 7.5, 7.5, 6].map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><thead><tr><th>Parceiro</th><th>Nível</th><th>Master</th><th>Tipo</th><th>País</th><th>Estado</th><th>Status</th><th class="num">Comissão</th><th>Stripe</th><th class="num" title="Indicações">Indic.</th><th class="num">Repassado</th><th class="num">A repassar</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
         parts.map(function (p) {
           var n = refs.filter(function (r) { return r.partner_id === p.id; }).length;
           var ms = p.master_id ? parts.find(function (x) { return x.id === p.master_id; }) : null;
           return '<tr data-id="' + p.id + '" data-lv="' + (p.is_master ? 'master' : 'partner') + '" data-pais="' + esc(p.country || '') + '" data-uf="' + esc(p.state || '') + '" data-q="' + esc(semAcento([p.name, p.company].filter(Boolean).join(' '))) + '" tabindex="0"><td><strong>' + esc(p.name) + '</strong><span class="sub">' + esc([p.company, p.email].filter(Boolean).join(' · ')) + '</span></td>' +
-            '<td>' + (p.is_master ? '<span class="badge badge--client">Master</span>' : 'Partner') + '</td><td>' + (ms ? esc(ms.name) : '—') + '</td><td>' + esc(TYPE[p.partner_type]) + '</td><td>' + esc(paisDe(p) || '—') + '</td><td>' + esc(ufDe(p) || '—') + '</td>' +
+            '<td>' + (p.is_master ? '<span class="badge badge--client">Master</span>' : 'Partner') + '</td><td>' + (ms ? esc(ms.name) : '—') + '</td><td>' + esc(TYPE[p.partner_type]) + '</td><td>' + esc(paisDe(p) || '—') + '</td><td title="' + esc(ufDe(p)) + '">' + esc(window.EGeo && EGeo.states[p.country] ? (p.state || '—') : (ufDe(p) || '—')) + '</td>' +
             '<td>' + pBadge(p) + '</td><td class="num">' + esc(pctOf(p)) + '</td><td style="white-space:nowrap">' + (stripeOk(p) ? pill('stripe-st', 'ok', 'Conectado') : pill('stripe-st', 'none', 'Não conectado')) + '</td>' +
             '<td class="num">' + n + '</td><td class="num">' + esc(money(total(p.id, function (i) { return i.transfer_status === 'paid'; }))) + '</td><td class="num">' + esc(money(total(p.id, function (i) { return ['scheduled', 'pending', 'failed'].indexOf(i.transfer_status) > -1 && i.status !== 'void'; }))) + '</td>' +
             '<td class="row-actions"><button type="button" class="btn btn--ghost btn--xs act-dots" data-menu="' + p.id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Ações do parceiro" title="Ações">⋯</button></td></tr>';
-        }).join('') + '</tbody></table></div><p class="portal-muted" id="pt-vazio" hidden>Nenhum parceiro com esse nome, nível, país ou estado.</p>'
+        }).join('') + '</tbody></table></div><nav class="sv-pager" id="pt-pg" aria-label="Páginas da lista" hidden></nav><p class="portal-muted" id="pt-vazio" hidden>Nenhum parceiro com esse nome, nível, país ou estado.</p>'
         : '<div class="empty-state portal-card"><strong>Nenhum parceiro ainda</strong><p>Convide contadores, corretores, advogados e outros parceiros que indicam clientes.</p></div>');
     view.querySelectorAll('tr[data-id]').forEach(function (tr) {
       var go = function () { ERoute.go('#/parceiros?id=' + tr.dataset.id); };
@@ -146,8 +146,24 @@
       ops(ip, 'Todos os países', unicos(parts.map(function (p) { return p.country; })), function (c) { return paisDe({ country: c }); }, F.pais); ufs();
       var filtra = function () {
         F.q = iq.value; F.lv = il.value; F.pais = ip.value; F.uf = iu.value; var q = semAcento(F.q.trim()), n = 0;
-        view.querySelectorAll('tr[data-id]').forEach(function (tr) { var ok = (!q || tr.dataset.q.indexOf(q) > -1) && (!F.lv || tr.dataset.lv === F.lv) && (!F.pais || tr.dataset.pais === F.pais) && (!F.uf || tr.dataset.uf === F.uf); tr.hidden = !ok; if (ok) n++; });
+        var achou = [];
+        view.querySelectorAll('tr[data-id]').forEach(function (tr) { var ok = (!q || tr.dataset.q.indexOf(q) > -1) && (!F.lv || tr.dataset.lv === F.lv) && (!F.pais || tr.dataset.pais === F.pais) && (!F.uf || tr.dataset.uf === F.uf); tr.hidden = !ok; if (ok) { n++; achou.push(tr); } });
         ctx.$('#pt-vazio').hidden = n > 0; view.querySelector('table.data--partners').hidden = n === 0; ctx.$('#pt-n').textContent = q || F.lv || F.pais || F.uf ? n + ' de ' + parts.length : '';
+        paginar(achou);
+      };
+      // tela fixa: cabem as linhas que a janela comporta e o resto vai para as flechas (no celular mostra tudo)
+      var paginar = function (linhas) {
+        var nav = ctx.$('#pt-pg'), por = 500, pg = 0, fixo = window.innerWidth >= 900 && linhas.length > 0;
+        var rola = function () { var e = nav.parentElement; while (e && e !== document.body) { var o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return true; e = e.parentElement; } return document.scrollingElement.scrollHeight > window.innerHeight + 1; };
+        var mostra = function () {
+          var np = Math.max(1, Math.ceil(linhas.length / por)); pg = Math.max(0, Math.min(pg, np - 1));
+          linhas.forEach(function (tr, i) { tr.hidden = i < pg * por || i >= pg * por + por; });
+          nav.hidden = np < 2; nav.innerHTML = '<button type="button" class="sv-seta" data-p="-1" aria-label="Página anterior"' + (pg === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (pg + 1) + '/' + np + '</span><button type="button" class="sv-seta" data-p="1" aria-label="Próxima página"' + (pg >= np - 1 ? ' disabled' : '') + '>›</button>';
+          nav.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { pg += +b.dataset.p; mostra(); }; });
+        };
+        if (fixo) { var r0 = linhas[0].getBoundingClientRect(); por = Math.max(2, Math.floor((window.innerHeight - r0.top - 70) / 44)); }   // palpite folgado: o laço abaixo tira linhas até caber
+        mostra();
+        if (fixo) for (var v = 0; v < 30 && por > 2 && rola(); v++) { por--; mostra(); }
       };
       iq.oninput = filtra; il.onchange = filtra; iu.onchange = filtra; ip.onchange = function () { F.uf = ''; ufs(); filtra(); }; filtra();
     }
