@@ -18,7 +18,8 @@ const D = {
 const HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="${B}/styles.css"><link rel="stylesheet" href="${B}/portal.css"></head><body class="portal"><main id="v" style="padding:1.5rem 2rem"></main><div class="overlay" id="overlay" hidden></div>
 <script>window.__h = location.hash || "#/hubai"; window.ERoute = { get: function () { return window.__h; }, set: function (h) { window.__h = h; }, go: function (h) { window.__h = h; return window.go(); } };</script><script src="${B}/admin-hub.js"></script><script src="${B}/admin-projects.js"></script><script>
 var ov = document.getElementById("overlay");
-function Q() { var o = { select: function () { return o; }, gte: function () { return o; }, lt: function () { return o; }, order: function () { return o; }, limit: function () { return o; }, eq: function () { return o; }, then: function (r) { return Promise.resolve({ data: [], error: null }).then(r); } }; return o; }
+var USO = []; for (var i = 0; i < 30; i++) USO.push({ agent: "agente-" + i, cost_usd: (30 - i) / 10, input_tokens: 1000 + i, output_tokens: 200, company_id: i % 4 ? "c" + (i % 4) : null, companies: i % 4 ? { legal_name: "Empresa " + (i % 4) } : null, project_id: null });
+function Q(t) { var o = { select: function () { return o; }, gte: function () { return o; }, lt: function () { return o; }, order: function () { return o; }, limit: function () { return o; }, eq: function () { return o; }, update: function (v) { window.__lim = v; return o; }, then: function (r) { return Promise.resolve({ data: t === "ai_usage" ? USO : [], error: null }).then(r); } }; return o; }
 var ctx = { sb: { from: Q, auth: { getSession: function () { return Promise.resolve({ data: { session: { access_token: "tok.endeavor.admin" } } }); } } }, q: function (x) { return Promise.resolve(x).then(function (r) { return r.data; }); },
   CFG: { hubUrl: "${HUB}", functionsUrl: "https://fx.test/functions/v1", supabaseKey: "k" }, esc: function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); },
   msg: function (el, t, k) { el.hidden = false; el.style.display = "block"; el.className = "portal-alert portal-alert--" + (k || "info"); el.textContent = t; }, errText: function (e) { return e.message; }, $: function (s) { return document.querySelector(s); },
@@ -47,6 +48,20 @@ const abre = async (aba) => { await p.evaluate((h) => window.go(h), "#/hubai?aba
 await p.goto(B + "/hub.html"); await p.evaluate(() => window.go("#/hubai")); await p.waitForSelector(".subtabs");
 ok((await p.textContent(".subtabs")) === "ConsumoProvedoresModelosAgentesEmpresas conectadasChaves de acessoLimites" && (await p.textContent(".subtabs [aria-current]")) === "Consumo", "Hub AI: abas Consumo, Provedores, Modelos, Agentes, Empresas conectadas, Chaves de acesso e Limites");
 
+// Consumo: tela fixa, uma visão por vez, lista em páginas
+await p.waitForSelector(".hb-card tbody tr");
+let cs = await p.evaluate(() => ({ linhas: document.querySelectorAll(".hb-tab tbody tr").length, pg: document.querySelector("[data-pg]").textContent, ver: [...document.querySelectorAll("#hb-v option")].map((o) => o.textContent).join("|"), kpi: document.querySelectorAll(".hb-kpis > *").length, secoes: document.querySelectorAll("#v section").length }));
+ok(cs.linhas < 30 && /1\/\d/.test(cs.pg) && cs.ver === "Por agente|Por empresa|Por projeto|Limites e preços" && cs.kpi === 4 && cs.secoes === 1 && await semRolar(), "Consumo: sem rolagem; uma visão por vez (agente, empresa, projeto, limites) e 30 agentes em páginas (" + cs.linhas + " por página)");
+await p.screenshot({ path: OUT + "/hub-consumo.png" });
+await p.setViewportSize({ width: 1366, height: 640 }); await p.evaluate(() => window.go()); await p.waitForSelector(".hb-card tbody tr"); await p.waitForTimeout(150);
+ok(await semRolar() && await p.locator(".hb-tab tbody tr").count() >= 2, "Consumo em tela de notebook (640 px de altura): continua sem rolagem");
+await p.selectOption("#hb-v", "empresa"); await p.waitForFunction(() => document.querySelector(".hb-tab").textContent.includes("Endeavor (interno)"));
+ok(await p.evaluate(() => window.__h.includes("ver=empresa")) && await semRolar(), "Consumo: Ver › Por empresa");
+await p.selectOption("#hb-v", "limites"); await p.waitForSelector("#lm");
+ok(await semRolar() && await p.locator("#lm input").count() === 6, "Consumo: Limites e preços cabe na tela, com os 6 campos");
+await p.fill("#lm-c", "500"); await p.click('button[form="lm"]'); await p.waitForFunction(() => document.querySelector("#lm-m").textContent === "Salvo.");
+ok(await p.evaluate(() => window.__lim.monthly_cap_usd === 500 && window.__lim.alert_pct === 80), "Consumo: salvar os limites continua funcionando");
+await p.setViewportSize({ width: 1366, height: 800 });
 await abre("provedores");
 let t = await p.textContent(".hb-tab");
 ok(t.includes("Anthropic") && t.includes("•••• abcd") && t.includes("sem chave") && t.includes("Falta testar") && ped.every((x) => x.idp === "endeavor" && x.auth === "Bearer tok.endeavor.admin") && await semRolar(), "Provedores: lista com situação e só os 4 últimos dígitos da chave; fala com o motor com a sessão do admin da Endeavor");

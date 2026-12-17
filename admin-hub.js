@@ -31,6 +31,9 @@
       nav.hidden = n < 2; nav.innerHTML = '<button type="button" class="sv-seta" data-p="-1" aria-label="Página anterior"' + (pg === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (pg + 1) + '/' + n + '</span><button type="button" class="sv-seta" data-p="1" aria-label="Próxima página"' + (pg >= n - 1 ? ' disabled' : '') + '>›</button>';
       nav.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { pg += +b.dataset.p; mostra(); if (box.onpagina) box.onpagina(); }; }); if (box.onpagina) box.onpagina(); }
     mostra();
+    // garantia: se a tela ainda rolar (cabeçalho mais alto, avisos, janela baixa), tira linhas da página até caber
+    var rola = function () { var e = box.parentElement; while (e && e !== document.body) { var o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return true; e = e.parentElement; } return document.scrollingElement.scrollHeight > window.innerHeight + 1; };
+    if (window.innerWidth >= 900) for (var v = 0; v < 12 && por > 2 && rola(); v++) { por--; n = Math.max(1, Math.ceil(linhas.length / por)); mostra(); }
   }
   function tabela(cols, vazio) { return '<section class="portal-card hb-card"><div class="table-wrap"><table class="data hb-tab"><thead><tr>' + cols.map(function (c) { return '<th' + (c[1] ? ' class="num"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody></tbody></table></div><p class="portal-muted hb-vazio" hidden>' + vazio + '</p><nav class="sv-pager" data-pg hidden></nav></section>'; }
   function gaveta(ctx, titulo, corpo) {
@@ -245,5 +248,5 @@
     try { await TELAS[aba](view, ctx); }
     catch (e) { view.innerHTML = cab(ctx.esc, 'O motor de IA da Endeavor, controlado daqui.') + nav(aba) + '<div class="portal-alert portal-alert--error" style="display:block" role="alert">' + ctx.esc(e.message) + '</div>'; }
   }
-  window.AdminHub = { render: render, nav: nav, tem: function (aba) { return !!TELAS[aba]; } };
+  window.AdminHub = { render: render, nav: nav, tem: function (aba) { return !!TELAS[aba]; }, paginas: paginas, tabela: tabela };
 })();

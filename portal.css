@@ -1899,3 +1899,10 @@ table.data.hb-tab .sub { display: block; font-size: .78rem; color: var(--muted);
 .hb-segredo input { flex: 1; min-width: 0; font: .85rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: .5rem .6rem; border: 1px solid #d5dae3; border-radius: 8px; background: #f7f8fb; }
 .hb-perigo { margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid #e3e7ee; font-size: .88rem; }
 table.data.hb-tab tr.hb-oculta td { opacity: .6; }
+.hb-filtro label { font-weight: 600; font-size: .88rem; }
+.hb-kpis { margin-bottom: .9rem; }
+.hb-lim-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem 1rem; }
+@media (max-width: 900px) { .hb-lim-g { grid-template-columns: 1fr; } }
+.hb-lim .field { margin-bottom: .35rem; }
+.hb-lim .portal-btn-row { margin-top: .5rem; }
+.hb-lim .portal-alert { margin-top: .4rem; }
