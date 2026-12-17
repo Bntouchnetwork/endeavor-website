@@ -1456,11 +1456,6 @@ tr.is-archived td { opacity: .6; }
   .sv-card--largo .sv-inc { grid-template-columns: 1fr 1fr; }
   body.app-shell .console__content .sv-fit .sv-grid--fixo .sv-card--alto { grid-row: span 2; }
 }
-/* WhatsApp da Endeavor no rodapé do menu */
-.console__nav-foot .wa-nav { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-bottom: .5rem; border-radius: 50%; background: #128c4a; color: #fff; }
-.console__nav-foot .wa-nav:hover { background: #0e7a3f; }
-.console__nav-foot .wa-nav:focus-visible { outline: 3px solid var(--focus, #ffbf47); outline-offset: 2px; }
-.console__nav-foot .wa-nav .icon { width: 1.25rem; height: 1.25rem; }
 
 /* Billing: autorização de débito automático no pagamento */
 .ck-autopay { margin: 1rem 0; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: #f7f8fb; }

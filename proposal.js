@@ -14,7 +14,7 @@
     en: { preparedFor: 'Prepared for', by: 'by Endeavor Business Hub', included: "What's included", investment: 'Invoice', qty: 'Qty', total: 'Total today', monthly: 'Monthly maintenance', monthlyFrom: 'charged automatically from 30 days after payment', perMonth: '/mo',
       terms: 'Terms', validUntil: 'Valid until', acceptPay: 'Accept and pay invoice', reject: 'Reject', questions: 'Questions? Talk to us first',
       notFound: 'Proposal not found', notFoundText: 'The link may be incomplete or the proposal was replaced. Write to support@endeavorbiz.com.',
-      expired: 'This proposal has expired', expiredText: 'Ask us for an updated proposal: support@endeavorbiz.com or WhatsApp +1 (630) 689-8702.',
+      expired: 'This proposal has expired', expiredText: 'Ask us for an updated proposal: support@endeavorbiz.com or +1 (407) 436-9567.',
       mTitle: 'Accept the proposal', mLead: 'Review the terms and confirm with your full name. Next, you pay on this page.', name: 'Full name', agree: 'I have read and accept this proposal and its terms.',
       authTitle: 'Monthly debit authorization', auth: 'I authorize Endeavor Business Hub to charge {a} per month to the payment method I use now, starting on {d} (30 days after this payment) and then on the same day each month, until I cancel in writing. Card charges in US dollars may include foreign transaction fees from my bank.',
       cont: 'Accept and continue to payment', cancel: 'Back', errName: 'Type your full name and confirm that you accept.', errGeneric: 'Something went wrong. Try again or write to support@endeavorbiz.com.',
@@ -26,7 +26,7 @@
     pt: { preparedFor: 'Preparada para', by: 'pela Endeavor Business Hub', included: 'O que está incluso', investment: 'Fatura', qty: 'Qtd', total: 'Total hoje', monthly: 'Manutenção mensal', monthlyFrom: 'cobrada automaticamente a partir de 30 dias após o pagamento', perMonth: '/mês',
       terms: 'Condições', validUntil: 'Válida até', acceptPay: 'Aceitar e pagar fatura', reject: 'Rejeitar', questions: 'Ficou com dúvida? Fale com a gente antes',
       notFound: 'Proposta não encontrada', notFoundText: 'O link pode estar incompleto ou a proposta foi substituída. Escreva para support@endeavorbiz.com.',
-      expired: 'Esta proposta expirou', expiredText: 'Peça uma proposta atualizada: support@endeavorbiz.com ou WhatsApp +1 (630) 689-8702.',
+      expired: 'Esta proposta expirou', expiredText: 'Peça uma proposta atualizada: support@endeavorbiz.com ou +1 (407) 436-9567.',
       mTitle: 'Aceitar a proposta', mLead: 'Confira as condições e confirme com o seu nome completo. Em seguida, você paga nesta mesma página.', name: 'Nome completo', agree: 'Li e aceito esta proposta e as suas condições.',
       authTitle: 'Autorização de débito mensal', auth: 'Autorizo a Endeavor Business Hub a cobrar {a} por mês no meio de pagamento que eu usar agora, a partir de {d} (30 dias após este pagamento) e depois todo mês no mesmo dia, até eu cancelar por escrito. Cobranças em dólar no cartão podem ter IOF cobrado pelo meu banco.',
       cont: 'Aceitar e ir para o pagamento', cancel: 'Voltar', errName: 'Digite o seu nome completo e confirme que aceita.', errGeneric: 'Algo deu errado. Tente de novo ou escreva para support@endeavorbiz.com.',
@@ -38,7 +38,7 @@
     es: { preparedFor: 'Preparada para', by: 'por Endeavor Business Hub', included: 'Qué incluye', investment: 'Factura', qty: 'Cant.', total: 'Total hoy', monthly: 'Mantenimiento mensual', monthlyFrom: 'cobrado automáticamente desde 30 días después del pago', perMonth: '/mes',
       terms: 'Condiciones', validUntil: 'Válida hasta', acceptPay: 'Aceptar y pagar factura', reject: 'Rechazar', questions: '¿Tiene dudas? Hable con nosotros primero',
       notFound: 'Propuesta no encontrada', notFoundText: 'El enlace puede estar incompleto o la propuesta fue reemplazada. Escriba a support@endeavorbiz.com.',
-      expired: 'Esta propuesta expiró', expiredText: 'Pida una propuesta actualizada: support@endeavorbiz.com o WhatsApp +1 (630) 689-8702.',
+      expired: 'Esta propuesta expiró', expiredText: 'Pida una propuesta actualizada: support@endeavorbiz.com o +1 (407) 436-9567.',
       mTitle: 'Aceptar la propuesta', mLead: 'Revise las condiciones y confirme con su nombre completo. Luego paga en esta misma página.', name: 'Nombre completo', agree: 'Leí y acepto esta propuesta y sus condiciones.',
       authTitle: 'Autorización de débito mensual', auth: 'Autorizo a Endeavor Business Hub a cobrar {a} por mes en el medio de pago que use ahora, desde el {d} (30 días después de este pago) y luego cada mes el mismo día, hasta que cancele por escrito. Los cobros en dólares con tarjeta pueden tener cargos de mi banco.',
       cont: 'Aceptar e ir al pago', cancel: 'Volver', errName: 'Escriba su nombre completo y confirme que acepta.', errGeneric: 'Algo salió mal. Intente de nuevo o escriba a support@endeavorbiz.com.',
@@ -79,7 +79,7 @@
     if (p.status === 'expired') { act.innerHTML = '<h2 class="portal-h2">' + esc(T('expired')) + '</h2><p>' + esc(T('expiredText')) + '</p>'; return; }
     if (p.status === 'accepted') { act.innerHTML = '<p>' + esc(T('accepted', { d: fmtD(p.accepted_at) })) + '</p><div id="pay-box"></div>'; return startPay({ name: p.accepted_name, agree: true }); }
     act.innerHTML = '<div class="portal-btn-row prop-cta"><button class="btn btn--navy btn--lg" type="button" id="b-acc">' + esc(T('acceptPay')) + '</button><button class="btn btn--ghost" type="button" id="b-rej">' + esc(T('reject')) + '</button>' +
-      '<a class="btn btn--ghost" href="https://wa.me/' + ((window.ENDEAVOR_CFG || {}).whatsapp || '') + '" target="_blank" rel="noopener">' + esc(T('questions')) + '</a></div>';
+      '<a class="btn btn--ghost" href="mailto:support@endeavorbiz.com">' + esc(T('questions')) + '</a></div>';
     $('#b-acc').onclick = function () { acceptModal(oneTotal, mTotal); };
     $('#b-rej').onclick = rejectModal;
     if (intent === 'pay') acceptModal(oneTotal, mTotal); else if (intent === 'reject') rejectModal();

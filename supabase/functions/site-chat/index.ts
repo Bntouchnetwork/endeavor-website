@@ -55,24 +55,24 @@ const transport = () => (tr ??= sesOn()
   : nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: G_USER, pass: G_PASS } }));
 
 const REVIEW_MSG: Record<Lang, string> = {
-  pt: "Essa pergunta precisa da análise da nossa equipe. Deixe seu nome e e-mail abaixo que respondemos por lá, ou fale pelo WhatsApp +1 (630) 689-8702.",
-  en: "This question needs a review by our team. Leave your name and email below and we will answer there, or message us on WhatsApp +1 (630) 689-8702.",
-  es: "Esta pregunta necesita la revisión de nuestro equipo. Deje su nombre y correo abajo y le respondemos por allí, o escriba por WhatsApp +1 (630) 689-8702.",
+  pt: "Essa pergunta precisa da análise da nossa equipe. Deixe seu nome e e-mail abaixo que respondemos por lá, ou ligue para +1 (407) 436-9567.",
+  en: "This question needs a review by our team. Leave your name and email below and we will answer there, or call +1 (407) 436-9567.",
+  es: "Esta pregunta necesita la revisión de nuestro equipo. Deje su nombre y correo abajo y le respondemos por allí, o llame al +1 (407) 436-9567.",
 };
 const BUSY_MSG: Record<Lang, string> = {
-  pt: "Estou recebendo muitas mensagens agora. Tente de novo em instantes ou fale com a equipe pelo WhatsApp +1 (630) 689-8702.",
-  en: "I am getting a lot of messages right now. Please try again in a moment or message our team on WhatsApp +1 (630) 689-8702.",
-  es: "Estoy recibiendo muchos mensajes ahora. Intente de nuevo en un momento o escriba al equipo por WhatsApp +1 (630) 689-8702.",
+  pt: "Estou recebendo muitas mensagens agora. Tente de novo em instantes ou ligue para a equipe: +1 (407) 436-9567.",
+  en: "I am getting a lot of messages right now. Please try again in a moment or call our team at +1 (407) 436-9567.",
+  es: "Estoy recibiendo muchos mensajes ahora. Intente de nuevo en un momento o llame al equipo al +1 (407) 436-9567.",
 };
 const FALLBACK: Record<Lang, string> = {
-  pt: "Estou com uma instabilidade agora. Você pode falar com a nossa equipe pelo WhatsApp +1 (630) 689-8702 ou pelo e-mail support@endeavorbiz.com.",
-  en: "I am having trouble right now. You can reach our team on WhatsApp +1 (630) 689-8702 or at support@endeavorbiz.com.",
-  es: "Tengo un problema en este momento. Puede escribir a nuestro equipo por WhatsApp +1 (630) 689-8702 o a support@endeavorbiz.com.",
+  pt: "Estou com uma instabilidade agora. Você pode falar com a nossa equipe pelo telefone +1 (407) 436-9567 ou pelo e-mail support@endeavorbiz.com.",
+  en: "I am having trouble right now. You can reach our team by phone at +1 (407) 436-9567 or at support@endeavorbiz.com.",
+  es: "Tengo un problema en este momento. Puede escribir a nuestro equipo por teléfono al +1 (407) 436-9567 o a support@endeavorbiz.com.",
 };
 const LIMIT_MSG: Record<Lang, string> = {
-  pt: "Chegamos ao limite de mensagens desta conversa. Para continuar, fale com a equipe pelo WhatsApp +1 (630) 689-8702 ou agende uma conversa em https://endeavorbiz.com/schedule.html.",
-  en: "This conversation reached its message limit. To continue, message our team on WhatsApp +1 (630) 689-8702 or book a call at https://endeavorbiz.com/schedule.html.",
-  es: "Esta conversación llegó al límite de mensajes. Para continuar, escriba al equipo por WhatsApp +1 (630) 689-8702 o agende en https://endeavorbiz.com/schedule.html.",
+  pt: "Chegamos ao limite de mensagens desta conversa. Para continuar, ligue para a equipe no +1 (407) 436-9567 ou agende uma conversa em https://endeavorbiz.com/schedule.html.",
+  en: "This conversation reached its message limit. To continue, call our team at +1 (407) 436-9567 or book a call at https://endeavorbiz.com/schedule.html.",
+  es: "Esta conversación llegó al límite de mensajes. Para continuar, llame al equipo al +1 (407) 436-9567 o agende en https://endeavorbiz.com/schedule.html.",
 };
 
 async function settings(): Promise<Row> { return (await db.from("crm_settings").select("site_chat_enabled").eq("id", 1).maybeSingle()).data ?? {}; }

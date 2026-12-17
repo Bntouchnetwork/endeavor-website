@@ -75,7 +75,6 @@
     // a numeração das seções de serviço segue só as que estão à mostra
     var numSec = 0;
     document.querySelectorAll('.eyebrow__num').forEach(function (n) { if (n.closest('[hidden]')) return; numSec++; n.textContent = (numSec < 10 ? '0' : '') + numSec; });
-    // WhatsApp links carry a greeting in the current language
     document.querySelectorAll('.js-sched').forEach(function (l) { l.href = 'schedule'; });
         // clean addresses: the language is remembered, so links carry no "?lang=" and no ".html"
     document.querySelectorAll('.js-partners').forEach(function (l) { l.href = 'partners'; });
@@ -85,9 +84,6 @@
     document.querySelectorAll('.js-client').forEach(function (l) { l.href = 'client.html?lang=' + lang; });
     document.querySelectorAll('.js-buy').forEach(function (l) { l.href = 'comprar?p=' + l.getAttribute('data-p'); });
     document.querySelectorAll('.js-partner').forEach(function (l) { l.href = 'partner.html?lang=' + lang; });
-    document.querySelectorAll('#wa-float, .js-wa').forEach(function (l) {
-      l.href = 'https://wa.me/' + ((window.ENDEAVOR_CFG || {}).whatsapp || '') + '?text=' + encodeURIComponent(ui('waText'));
-    });
     if (typeof rules !== 'undefined') {
       rules.forEach(function (r) { if (document.getElementById(r.id).getAttribute('aria-invalid') === 'true') validateField(r); });
       renderSummary();
@@ -462,7 +458,7 @@
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 
-  /* Floating buttons (accessibility, WhatsApp) move above the hero trust bar while it is visible */
+  /* Floating buttons (accessibility) move above the hero trust bar while it is visible */
   (function () {
     var bar = document.querySelector('.trustbar'), root = document.documentElement;
     if (!bar) return;

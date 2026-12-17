@@ -851,27 +851,11 @@ html.a11y-large .header__inner { flex-wrap: wrap; row-gap: 0.4rem; padding-block
 html { scroll-padding-top: calc(var(--header-offset, var(--header-h)) + 1rem); }
 
 
-/* ---------- Floating WhatsApp button (bottom-right) — accessibility tools move to bottom-left ---------- */
+/* ---------- Floating buttons: accessibility tools sit at the bottom-left ---------- */
 .a11y { right: auto; left: max(0.75rem, env(safe-area-inset-left)); }
 .a11y__panel { right: auto; left: 0; }
-.wa-float {
-  position: fixed; z-index: 200;
-  right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom));
-  display: grid; place-items: center;
-  width: 3.75rem; height: 3.75rem; border-radius: 50%;
-  background: #1da851; /* WhatsApp green, darkened slightly so the white icon keeps 3:1 contrast */
-  box-shadow: 0 10px 28px rgb(7 22 43 / 0.32);
-  transition: transform .2s var(--ease), background-color .2s var(--ease);
-}
-.wa-float__icon { width: 1.9rem; height: 1.9rem; display: block; }
-.wa-float:hover { background: #179447; transform: translateY(-2px) scale(1.04); }
-.wa-float:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-@media (max-width: 479.98px) { .wa-float { width: 3.5rem; height: 3.5rem; } .wa-float__icon { width: 1.75rem; height: 1.75rem; } }
 /* keep page end readable above the floating buttons */
 .site-footer { padding-bottom: 4.5rem; }
-html.a11y-links .wa-float { outline: 3px dashed #000; outline-offset: 3px; background-color: #1da851 !important; }
-html.a11y-contrast .wa-float { background: #000; border: 2px solid #fff; }
-@media print { .wa-float { display: none !important; } }
 
 
 /* ---------- Official logo (gold + navy, for light backgrounds; light variant in the navy footer) ---------- */
@@ -983,10 +967,10 @@ html.a11y-contrast .wa-float { background: #000; border: 2px solid #fff; }
 .trustbar__list li { font-size: 0.98rem; padding-block: 0.4rem; }
 .trustbar__list .icon { width: 1.25rem; height: 1.25rem; flex: none; }
 /* while the trust bar is on screen, the floating buttons sit above it */
-.a11y, .wa-float { transition: bottom .3s var(--ease), transform .2s var(--ease), background-color .2s var(--ease); }
-html.fab-raise .a11y, html.fab-raise .wa-float { bottom: calc(var(--fab-raise, 5rem) + 0.75rem); }
+.a11y { transition: bottom .3s var(--ease), transform .2s var(--ease), background-color .2s var(--ease); }
+html.fab-raise .a11y { bottom: calc(var(--fab-raise, 5rem) + 0.75rem); }
 
-/* ---------- Website assistant (AI chat, bottom-right; WhatsApp button moves above it) ---------- */
+/* ---------- Website assistant (AI chat, bottom-right) ---------- */
 .sc { --sc-navy: var(--navy-900, #0b1f3a); --sc-gold: var(--gold, #c8a45d); font-family: var(--font-sans); }
 .sc-launch { position: fixed; z-index: 210; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom));
   width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
@@ -1073,7 +1057,6 @@ body.has-sc .sc-teaser:not([hidden]) ~ .sc-launch { animation: sc-pulse 2s ease-
 html.a11y-motion .sc *, html.a11y-motion .sc-launch { animation: none !important; transition: none !important; }
 html.a11y-contrast .sc-launch, html.a11y-contrast .sc-head, html.a11y-contrast .sc-msg--me, html.a11y-contrast .sc-send, html.a11y-contrast .sc-btn { background: #000; color: #fff; }
 @media print { .sc { display: none !important; } }
-body.sc-open .wa-float { display: none; }
 
 /* ---------- Trust bar: taller, larger icons, short labels on one line ---------- */
 .trustbar ul.trustbar__list { padding-block: clamp(1.25rem, 1rem + .9vw, 1.9rem); row-gap: .6rem; }
@@ -1141,14 +1124,6 @@ fieldset.field.att-set legend{padding:0;margin-bottom:.4rem;font-weight:600;font
 #atc-bio{min-height:4.2rem}
 .shop-card[hidden], .shop-card [hidden] { display: none !important; }
 
-/* WhatsApp como ícone (abre a conversa com a mensagem pronta) */
-.wa-ico { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #128c4a; color: #fff; vertical-align: middle; transition: background-color .2s var(--ease), transform .2s var(--ease); }
-.wa-ico:hover { background: #0e7a3f; color: #fff; transform: translateY(-1px); }
-.wa-ico:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.wa-ico__svg { width: 1.5rem; height: 1.5rem; display: block; }
-.contact__list .wa-ico { margin-top: .2rem; }
-.site-footer .wa-ico { color: #fff; margin-left: .35rem; }
-html.a11y-contrast .wa-ico { background: #000; border: 2px solid #fff; }
 [data-lang-only][hidden] { display: none !important; }
 a.login__toggle, a.login__toggle:hover { text-decoration: none; }
 
@@ -1173,13 +1148,6 @@ a.login__toggle, a.login__toggle:hover { text-decoration: none; }
 .shop__seta:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 @media (min-width: 1300px) { .shop__seta { right: -1.45rem; } .shop__seta--ant { left: -1.45rem; } }
 @media (prefers-reduced-motion: reduce) { .shop__track { scroll-behavior: auto; } }
-/* Contato: WhatsApp como os outros itens da lista, com o ícone verde */
-.contact__list .contact__wa { display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; }
-.contact__list .contact__wa .icon { background: #128c4a; color: #fff; }
-.contact__list .contact__wa:hover .icon { background: #0e7a3f; }
-.contact__list .contact__wa:hover strong { text-decoration: underline; }
-.contact__list .contact__wa strong { margin-bottom: 0; }
-.contact__list .contact__wa:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 0.5rem; }
 /* Programa de Parceiros: os passos 1, 2, 3 com respiro abaixo dos cards e o número em azul-marinho sobre o dourado do botão */
 .partners-home .ph-steps { margin-top: clamp(2rem, 1.4rem + 2.4vw, 3rem); }
 .ph-steps .ph-steps__num { background: var(--gold); color: var(--navy-950); font-size: 1.05rem; font-weight: 700; }

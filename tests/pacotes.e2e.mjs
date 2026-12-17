@@ -82,10 +82,10 @@ try {
     await v.close();
   }
   { const ct = await home.textContent("#contact"), ft = await home.textContent("footer");
-    const hrefs = await home.locator("a.js-wa").evaluateAll((l) => l.map((a) => a.href));
-    ok(hrefs.length === 1 && !(await home.locator("footer a.js-wa, footer .wa-ico").count()) && hrefs.every((h) => h === "https://wa.me/16306898702?text=" + encodeURIComponent("Preciso de informações.")), "contatos: o ícone do WhatsApp abre a conversa com a mensagem pronta (PT)");
-    ok(!/630\D*689/.test(ct + ft) && /407\) 436-9567/.test(ct) && ct.includes("support@endeavorbiz.com") && ft.includes("support@endeavorbiz.com"), "contatos: sem o número do WhatsApp escrito; telefone e e-mail aparecem");
-    ok((await home.locator("#contact a.js-wa").textContent()).includes("WhatsApp") && await home.locator("#contact a.js-wa svg").isVisible() && !(await home.locator("#contact .wa-ico").count()), "contatos: WhatsApp na lista, com ícone verde e a palavra, sem o botão solto");
+    const semWa = await home.evaluate(() => document.querySelectorAll("a[href*='wa.me'], .js-wa, #wa-float, .wa-float, .wa-ico").length);
+    ok(semWa === 0 && !/whatsapp/i.test((await home.textContent("#contact .contact__list")) + ft), "contatos: sem WhatsApp na seção Contato, no rodapé e sem botão flutuante");
+    ok(!/630\D*689/.test(ct + ft) && /407\) 436-9567/.test(ct) && ct.includes("support@endeavorbiz.com") && ft.includes("support@endeavorbiz.com"), "contatos: só o telefone (407) e o e-mail");
+    ok(!(await home.content()).includes("630-689") , "home: o número do WhatsApp saiu também dos dados da página");
     await home.evaluate(() => { document.getElementById("shop-track").scrollLeft = 0; }); await home.waitForTimeout(700);
     ok(await home.locator("#shop-track .shop-card").count() >= 9 && !(await home.locator("#shop-ant").isDisabled()) && !(await home.locator("#shop-prox").isDisabled()) && (await home.locator("#shop-pausa").getAttribute("aria-pressed")) === "false" && !/Bookkeeping com IA/.test(await home.textContent("body")), "serviços avulsos em carrossel com flechas; Bookkeeping sem \"com IA\"");
     await home.locator("#contact .contact__list").screenshot({ path: OUT + "/contatos.png" }); }
