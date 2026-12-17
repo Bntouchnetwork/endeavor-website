@@ -377,6 +377,7 @@ window.ADMIN_EN = {
   "E-mail quando a indicação dele avança (em contato, proposta, virou cliente, concluída), quando o cliente paga e quando a comissão é enviada.": "Email when their referral moves forward (in contact, proposal, became a client, completed), when the client pays and when the commission is sent.",
   "Aparece no topo da página \"Comece aqui\" do Portal do Parceiro. Cole um link do YouTube ou Vimeo, ou envie o arquivo (MP4, até 50 MB).": "Shown at the top of the \"Start here\" page in the Partner Portal. Paste a YouTube or Vimeo link, or upload the file (MP4, up to 50 MB).",
   "Vídeo e automações": "Video and automations",
+  "Configurações": "Settings",
   "Marcar repasse feito": "Mark payout as sent",
   "Como o parceiro recebe": "How the partner gets paid",
   "Forma escolhida": "Chosen method",
