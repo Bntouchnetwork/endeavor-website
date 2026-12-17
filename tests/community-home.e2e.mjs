@@ -34,7 +34,7 @@ try {
   await p.selectOption("#cm-area", "logistics"); ok(await p.locator(".cm-card").count() === 2 && (await p.textContent("#cm-total")) === "2 perfis" && await p.locator("#cm-limpar").isVisible(), "filtro por área");
   await p.selectOption("#cm-city", "Orlando, FL"); ok(await p.locator(".cm-card").count() === 1 && (await p.textContent(".cm-card")).includes("Empresa 1"), "área + cidade juntas");
   await p.selectOption("#cm-area", ""); await p.selectOption("#cm-city", ""); await p.selectOption("#cm-pais", "BR"); ok(await p.locator(".cm-card").count() === 1, "filtro por país"); await p.selectOption("#cm-pais", ""); await p.selectOption("#cm-idioma", "es"); ok(await p.locator(".cm-card").count() === 1 && (await p.textContent(".cm-card")).includes("Empresa 1"), "filtro por idioma"); await p.selectOption("#cm-idioma", ""); await p.fill("#cm-q", "ana"); ok(await p.locator(".cm-card").count() === 1 && (await p.textContent(".cm-card")).includes("Ana Souza"), "busca por nome");
-  await p.click("#cm-limpar"); ok(await p.locator(".cm-card").count() === 6 && await p.locator("#cm-limpar").isHidden() && await p.inputValue("#cm-q") === "", "Limpar filtros volta a mostrar todos");
+  await p.click("#cm-limpar"); ok((await p.textContent("#cm-total")) === "6 perfis" && await p.locator("#cm-limpar").isHidden() && await p.inputValue("#cm-q") === "", "Limpar filtros volta a mostrar todos");
   await p.click(".cm-ult__perfil"); await p.waitForSelector(".cm-perfil__nome"); ok(true, "clicar no perfil de uma avaliação abre o perfil");
   await p.context().close();
 

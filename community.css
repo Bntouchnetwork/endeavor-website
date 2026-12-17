@@ -216,3 +216,24 @@ div.cm-card--breve { gap: .2rem; padding: .6rem; }
 .cm-card--mini .cm-card__top { align-self: start; }
 .cm-card--mini .cm-card__nome { font-size: 1rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .cm-card--mini .cm-avatar { grid-row: 1 / span 2; align-self: start; }
+/* ---- card maior (cerca do dobro): logo e nome grandes em cima, área com a cidade, trecho de descrição (até três linhas) e estrelas ---- */
+.cm-card--mini { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 1.1rem 1.1rem .9rem; }
+.cm-card--mini .cm-avatar { width: 4.5rem; height: 4.5rem; font-size: 1.35rem; border-radius: 14px; margin-bottom: .7rem; flex: none; }
+.cm-card--mini .cm-avatar--round { border-radius: 50%; }
+.cm-card--mini .cm-card__top { align-self: stretch; }
+.cm-card--mini .cm-card__nome { font-size: 1.2rem; line-height: 1.22; }
+.cm-card--mini .cm-card__meta { align-self: stretch; margin-top: .2rem; }
+.cm-card--mini .cm-card__txt { align-self: stretch; margin-top: .55rem; font-size: .9rem; line-height: 1.42; -webkit-line-clamp: 3; flex: none; }
+.cm-card--mini .cm-card__pe { align-self: stretch; margin-top: auto; padding-top: .5rem; }
+div.cm-card--breve { gap: .45rem; padding: 1rem; align-items: center; }
+.cm-card--breve strong { font-size: 1.15rem; }
+.cm-breve__selo { font-size: .74rem; }
+.pf-prev { height: 11rem; }
+.pf-prev .cm-card--mini { padding: .7rem .9rem .6rem; }
+.pf-prev .cm-card--mini .cm-avatar { width: 2.75rem; height: 2.75rem; font-size: 1rem; margin-bottom: .35rem; }
+.pf-prev .cm-card--mini .cm-card__nome { font-size: 1.02rem; -webkit-line-clamp: 1; }
+.pf-prev .cm-card--mini .cm-card__txt { -webkit-line-clamp: 2; margin-top: .3rem; font-size: .85rem; }
+@media (max-width: 859px), (max-height: 520px) { div.cm-card--breve { min-height: 10rem; } .cm-card--mini { min-height: 0; } }
+.cm-card--mini > * { flex: none; }
+.cm-card--mini .cm-avatar { width: 4.25rem; height: 4.25rem; }
+.cm-card--mini .cm-card__pe { margin-top: auto; }
