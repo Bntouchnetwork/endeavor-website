@@ -60,7 +60,7 @@
   var ultLista = []; ultimas([]);
   // quantos cards cabem: colunas pela largura e linhas pela altura (no celular, todos)
   function medir() {
-    var w = grade.clientWidth, cols = Math.max(1, Math.min(4, Math.floor((w + 16) / 240)));
+    var w = grade.clientWidth, cols = Math.max(1, Math.min(4, Math.floor((w + 16) / 222)));
     grade.style.setProperty('--cols', cols);
     if (window.innerWidth < 860 || window.innerHeight <= 520) return 0;
     var alt = 200, rows = Math.max(1, Math.floor((grade.clientHeight + 16) / (alt + 16)));
@@ -84,7 +84,17 @@
   limpar.onclick = function () { $('#cm-q').value = ''; selArea.value = ''; selCity.value = ''; kind = ''; pag = 0; Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.k === '')); }); desenha(); $('#cm-q').focus(); };
   Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (b) { b.onclick = function () { kind = b.dataset.k; pag = 0; Array.prototype.forEach.call(document.querySelectorAll('#cm-filtro button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); desenha(); }; });
   $('#cm-ant').onclick = function () { pag--; desenha(); }; $('#cm-prox').onclick = function () { pag++; desenha(); };
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (medir() !== porPag) desenha(); ultimas(ultLista); }, 120); });
+  // a página fica na mesma linha do topo do site: da ponta do logo até o último botão do menu (Entrar)
+  function alinhar() {
+    var main = $('#main'), logo = $('#site-header .brand'), dentro = $('#site-header .header__inner'); if (!main || !logo || !dentro) return;
+    var dir = 0; Array.prototype.forEach.call(dentro.querySelectorAll('a, button'), function (e) { var r = e.getBoundingClientRect(); if (r.width && r.right > dir) dir = r.right; });
+    var larg = document.documentElement.clientWidth, esq = logo.getBoundingClientRect().left;
+    if (!(esq >= 0 && dir > esq + 200 && dir <= larg)) { main.style.maxWidth = main.style.paddingLeft = main.style.paddingRight = ''; return; }
+    main.style.maxWidth = 'none'; main.style.paddingLeft = Math.round(esq) + 'px'; main.style.paddingRight = Math.round(larg - dir) + 'px';
+  }
+  alinhar(); window.addEventListener('load', function () { alinhar(); desenha(); }); setTimeout(function () { alinhar(); desenha(); }, 400);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { alinhar(); desenha(); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { alinhar(); if (medir() !== porPag) desenha(); ultimas(ultLista); }, 120); });
 
   /* ---------- perfil ---------- */
   var veu = $('#cm-veu'), voltaFoco = null, aberto = 0;

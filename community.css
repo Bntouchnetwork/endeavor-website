@@ -190,3 +190,8 @@ div.cm-card--breve { display: flex; flex-direction: column; align-items: center;
 .cm-card__meta { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .cm-card__onde { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 859px), (max-height: 520px) { .cm-hero { background-image: linear-gradient(rgb(11 31 58 / .8), rgb(11 31 58 / .8)), url("img/community/hero.svg"); } }
+/* a página alinha com o topo do site: mesma largura e mesmas margens do logo e do menu */
+.cm-main { width: 100%; max-width: calc(var(--container, 75rem) + var(--gutter, 1.25rem) * 2); padding-inline: var(--gutter, 1.25rem); }
+.cm-main > .cm-corpo { grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem; }
+.cm-lista .cm-grade { gap: .85rem; }
+.cm-side .cm-filtro button { font-size: .78rem; padding: 0 .3rem; }
