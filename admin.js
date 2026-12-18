@@ -381,7 +381,7 @@
     })).sort(function (x, y) { return String(y.at || '').localeCompare(String(x.at || '')); });
 
     view.innerHTML = '<div class="console__head"><div><h1>CRM</h1><p class="portal-muted">Leads, prospects e clientes. Em <strong>Novo</strong> você escolhe o tipo; como Cliente, a conta do portal é criada e o convite sai na hora.</p></div>' +
-      '<div class="portal-btn-row"><button class="btn btn--ghost btn--xs" type="button" id="crm-auto">Automações</button><button class="btn btn--ghost btn--xs" type="button" id="crm-csv">Exportar CSV</button><button class="btn btn--navy btn--xs" type="button" id="crm-new">Novo</button></div></div>' +
+      '<div class="portal-btn-row"><button class="btn btn--ghost btn--xs" type="button" id="crm-auto">Automações</button><button class="btn btn--ghost btn--xs" type="button" id="crm-csv">Exportar CSV</button><button class="btn btn--ghost btn--xs" type="button" id="crm-newco">Nova empresa</button><button class="btn btn--navy btn--xs" type="button" id="crm-new">Novo</button></div></div>' +
       '<div id="crm-next"></div>' +
       '<div class="toolbar"><input type="search" id="crm-q" placeholder="Buscar nome, e-mail, empresa…" aria-label="Buscar">' +
       '<select id="crm-kind" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option>' + Object.keys(KIND_PT).map(function (k) { return '<option value="' + k + '">' + KIND_PT[k] + '</option>'; }).join('') + '</select>' +
@@ -415,6 +415,7 @@
     ['#crm-q', '#crm-status', '#crm-source'].forEach(function (x) { $(x).addEventListener('input', draw); });
     $('#crm-csv').addEventListener('click', exportCsv);
     $('#crm-new').addEventListener('click', function () { openLead(null); });
+    $('#crm-newco').addEventListener('click', function () { openNewCompany(); });
     $('#crm-auto').addEventListener('click', function () { AdminCRM.automations(clientsCtx()); });
     draw();
     if (window.AdminCRM) AdminCRM.nextActions(clientsCtx(), $('#crm-next'), state.leads, function (id) { openLead(id); }).catch(function (e) { console.error(e); });
@@ -423,6 +424,57 @@
     if (/cliente=1/.test(ERoute.get())) openLead(null, 'client');
     var lq = (ERoute.get().match(/[?&]lead=([0-9a-f-]{36})/) || [])[1]; if (lq && state.leads.some(function (x) { return x.id === lq; })) openLead(lq);
     var cq = (ERoute.get().match(/[?&]card=([0-9a-f-]{36})/) || [])[1]; if (cq) openClientCard(cq);
+  }
+
+  /* A company that already exists. It does not go through the formation flow:
+     no stages, no document requests. It is recorded as it stands today. */
+  async function openNewCompany() {
+    if (!window.AdminClients) return;
+    var ctx = clientsCtx();
+    var clients = [];
+    try { clients = await AdminClients.pickClients(ctx); } catch (err) { clients = []; }
+    var o = openOverlay('<div class="drawer__head"><div><h2 class="portal-h2" style="margin:0">Nova empresa</h2>' +
+      '<p class="portal-muted">Empresa que já existe. Entra como ativa, sem passar pelas etapas de formação.</p></div>' +
+      '<button class="close-x" type="button" aria-label="Fechar">×</button></div>' +
+      '<form class="portal-form" id="nco-form" novalidate>' +
+      '<div class="field"><label for="nco-client">De quem é a empresa</label><select id="nco-client">' +
+        '<option value="">— criar um cliente novo —</option>' +
+        clients.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) +
+          (c.primary_email ? ' · ' + esc(c.primary_email) : '') + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div id="nco-new"><div class="portal-grid2">' +
+        fld('nco-name', 'Nome do cliente', '', 'text') + fld('nco-email', 'E-mail do titular', '', 'email') +
+      '</div><p class="portal-muted" style="font-size:.84rem;margin:-.2rem 0 .6rem">' +
+        'O cliente é criado sem convite. Mande o acesso depois, pelo card dele, se fizer sentido.</p></div>' +
+      '<div class="portal-alert" id="nco-msg" role="alert"></div>' +
+      '<button class="btn btn--navy" type="submit">Continuar para os dados da empresa</button></form>');
+
+    var sel = $('#nco-client', o), novo = $('#nco-new', o);
+    var sync = function () { novo.hidden = !!sel.value; };
+    sel.onchange = sync; sync();
+
+    $('#nco-form', o).onsubmit = async function (e) {
+      e.preventDefault();
+      var m = $('#nco-msg', o);
+      try {
+        var client;
+        if (sel.value) {
+          client = clients.find(function (c) { return c.id === sel.value; });
+        } else {
+          var nome = $('#nco-name', o).value.trim(), mail = $('#nco-email', o).value.trim().toLowerCase();
+          if (nome.length < 2) return msg(m, 'Dê um nome ao cliente.', 'error');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return msg(m, 'Informe um e-mail válido para o titular.', 'error');
+          msg(m, 'Criando o cliente…', 'info');
+          var done = await AdminClients.createAccount(ctx, { name: nome, email: mail, lang: 'pt', invite: false });
+          client = done.client;
+        }
+        if (!client) return msg(m, 'Escolha um cliente ou crie um novo.', 'error');
+        closeOverlay();
+        /* the company form, already set to a company that exists and is operating */
+        AdminClients.companyForm(ctx, client, { state: 'FL', entity_type: 'llc_foreign', status: 'active',
+          stage: 'approved', fiscal_year_end: '12-31', registered_agent: 'Endeavor Business Hub' });
+      } catch (err) { msg(m, errText(err), 'error'); }
+    };
   }
 
   /* card for a new contact, a lead or a prospect; choosing Cliente creates the portal account and sends the invite */

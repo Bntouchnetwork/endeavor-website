@@ -76,6 +76,12 @@
   window.AdminClients = {
     /* ---------- list ---------- */
     create: function (ctx, leadId) { return newClient(ctx, leadId); },
+    /* the company form on its own, so the CRM can record a company that already exists */
+    companyForm: function (ctx, c, co) { return editCompany(ctx, c, co); },
+    pickClients: async function (ctx) {
+      return await ctx.q(ctx.sb.from('clients').select('id, name, primary_email, status')
+        .not('status', 'in', '(prospect,internal)').order('name'));
+    },
     invite: function (ctx, o) { return sendInvite(ctx, o); },
     /* create the portal account from the CRM card (no company yet) and optionally send the invite */
     createAccount: async function (ctx, o) {
@@ -196,7 +202,37 @@
       select('ec-status', 'Status', { active: 'Ativo', archived: 'Arquivado (bloqueia o acesso ao portal)' }, c.status) +
       '<div class="field"><label for="ec-notes">Notas internas</label><textarea id="ec-notes" rows="4">' + ctx.esc(c.notes || '') + '</textarea></div>' +
       '<p class="portal-muted" style="font-size:.85rem">O e-mail de login do titular é gerenciado na aba Usuários.</p>' +
-      '<div class="portal-alert" id="ec-msg" role="alert"></div><button class="btn btn--navy" type="submit">Salvar</button></form>');
+      '<div class="portal-alert" id="ec-msg" role="alert"></div>' +
+      '<div class="portal-btn-row"><button class="btn btn--navy" type="submit">Salvar</button>' +
+      '<button class="btn btn--danger" type="button" id="ec-del">Excluir cliente</button></div>' +
+      '<p class="portal-muted" style="font-size:.82rem;margin:.6rem 0 0">Arquivar bloqueia o acesso ao portal e guarda o histórico. ' +
+      'Excluir só é possível quando não há empresa, fatura ou documento preso ao cliente.</p></form>');
+
+    $('#ec-del').onclick = async function () {
+      var m = $('#ec-msg');
+      ctx.msg(m, 'Conferindo o que está preso a este cliente…', 'info');
+      var presos = [];
+      var checar = [['companies', 'empresa'], ['invoices', 'fatura'], ['company_documents', 'documento'],
+                    ['envelopes', 'documento para assinatura'], ['client_users', 'usuário do portal']];
+      for (var i = 0; i < checar.length; i++) {
+        var t = checar[i];
+        var r = await ctx.sb.from(t[0]).select('id', { count: 'exact', head: true }).eq('client_id', c.id);
+        if (!r.error && r.count) presos.push(r.count + ' ' + t[1] + (r.count > 1 ? 's' : ''));
+      }
+      /* the portal user is created with the client, so it alone does not block */
+      var sobra = presos.filter(function (x) { return !/usuário/.test(x); });
+      if (sobra.length) {
+        return ctx.msg(m, 'Não dá para excluir: ainda há ' + sobra.join(', ') +
+          '. Apague esses registros primeiro, ou arquive o cliente em vez de excluir.', 'error');
+      }
+      if (!confirm('Excluir o cliente "' + c.name + '" de vez? Isso não volta atrás.\n\n' +
+        'Arquivar guarda o histórico e bloqueia o acesso. Excluir apaga o cadastro.')) return;
+      await ctx.sb.from('client_users').delete().eq('client_id', c.id);
+      var r2 = await ctx.sb.from('clients').delete().eq('id', c.id);
+      if (r2.error) return ctx.msg(m, ctx.errText(r2.error), 'error');
+      ctx.closeOverlay(); ERoute.set('#/crm');
+    };
+
     $('#ec-form').onsubmit = async function (e) {
       e.preventDefault();
       var r = await ctx.sb.from('clients').update({ name: $('#ec-name').value.trim(), phone: $('#ec-phone').value.trim() || null, language: $('#ec-lang').value, status: $('#ec-status').value, notes: $('#ec-notes').value }).eq('id', c.id);
