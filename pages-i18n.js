@@ -48,11 +48,11 @@
   "We receive it at our office and let you know, so you can act within the deadline.": "Recebemos no nosso escritório e avisamos você, para dar tempo de agir dentro do prazo.",
   "Take your business from Brazil to the United States": "Leve a sua empresa do Brasil para os Estados Unidos",
   "U.S. Expansion": "Expansão para os EUA",
-  "Strategy, company formation, EIN, registered agent, banking, tax and compliance, coordinated by one team from the first step.": "Estratégia, abertura de empresa, EIN, registered agent, banco, impostos e compliance, coordenados por uma só equipe desde o primeiro passo.",
+  "Strategy, company formation, registered agent, banking, tax and compliance, coordinated by one team from the first step.": "Estratégia, abertura de empresa, registered agent, banco, impostos e compliance, coordenados por uma só equipe desde o primeiro passo.",
   "A plan before the paperwork": "Um plano antes da papelada",
   "We start from your goals: selling to U.S. customers, opening a branch, investing or organizing assets. The structure follows the plan.": "Começamos pelos seus objetivos: vender para clientes americanos, abrir uma filial, investir ou organizar patrimônio. A estrutura vem depois do plano.",
   "One team, every step": "Uma equipe, todas as etapas",
-  "Formation, EIN, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.": "Abertura, EIN, registered agent, apresentação a bancos, impostos e compliance são coordenados em um só relacionamento, com profissionais licenciados onde a lei exige.",
+  "Formation, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.": "Abertura, registered agent, apresentação a bancos, impostos e compliance são coordenados em um só relacionamento, com profissionais licenciados onde a lei exige.",
   "In your language": "No seu idioma",
   "Service in Portuguese, English and Spanish, from an office in Orlando, close to Brazil's time zone.": "Atendimento em português, inglês e espanhol, de um escritório em Orlando, perto do fuso horário do Brasil.",
   "Do I need a visa to own a U.S. company?": "Preciso de visto para ter uma empresa nos Estados Unidos?",
@@ -61,6 +61,10 @@
   "It can be structured that way, or with the owners as individuals. Each option has different tax consequences in both countries, so the choice is made with your attorney and tax advisors.": "Dá para estruturar assim, ou com os sócios como pessoas físicas. Cada opção tem consequências tributárias diferentes nos dois países, por isso a escolha é feita com o seu advogado e os seus contadores.",
   "Where do I start?": "Por onde eu começo?",
   "With a conversation. We learn about your business and your goals, and map the sequence of steps.": "Por uma conversa. Conhecemos o seu negócio e os seus objetivos, e traçamos a sequência de etapas.",
+  "Documentation": "Documentação",
+  "An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.": "Uma LLC ou corporation pode ser aberta a distância e pertencer a estrangeiros, com Registered Agent e Operating Agreement.",
+  "U.S. company formation, registered agent and Operating Agreement": "Abertura da empresa nos EUA, Registered Agent e Operating Agreement",
+  "We coordinate filings, registered agent, banking, compliance and every other solution.": "Coordenamos filings, registered agent, conta bancária, compliance e todas as demais soluções.",
   "About Endeavor Business Hub": "Sobre a Endeavor Business Hub",
   "About": "Sobre",
   "A central point of coordination for building and running a business in the United States.": "Um ponto central de coordenação para abrir e operar uma empresa nos Estados Unidos.",
@@ -175,11 +179,11 @@
   "We receive it at our office and let you know, so you can act within the deadline.": "Lo recibimos en nuestra oficina y le avisamos, para que pueda actuar dentro del plazo.",
   "Take your business from Brazil to the United States": "Lleve su empresa de Brasil a Estados Unidos",
   "U.S. Expansion": "Expansión a EE. UU.",
-  "Strategy, company formation, EIN, registered agent, banking, tax and compliance, coordinated by one team from the first step.": "Estrategia, constitución de empresa, EIN, agente registrado, banca, impuestos y cumplimiento, coordinados por un solo equipo desde el primer paso.",
+  "Strategy, company formation, registered agent, banking, tax and compliance, coordinated by one team from the first step.": "Estrategia, constitución de empresa, agente registrado, banca, impuestos y cumplimiento, coordinados por un solo equipo desde el primer paso.",
   "A plan before the paperwork": "Un plan antes del papeleo",
   "We start from your goals: selling to U.S. customers, opening a branch, investing or organizing assets. The structure follows the plan.": "Empezamos por sus objetivos: vender a clientes de Estados Unidos, abrir una filial, invertir u organizar su patrimonio. La estructura sigue al plan.",
   "One team, every step": "Un equipo, todos los pasos",
-  "Formation, EIN, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.": "Constitución, EIN, agente registrado, presentación a bancos, impuestos y cumplimiento se coordinan en una sola relación, con profesionales con licencia donde la ley lo exige.",
+  "Formation, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.": "Constitución, agente registrado, presentación a bancos, impuestos y cumplimiento se coordinan en una sola relación, con profesionales con licencia donde la ley lo exige.",
   "In your language": "En su idioma",
   "Service in Portuguese, English and Spanish, from an office in Orlando, close to Brazil's time zone.": "Atención en español, portugués e inglés, desde una oficina en Orlando, cerca del huso horario de Brasil.",
   "Do I need a visa to own a U.S. company?": "¿Necesito una visa para tener una empresa en Estados Unidos?",
@@ -188,6 +192,10 @@
   "It can be structured that way, or with the owners as individuals. Each option has different tax consequences in both countries, so the choice is made with your attorney and tax advisors.": "Puede estructurarse así, o con los socios como personas físicas. Cada opción tiene consecuencias fiscales distintas en los dos países, por eso la decisión se toma con su abogado y sus asesores fiscales.",
   "Where do I start?": "¿Por dónde empiezo?",
   "With a conversation. We learn about your business and your goals, and map the sequence of steps.": "Por una conversación. Conocemos su negocio y sus objetivos, y trazamos la secuencia de pasos.",
+  "Documentation": "Documentación",
+  "An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.": "Una LLC o corporación puede constituirse a distancia y pertenecer a extranjeros, con agente registrado y Operating Agreement.",
+  "U.S. company formation, registered agent and Operating Agreement": "Constitución de la empresa en EE. UU., agente registrado y Operating Agreement",
+  "We coordinate filings, registered agent, banking, compliance and every other solution.": "Coordinamos trámites, agente registrado, banca, cumplimiento y todas las demás soluciones.",
   "About Endeavor Business Hub": "Sobre Endeavor Business Hub",
   "About": "Acerca de",
   "A central point of coordination for building and running a business in the United States.": "Un punto central de coordinación para abrir y operar una empresa en Estados Unidos.",
@@ -291,15 +299,15 @@
  "us-expansion": {
   "en": {
    "title": "From Brazil to the United States: U.S. Expansion | Endeavor Business Hub",
-   "description": "Strategy, company formation, EIN, registered agent, banking, tax and compliance for companies entering the U.S. market, coordinated by one team."
+   "description": "Strategy, company formation, registered agent, banking, tax and compliance for companies entering the U.S. market, coordinated by one team."
   },
   "pt": {
    "title": "Do Brasil para os Estados Unidos: expansão internacional | Endeavor Business Hub",
-   "description": "Estratégia, abertura de empresa, EIN, registered agent, banco, impostos e compliance para empresas que entram no mercado americano, com uma só equipe."
+   "description": "Estratégia, abertura de empresa, registered agent, banco, impostos e compliance para empresas que entram no mercado americano, com uma só equipe."
   },
   "es": {
    "title": "De Brasil a Estados Unidos: expansión internacional | Endeavor Business Hub",
-   "description": "Estrategia, constitución de empresa, EIN, agente registrado, banca, impuestos y cumplimiento para empresas que entran al mercado estadounidense, con un solo equipo."
+   "description": "Estrategia, constitución de empresa, agente registrado, banca, impuestos y cumplimiento para empresas que entran al mercado estadounidense, con un solo equipo."
   }
  },
  "about": {

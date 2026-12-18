@@ -27,6 +27,25 @@ UI = [
     ('You are here:', 'Você está em:', 'Usted está en:'),
 ]
 
+# ---------- página de destino dos anúncios (us-expansion) ----------
+# Os anúncios do Google levam a esta página. O Google Ads restringe anúncios de pedido de EIN e ITIN ("Government documents and services"),
+# então aqui não oferecemos esses pedidos: eles continuam na home, em formation e em tax. (texto da home, en, pt, es)
+ADS_SWAP = [
+    ('<span class="journey__label">EIN</span>', 'Documentation', 'Documentação', 'Documentación'),
+    ('An LLC or corporation can be set up remotely and owned by foreigners, with an EIN, a registered agent and an Operating Agreement.',
+     'An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.',
+     'Uma LLC ou corporation pode ser aberta a distância e pertencer a estrangeiros, com Registered Agent e Operating Agreement.',
+     'Una LLC o corporación puede constituirse a distancia y pertenecer a extranjeros, con agente registrado y Operating Agreement.'),
+    ('U.S. company formation, EIN, registered agent and Operating Agreement',
+     'U.S. company formation, registered agent and Operating Agreement',
+     'Abertura da empresa nos EUA, Registered Agent e Operating Agreement',
+     'Constitución de la empresa en EE. UU., agente registrado y Operating Agreement'),
+    ('We coordinate filings, EIN, registered agent, banking, compliance and every other solution.',
+     'We coordinate filings, registered agent, banking, compliance and every other solution.',
+     'Coordenamos filings, registered agent, conta bancária, compliance e todas as demais soluções.',
+     'Coordinamos trámites, agente registrado, banca, cumplimiento y todas las demás soluciones.'),
+]
+
 # ---------- as nove páginas ----------
 # sections: ids das seções da home que entram inteiras; details: cartões (título, texto); faq: (pergunta, resposta); how: mostra os 4 passos da home
 PAGES = [
@@ -118,25 +137,25 @@ PAGES = [
                'Recebemos no nosso escritório e avisamos você, para dar tempo de agir dentro do prazo.',
                'Lo recibimos en nuestra oficina y le avisamos, para que pueda actuar dentro del plazo.')),
          ]),
-    dict(key='us-expansion', file='us-expansion.html', assist='Expand My Business to the U.S.', sections=['brazil-usa', 'expansion'], how=True,
+    dict(key='us-expansion', file='us-expansion.html', assist='Expand My Business to the U.S.', sections=['brazil-usa', 'expansion'], how=True, swap=ADS_SWAP,
          name=('U.S. Expansion', 'Expansão para os EUA', 'Expansión a EE. UU.'),
          title=('From Brazil to the United States: U.S. Expansion | Endeavor Business Hub', 'Do Brasil para os Estados Unidos: expansão internacional | Endeavor Business Hub', 'De Brasil a Estados Unidos: expansión internacional | Endeavor Business Hub'),
-         desc=('Strategy, company formation, EIN, registered agent, banking, tax and compliance for companies entering the U.S. market, coordinated by one team.',
-               'Estratégia, abertura de empresa, EIN, registered agent, banco, impostos e compliance para empresas que entram no mercado americano, com uma só equipe.',
-               'Estrategia, constitución de empresa, EIN, agente registrado, banca, impuestos y cumplimiento para empresas que entran al mercado estadounidense, con un solo equipo.'),
+         desc=('Strategy, company formation, registered agent, banking, tax and compliance for companies entering the U.S. market, coordinated by one team.',
+               'Estratégia, abertura de empresa, registered agent, banco, impostos e compliance para empresas que entram no mercado americano, com uma só equipe.',
+               'Estrategia, constitución de empresa, agente registrado, banca, impuestos y cumplimiento para empresas que entran al mercado estadounidense, con un solo equipo.'),
          h1=('Take your business from Brazil to the United States', 'Leve a sua empresa do Brasil para os Estados Unidos', 'Lleve su empresa de Brasil a Estados Unidos'),
-         lead=('Strategy, company formation, EIN, registered agent, banking, tax and compliance, coordinated by one team from the first step.',
-               'Estratégia, abertura de empresa, EIN, registered agent, banco, impostos e compliance, coordenados por uma só equipe desde o primeiro passo.',
-               'Estrategia, constitución de empresa, EIN, agente registrado, banca, impuestos y cumplimiento, coordinados por un solo equipo desde el primer paso.'),
+         lead=('Strategy, company formation, registered agent, banking, tax and compliance, coordinated by one team from the first step.',
+               'Estratégia, abertura de empresa, registered agent, banco, impostos e compliance, coordenados por uma só equipe desde o primeiro passo.',
+               'Estrategia, constitución de empresa, agente registrado, banca, impuestos y cumplimiento, coordinados por un solo equipo desde el primer paso.'),
          details=[
              (('A plan before the paperwork', 'Um plano antes da papelada', 'Un plan antes del papeleo'),
               ('We start from your goals: selling to U.S. customers, opening a branch, investing or organizing assets. The structure follows the plan.',
                'Começamos pelos seus objetivos: vender para clientes americanos, abrir uma filial, investir ou organizar patrimônio. A estrutura vem depois do plano.',
                'Empezamos por sus objetivos: vender a clientes de Estados Unidos, abrir una filial, invertir u organizar su patrimonio. La estructura sigue al plan.')),
              (('One team, every step', 'Uma equipe, todas as etapas', 'Un equipo, todos los pasos'),
-              ('Formation, EIN, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.',
-               'Abertura, EIN, registered agent, apresentação a bancos, impostos e compliance são coordenados em um só relacionamento, com profissionais licenciados onde a lei exige.',
-               'Constitución, EIN, agente registrado, presentación a bancos, impuestos y cumplimiento se coordinan en una sola relación, con profesionales con licencia donde la ley lo exige.')),
+              ('Formation, registered agent, banking introductions, tax and compliance are coordinated in one relationship, with licensed professionals where the law requires them.',
+               'Abertura, registered agent, apresentação a bancos, impostos e compliance são coordenados em um só relacionamento, com profissionais licenciados onde a lei exige.',
+               'Constitución, agente registrado, presentación a bancos, impuestos y cumplimiento se coordinan en una sola relación, con profesionales con licencia donde la ley lo exige.')),
              (('In your language', 'No seu idioma', 'En su idioma'),
               ("Service in Portuguese, English and Spanish, from an office in Orlando, close to Brazil's time zone.",
                'Atendimento em português, inglês e espanhol, de um escritório em Orlando, perto do fuso horário do Brasil.',
@@ -434,6 +453,15 @@ def main():
         if not p.get('contact'):
             body.append('  ' + to_home(cta.replace('Start Your Business', 'Talk to us'), p['assist']) + '\n')
 
+        corpo = '\n'.join(body)
+        for velho, en_, pt_, es_ in p.get('swap', []):
+            if velho not in corpo:
+                sys.exit('Texto da home mudou, ajuste ADS_SWAP: ' + velho)
+            corpo = corpo.replace(velho, velho.replace('>EIN<', '>%s<' % en_) if velho.startswith('<') else en_)
+            strings.append((en_, pt_, es_))
+        if p.get('swap') and re.search(r'\b(EIN|ITIN)\b', corpo + ' '.join(p['desc'] + p['title'])):
+            sys.exit('A página dos anúncios (%s) voltou a citar EIN ou ITIN' % p['file'])
+
         hd = shell_header(p['key'])
         tl = to_home(tail, '')
         url = 'https://endeavorbiz.com/' + p['key']
@@ -447,6 +475,7 @@ def main():
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -471,7 +500,7 @@ def main():
 %(sprite)s%(header)s<main id="main" tabindex="-1">
 
 %(body)s
-%(tail)s''' % dict(tag=TAG, title=esc(en(p['title'])), desc=esc(en(p['desc'])).replace('"', '&quot;'), url=url, v=V, key=p['key'], sprite=sprite, header=hd, body='\n'.join(body), tail=tl,
+%(tail)s''' % dict(tag=TAG, title=esc(en(p['title'])), desc=esc(en(p['desc'])).replace('"', '&quot;'), url=url, v=V, key=p['key'], sprite=sprite, header=hd, body=corpo, tail=tl,
                    robots='\n  <meta name="robots" content="noindex">' if p.get('loan') else '')
         (ROOT / p['file']).write_text(page)
 

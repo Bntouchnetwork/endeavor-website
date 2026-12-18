@@ -7,6 +7,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   </script>
   <script>/* password links sent from the Supabase dashboard land here: forward them (with the token) to the portal chooser */
     (function () { var h = location.hash; if (/[#&](access_token|error_code)=/.test(h) && /type=(recovery|invite|magiclink|email_change)|error_code=/.test(h)) location.replace('login.html' + location.search + h); })();</script>
@@ -919,7 +920,7 @@
 <script src="app-config.js?v=20261212" defer></script>
 <script src="session-keep.js?v=20261230" data-site defer></script>
 <script src="i18n.js?v=20270233" defer></script>
-<script src="pages-i18n.js?v=20270257" defer></script>
+<script src="pages-i18n.js?v=20270266" defer></script>
 <script src="script.js?v=20270257" defer></script>
 <script src="site-chat.js?v=20270257" defer></script>
 </body>
