@@ -153,7 +153,7 @@ try {
   const menu = await ad.evaluate(() => window.__nav); ok(menu.includes("servicos") && !menu.includes("addons"), "menu: só Serviços (sem o item Add-ons)");
   ok((await ad.textContent(".subtabs [aria-current]")) === "Meu plano", "abre em Meu plano para quem tem pacote");
   const pl = await ad.textContent("#sv-grid");
-  ok(pl.includes("Pacote Essencial") && pl.includes("$59") && pl.includes("Registered agent") && pl.includes("EIN") && !pl.includes("No seu pacote") && await ad.locator("#sv-grid .sv-card").count() === 2 && pl.includes("CRM") && pl.includes("Cancelar"), "Meu plano: pacote com mensalidade, incluídos e o add-on contratado com cancelar");
+  ok(pl.includes("Pacote Essencial") && pl.includes("$59") && pl.includes("Registered agent") && !pl.includes("EIN") && !pl.includes("No seu pacote") && await ad.locator("#sv-grid .sv-card").count() === 2 && pl.includes("CRM") && pl.includes("Cancelar"), "Meu plano: pacote com mensalidade, incluídos e o add-on contratado com cancelar");
   ok(await semRolagem(ad) && await cabeTudo(ad), "Meu plano: sem rolagem, cards inteiros na tela");
   await ad.screenshot({ path: OUT + "/servicos-plano.png" });
   await ad.click('.subtabs a[href$="tab=addons"]');

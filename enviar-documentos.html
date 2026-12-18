@@ -75,7 +75,7 @@
     app.innerHTML = '<h1>Enviar documentos</h1>' +
       '<p class="sub">' + esc(info.empresa) + (info.reuniao ? ' · ' + esc(info.reuniao) : '') + '<br>Pedido para ' + esc(info.para) + '. O link vale até ' + esc(exp) + '.</p>' +
       (info.mensagem ? '<p>' + esc(info.mensagem) + '</p>' : '') +
-      '<div class="aviso">Os arquivos vão direto para um armazenamento privado da Endeavor. Envie só os documentos pedidos. <b>Não escreva números</b> (SSN, ITIN, passaporte ou conta bancária) em e-mail, chat ou mensagens.</div>' +
+      '<div class="aviso">Os arquivos vão direto para um armazenamento privado da Endeavor. Envie só os documentos pedidos. <b>Não escreva números</b> (SSN, número fiscal, passaporte ou conta bancária) em e-mail, chat ou mensagens.</div>' +
       info.itens.map(function (i) {
         return '<section class="item" data-k="' + i.k + '"><div class="item-top"><h2>' + esc(i.nome) + '</h2><span class="selo ' + (i.status === 'recebido' ? 'recebido">Recebido' : 'pendente">Pendente') + '</span></div>' +
           (i.arquivos.length ? '<ul class="arquivos">' + i.arquivos.map(function (a) { return '<li>' + esc(a.nome) + (a.tamanho ? ' (' + tam(a.tamanho) + ')' : '') + '</li>'; }).join('') + '</ul>' : '') +
