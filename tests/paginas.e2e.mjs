@@ -52,7 +52,7 @@ for (const pg of PAGS) {
   ok(await q.evaluate(() => !document.querySelector(".js-loan-li").hidden && !document.querySelector("[data-loan-more]").hidden && document.querySelector(".js-loan-li a").getAttribute("href") === "business-loan"), "Home com a chave ligada: Business Loan no menu e Saiba mais levam à página"); await q.context().close();
   const r = await abre("/business-loan.html?lang=pt", false); await r.waitForURL("**/#financing"); ok(true, "business-loan.html com a chave desligada volta para a home"); await r.context().close();
   const s = await abre("/tax.html?lang=es", true); await s.click('main .page-hero a[href="contato"]'); await s.waitForURL("**/contato"); await s.waitForTimeout(500);
-  ok(await s.evaluate(() => document.querySelector("#f-assist").value === "EIN / ITIN" && document.documentElement.lang === "es"), "Da página para o contato: abre /contato no mesmo idioma, com o assunto já escolhido"); await s.context().close();
+  ok(await s.evaluate(() => document.querySelector("#f-assist").value === "Tax Services" && document.documentElement.lang === "es"), "Da página para o contato: abre /contato no mesmo idioma, com o assunto já escolhido"); await s.context().close();
   { // endereços limpos e idioma lembrado
     const c = await abre("/index.html?lang=pt&gclid=abc123#top", false);
     ok(await c.evaluate(() => location.pathname + location.search + location.hash === "/?gclid=abc123" && document.documentElement.lang === "pt-BR"), "index.html?lang=pt#top vira só / (o código do Google Ads fica) e abre em português");

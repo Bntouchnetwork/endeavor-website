@@ -12,11 +12,9 @@
   "You are here:": "Você está em:",
   "Open your company in the United States": "Abra a sua empresa nos Estados Unidos",
   "Start a Business": "Abrir Empresa",
-  "LLC or corporation, EIN and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.": "LLC ou corporation, EIN e registered agent, coordenados por uma só equipe em Orlando, em português, inglês e espanhol.",
+  "LLC or corporation and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.": "LLC ou corporation e registered agent, coordenados por uma só equipe em Orlando, em português, inglês e espanhol.",
   "LLC or corporation": "LLC ou corporation",
   "We explain how each type of entity works, so you can choose with your attorney and tax advisor the one that fits your plan. Then we prepare and file the formation documents with the state.": "Explicamos como cada tipo de empresa funciona, para você escolher com o seu advogado e o seu contador o que combina com o seu plano. Depois preparamos e registramos os documentos de abertura no estado.",
-  "EIN": "EIN",
-  "We assist with the application for the company's federal tax ID with the IRS, including for owners who do not have a U.S. Social Security number.": "Ajudamos no pedido do número fiscal federal da empresa junto ao IRS, inclusive para donos que não têm Social Security dos Estados Unidos.",
   "Registered agent and address": "Registered agent e endereço",
   "Every company needs a registered agent in its state. Endeavor serves as registered agent in Florida and coordinates a business address when you need one.": "Toda empresa precisa de um registered agent no estado onde foi aberta. A Endeavor atua como registered agent na Flórida e coordena um endereço comercial quando você precisa.",
   "Operating Agreement": "Operating Agreement",
@@ -24,7 +22,7 @@
   "Can someone who does not live in the United States open a company?": "Quem não mora nos Estados Unidos pode abrir empresa?",
   "Yes. A U.S. LLC or corporation can be owned by foreign nationals, and the process can be done remotely. Owning a company does not, by itself, give the right to live or work in the United States; immigration matters are referred to licensed immigration attorneys.": "Pode. Uma LLC ou corporation americana pode ter donos estrangeiros, e o processo pode ser feito à distância. Ter uma empresa não dá, por si só, o direito de morar ou trabalhar nos Estados Unidos; assuntos de imigração são encaminhados a advogados de imigração licenciados.",
   "Do I need to travel to the United States?": "Preciso viajar para os Estados Unidos?",
-  "Not to form the company. The formation documents and the EIN application are handled remotely. Opening a bank account depends on each bank's own rules.": "Para abrir a empresa, não. Os documentos de abertura e o pedido do EIN são feitos à distância. A abertura de conta bancária depende das regras de cada banco.",
+  "Not to form the company. The formation documents are handled remotely. Opening a bank account depends on each bank's own rules.": "Para abrir a empresa, não. Os documentos de abertura são feitos à distância. A abertura de conta bancária depende das regras de cada banco.",
   "What happens after the company is open?": "O que acontece depois que a empresa é aberta?",
   "The company has ongoing obligations, such as the state annual report and tax filings. Endeavor keeps the calendar and coordinates each step with the right licensed professional.": "A empresa tem obrigações contínuas, como o relatório anual do estado e as declarações de impostos. A Endeavor acompanha o calendário e coordena cada etapa com o profissional licenciado certo.",
   "Is Endeavor a law firm or an accounting firm?": "A Endeavor é um escritório de advocacia ou de contabilidade?",
@@ -61,10 +59,6 @@
   "It can be structured that way, or with the owners as individuals. Each option has different tax consequences in both countries, so the choice is made with your attorney and tax advisors.": "Dá para estruturar assim, ou com os sócios como pessoas físicas. Cada opção tem consequências tributárias diferentes nos dois países, por isso a escolha é feita com o seu advogado e os seus contadores.",
   "Where do I start?": "Por onde eu começo?",
   "With a conversation. We learn about your business and your goals, and map the sequence of steps.": "Por uma conversa. Conhecemos o seu negócio e os seus objetivos, e traçamos a sequência de etapas.",
-  "Documentation": "Documentação",
-  "An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.": "Uma LLC ou corporation pode ser aberta a distância e pertencer a estrangeiros, com Registered Agent e Operating Agreement.",
-  "U.S. company formation, registered agent and Operating Agreement": "Abertura da empresa nos EUA, Registered Agent e Operating Agreement",
-  "We coordinate filings, registered agent, banking, compliance and every other solution.": "Coordenamos filings, registered agent, conta bancária, compliance e todas as demais soluções.",
   "About Endeavor Business Hub": "Sobre a Endeavor Business Hub",
   "About": "Sobre",
   "A central point of coordination for building and running a business in the United States.": "Um ponto central de coordenação para abrir e operar uma empresa nos Estados Unidos.",
@@ -95,21 +89,15 @@
   "No. State fees are charged by the state and are not included in Endeavor's service fee.": "Não. As taxas do estado são cobradas pelo estado e não estão incluídas no valor do serviço da Endeavor.",
   "Can Endeavor take over a company that was opened elsewhere?": "A Endeavor pode cuidar de uma empresa aberta por outro escritório?",
   "Yes. We review the company's current situation with the state and organize what is pending.": "Pode. Conferimos a situação atual da empresa no estado e organizamos o que está pendente.",
-  "EIN, ITIN and tax coordination": "EIN, ITIN e coordenação tributária",
+  "Tax coordination and documentation": "Coordenação tributária e documentação",
   "Tax & Documentation": "Impostos e Documentação",
-  "Application assistance and tax coordination in one place, with the right licensed professional at each step.": "Ajuda nos pedidos e coordenação tributária em um só lugar, com o profissional licenciado certo em cada etapa.",
-  "EIN for the company": "EIN da empresa",
-  "The company's federal tax ID, issued by the IRS. We assist with the application, including for owners without a Social Security number.": "O número fiscal federal da empresa, emitido pelo IRS. Ajudamos no pedido, inclusive para donos sem Social Security.",
-  "ITIN for individuals": "ITIN da pessoa física",
-  "An individual tax ID for people who need to file with the IRS and are not eligible for a Social Security number. We assist with Form W-7.": "Um número fiscal individual para quem precisa declarar ao IRS e não pode ter Social Security. Ajudamos com o Formulário W-7.",
+  "Documents, forms and tax coordination in one place, with the right licensed professional at each step.": "Documentos, formulários e coordenação tributária em um só lugar, com o profissional licenciado certo em cada etapa.",
   "Tax returns": "Declarações de impostos",
   "Business and individual returns are prepared by licensed professionals. Endeavor organizes the documents and coordinates the work.": "As declarações da empresa e da pessoa física são preparadas por profissionais licenciados. A Endeavor organiza os documentos e coordena o trabalho.",
   "IRS forms and deadlines": "Formulários e prazos do IRS",
   "We keep the documents and the calendar organized, so each filing reaches the right professional on time.": "Mantemos os documentos e o calendário organizados, para cada declaração chegar ao profissional certo no prazo.",
   "Does a foreign-owned company have to file with the IRS even with no income?": "Empresa de dono estrangeiro precisa declarar ao IRS mesmo sem faturar?",
   "Usually yes. Foreign-owned U.S. companies generally have annual reporting obligations with the IRS, with penalties for missing them. A licensed tax professional confirms what applies to your company.": "Normalmente sim. Empresas americanas de donos estrangeiros em geral têm obrigações anuais de informação ao IRS, com multa para quem não cumpre. Um profissional tributário licenciado confirma o que vale para a sua empresa.",
-  "How much does the IRS charge for an EIN?": "Quanto o IRS cobra pelo EIN?",
-  "Nothing. EINs are issued free of charge by the IRS; our fee covers preparation and filing assistance.": "Nada. O EIN é emitido de graça pelo IRS; o nosso valor cobre a preparação e a ajuda no pedido.",
   "Does Endeavor represent me before the IRS?": "A Endeavor me representa perante o IRS?",
   "No. Representation before the IRS is provided only by attorneys, CPAs or enrolled agents. Endeavor is not affiliated with the IRS or any government agency.": "Não. A representação perante o IRS é feita só por advogados, CPAs ou enrolled agents. A Endeavor não tem vínculo com o IRS nem com qualquer órgão do governo.",
   "Manufacturing operations in Paraguay for U.S. companies": "Operação industrial no Paraguai para empresas dos EUA",
@@ -143,11 +131,9 @@
   "You are here:": "Usted está en:",
   "Open your company in the United States": "Abra su empresa en Estados Unidos",
   "Start a Business": "Abrir Empresa",
-  "LLC or corporation, EIN and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.": "LLC o corporation, EIN y agente registrado, coordinados por un solo equipo en Orlando, en español, portugués e inglés.",
+  "LLC or corporation and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.": "LLC o corporation y agente registrado, coordinados por un solo equipo en Orlando, en español, portugués e inglés.",
   "LLC or corporation": "LLC o corporation",
   "We explain how each type of entity works, so you can choose with your attorney and tax advisor the one that fits your plan. Then we prepare and file the formation documents with the state.": "Explicamos cómo funciona cada tipo de empresa, para que elija con su abogado y su asesor fiscal el que se ajusta a su plan. Después preparamos y presentamos los documentos de constitución ante el estado.",
-  "EIN": "EIN",
-  "We assist with the application for the company's federal tax ID with the IRS, including for owners who do not have a U.S. Social Security number.": "Ayudamos con la solicitud del número fiscal federal de la empresa ante el IRS, incluso para dueños que no tienen Social Security de Estados Unidos.",
   "Registered agent and address": "Agente registrado y dirección",
   "Every company needs a registered agent in its state. Endeavor serves as registered agent in Florida and coordinates a business address when you need one.": "Toda empresa necesita un agente registrado en su estado. Endeavor actúa como agente registrado en Florida y coordina una dirección comercial cuando usted la necesita.",
   "Operating Agreement": "Operating Agreement",
@@ -155,7 +141,7 @@
   "Can someone who does not live in the United States open a company?": "¿Puede abrir una empresa alguien que no vive en Estados Unidos?",
   "Yes. A U.S. LLC or corporation can be owned by foreign nationals, and the process can be done remotely. Owning a company does not, by itself, give the right to live or work in the United States; immigration matters are referred to licensed immigration attorneys.": "Sí. Una LLC o corporation de Estados Unidos puede tener dueños extranjeros, y el proceso puede hacerse a distancia. Tener una empresa no da, por sí solo, el derecho de vivir o trabajar en Estados Unidos; los temas migratorios se remiten a abogados de inmigración con licencia.",
   "Do I need to travel to the United States?": "¿Necesito viajar a Estados Unidos?",
-  "Not to form the company. The formation documents and the EIN application are handled remotely. Opening a bank account depends on each bank's own rules.": "Para constituir la empresa, no. Los documentos de constitución y la solicitud del EIN se hacen a distancia. La apertura de una cuenta bancaria depende de las reglas de cada banco.",
+  "Not to form the company. The formation documents are handled remotely. Opening a bank account depends on each bank's own rules.": "Para constituir la empresa, no. Los documentos de constitución se hacen a distancia. La apertura de una cuenta bancaria depende de las reglas de cada banco.",
   "What happens after the company is open?": "¿Qué pasa después de abrir la empresa?",
   "The company has ongoing obligations, such as the state annual report and tax filings. Endeavor keeps the calendar and coordinates each step with the right licensed professional.": "La empresa tiene obligaciones continuas, como el informe anual del estado y las declaraciones de impuestos. Endeavor lleva el calendario y coordina cada paso con el profesional con licencia adecuado.",
   "Is Endeavor a law firm or an accounting firm?": "¿Endeavor es un despacho de abogados o de contadores?",
@@ -192,10 +178,6 @@
   "It can be structured that way, or with the owners as individuals. Each option has different tax consequences in both countries, so the choice is made with your attorney and tax advisors.": "Puede estructurarse así, o con los socios como personas físicas. Cada opción tiene consecuencias fiscales distintas en los dos países, por eso la decisión se toma con su abogado y sus asesores fiscales.",
   "Where do I start?": "¿Por dónde empiezo?",
   "With a conversation. We learn about your business and your goals, and map the sequence of steps.": "Por una conversación. Conocemos su negocio y sus objetivos, y trazamos la secuencia de pasos.",
-  "Documentation": "Documentación",
-  "An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.": "Una LLC o corporación puede constituirse a distancia y pertenecer a extranjeros, con agente registrado y Operating Agreement.",
-  "U.S. company formation, registered agent and Operating Agreement": "Constitución de la empresa en EE. UU., agente registrado y Operating Agreement",
-  "We coordinate filings, registered agent, banking, compliance and every other solution.": "Coordinamos trámites, agente registrado, banca, cumplimiento y todas las demás soluciones.",
   "About Endeavor Business Hub": "Sobre Endeavor Business Hub",
   "About": "Acerca de",
   "A central point of coordination for building and running a business in the United States.": "Un punto central de coordinación para abrir y operar una empresa en Estados Unidos.",
@@ -226,21 +208,15 @@
   "No. State fees are charged by the state and are not included in Endeavor's service fee.": "No. Las tarifas del estado las cobra el estado y no están incluidas en el precio del servicio de Endeavor.",
   "Can Endeavor take over a company that was opened elsewhere?": "¿Endeavor puede hacerse cargo de una empresa abierta en otro lugar?",
   "Yes. We review the company's current situation with the state and organize what is pending.": "Sí. Revisamos la situación actual de la empresa ante el estado y organizamos lo pendiente.",
-  "EIN, ITIN and tax coordination": "EIN, ITIN y coordinación tributaria",
+  "Tax coordination and documentation": "Coordinación tributaria y documentación",
   "Tax & Documentation": "Impuestos y Documentación",
-  "Application assistance and tax coordination in one place, with the right licensed professional at each step.": "Ayuda con las solicitudes y coordinación tributaria en un solo lugar, con el profesional con licencia adecuado en cada paso.",
-  "EIN for the company": "EIN de la empresa",
-  "The company's federal tax ID, issued by the IRS. We assist with the application, including for owners without a Social Security number.": "El número fiscal federal de la empresa, emitido por el IRS. Ayudamos con la solicitud, incluso para dueños sin Social Security.",
-  "ITIN for individuals": "ITIN de la persona física",
-  "An individual tax ID for people who need to file with the IRS and are not eligible for a Social Security number. We assist with Form W-7.": "Un número fiscal individual para quien debe declarar ante el IRS y no puede obtener un Social Security. Ayudamos con el Formulario W-7.",
+  "Documents, forms and tax coordination in one place, with the right licensed professional at each step.": "Documentos, formularios y coordinación tributaria en un solo lugar, con el profesional con licencia adecuado en cada paso.",
   "Tax returns": "Declaraciones de impuestos",
   "Business and individual returns are prepared by licensed professionals. Endeavor organizes the documents and coordinates the work.": "Las declaraciones de la empresa y de la persona física las preparan profesionales con licencia. Endeavor organiza los documentos y coordina el trabajo.",
   "IRS forms and deadlines": "Formularios y plazos del IRS",
   "We keep the documents and the calendar organized, so each filing reaches the right professional on time.": "Mantenemos los documentos y el calendario organizados, para que cada trámite llegue a tiempo al profesional adecuado.",
   "Does a foreign-owned company have to file with the IRS even with no income?": "¿Una empresa de dueño extranjero debe declarar ante el IRS aunque no tenga ingresos?",
   "Usually yes. Foreign-owned U.S. companies generally have annual reporting obligations with the IRS, with penalties for missing them. A licensed tax professional confirms what applies to your company.": "Normalmente sí. Las empresas estadounidenses de dueños extranjeros por lo general tienen obligaciones anuales de información ante el IRS, con multas por incumplimiento. Un profesional fiscal con licencia confirma qué aplica a su empresa.",
-  "How much does the IRS charge for an EIN?": "¿Cuánto cobra el IRS por el EIN?",
-  "Nothing. EINs are issued free of charge by the IRS; our fee covers preparation and filing assistance.": "Nada. El IRS emite el EIN sin costo; nuestro honorario cubre la preparación y la ayuda con la solicitud.",
   "Does Endeavor represent me before the IRS?": "¿Endeavor me representa ante el IRS?",
   "No. Representation before the IRS is provided only by attorneys, CPAs or enrolled agents. Endeavor is not affiliated with the IRS or any government agency.": "No. La representación ante el IRS la ejercen solo abogados, CPA o enrolled agents. Endeavor no está afiliada al IRS ni a ninguna agencia del gobierno.",
   "Manufacturing operations in Paraguay for U.S. companies": "Operación industrial en Paraguay para empresas de EE. UU.",
@@ -271,15 +247,15 @@
  "formation": {
   "en": {
    "title": "Open a U.S. Company (LLC or Corporation) | Endeavor Business Hub",
-   "description": "Open an LLC or corporation in the United States with EIN and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish."
+   "description": "Open an LLC or corporation in the United States with a registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish."
   },
   "pt": {
    "title": "Abrir empresa nos Estados Unidos (LLC ou Corporation) | Endeavor Business Hub",
-   "description": "Abra uma LLC ou corporation nos Estados Unidos, com EIN e registered agent, com uma equipe em Orlando que atende em português, inglês e espanhol."
+   "description": "Abra uma LLC ou corporation nos Estados Unidos, com registered agent, com uma equipe em Orlando que atende em português, inglês e espanhol."
   },
   "es": {
    "title": "Abrir una empresa en Estados Unidos (LLC o Corporation) | Endeavor Business Hub",
-   "description": "Abra una LLC o corporation en Estados Unidos, con EIN y agente registrado, con un equipo en Orlando que atiende en español, portugués e inglés."
+   "description": "Abra una LLC o corporation en Estados Unidos, con agente registrado, con un equipo en Orlando que atiende en español, portugués e inglés."
   }
  },
  "registered-agent": {
@@ -354,16 +330,16 @@
  },
  "tax": {
   "en": {
-   "title": "EIN, ITIN and Tax Coordination | Endeavor Business Hub",
-   "description": "EIN and ITIN application assistance and tax coordination with licensed professionals, organized in one place."
+   "title": "Tax Coordination and Documentation | Endeavor Business Hub",
+   "description": "Tax coordination and document organization with licensed professionals, organized in one place."
   },
   "pt": {
-   "title": "EIN, ITIN e coordenação tributária | Endeavor Business Hub",
-   "description": "Ajuda no pedido de EIN e ITIN e coordenação tributária com profissionais licenciados, tudo organizado em um só lugar."
+   "title": "Coordenação tributária e documentação | Endeavor Business Hub",
+   "description": "Coordenação tributária e organização de documentos com profissionais licenciados, tudo em um só lugar."
   },
   "es": {
-   "title": "EIN, ITIN y coordinación tributaria | Endeavor Business Hub",
-   "description": "Ayuda con la solicitud de EIN e ITIN y coordinación tributaria con profesionales con licencia, todo organizado en un solo lugar."
+   "title": "Coordinación tributaria y documentación | Endeavor Business Hub",
+   "description": "Coordinación tributaria y organización de documentos con profesionales con licencia, todo en un solo lugar."
   }
  },
  "paraguay": {

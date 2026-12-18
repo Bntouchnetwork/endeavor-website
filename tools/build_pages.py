@@ -27,47 +27,24 @@ UI = [
     ('You are here:', 'Você está em:', 'Usted está en:'),
 ]
 
-# ---------- página de destino dos anúncios (us-expansion) ----------
-# Os anúncios do Google levam a esta página. O Google Ads restringe anúncios de pedido de EIN e ITIN ("Government documents and services"),
-# então aqui não oferecemos esses pedidos: eles continuam na home, em formation e em tax. (texto da home, en, pt, es)
-ADS_SWAP = [
-    ('<span class="journey__label">EIN</span>', 'Documentation', 'Documentação', 'Documentación'),
-    ('An LLC or corporation can be set up remotely and owned by foreigners, with an EIN, a registered agent and an Operating Agreement.',
-     'An LLC or corporation can be set up remotely and owned by foreigners, with a registered agent and an Operating Agreement.',
-     'Uma LLC ou corporation pode ser aberta a distância e pertencer a estrangeiros, com Registered Agent e Operating Agreement.',
-     'Una LLC o corporación puede constituirse a distancia y pertenecer a extranjeros, con agente registrado y Operating Agreement.'),
-    ('U.S. company formation, EIN, registered agent and Operating Agreement',
-     'U.S. company formation, registered agent and Operating Agreement',
-     'Abertura da empresa nos EUA, Registered Agent e Operating Agreement',
-     'Constitución de la empresa en EE. UU., agente registrado y Operating Agreement'),
-    ('We coordinate filings, EIN, registered agent, banking, compliance and every other solution.',
-     'We coordinate filings, registered agent, banking, compliance and every other solution.',
-     'Coordenamos filings, registered agent, conta bancária, compliance e todas as demais soluções.',
-     'Coordinamos trámites, agente registrado, banca, cumplimiento y todas las demás soluciones.'),
-]
-
 # ---------- as nove páginas ----------
 # sections: ids das seções da home que entram inteiras; details: cartões (título, texto); faq: (pergunta, resposta); how: mostra os 4 passos da home
 PAGES = [
     dict(key='formation', file='formation.html', assist='Start a U.S. Company', sections=['formation'], how=True, packages=True,
          name=('Start a Business', 'Abrir Empresa', 'Abrir Empresa'),
          title=('Open a U.S. Company (LLC or Corporation) | Endeavor Business Hub', 'Abrir empresa nos Estados Unidos (LLC ou Corporation) | Endeavor Business Hub', 'Abrir una empresa en Estados Unidos (LLC o Corporation) | Endeavor Business Hub'),
-         desc=('Open an LLC or corporation in the United States with EIN and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.',
-               'Abra uma LLC ou corporation nos Estados Unidos, com EIN e registered agent, com uma equipe em Orlando que atende em português, inglês e espanhol.',
-               'Abra una LLC o corporation en Estados Unidos, con EIN y agente registrado, con un equipo en Orlando que atiende en español, portugués e inglés.'),
+         desc=('Open an LLC or corporation in the United States with a registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.',
+               'Abra uma LLC ou corporation nos Estados Unidos, com registered agent, com uma equipe em Orlando que atende em português, inglês e espanhol.',
+               'Abra una LLC o corporation en Estados Unidos, con agente registrado, con un equipo en Orlando que atiende en español, portugués e inglés.'),
          h1=('Open your company in the United States', 'Abra a sua empresa nos Estados Unidos', 'Abra su empresa en Estados Unidos'),
-         lead=('LLC or corporation, EIN and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.',
-               'LLC ou corporation, EIN e registered agent, coordenados por uma só equipe em Orlando, em português, inglês e espanhol.',
-               'LLC o corporation, EIN y agente registrado, coordinados por un solo equipo en Orlando, en español, portugués e inglés.'),
+         lead=('LLC or corporation and registered agent, coordinated by one team in Orlando, in English, Portuguese and Spanish.',
+               'LLC ou corporation e registered agent, coordenados por uma só equipe em Orlando, em português, inglês e espanhol.',
+               'LLC o corporation y agente registrado, coordinados por un solo equipo en Orlando, en español, portugués e inglés.'),
          details=[
              (('LLC or corporation', 'LLC ou corporation', 'LLC o corporation'),
               ('We explain how each type of entity works, so you can choose with your attorney and tax advisor the one that fits your plan. Then we prepare and file the formation documents with the state.',
                'Explicamos como cada tipo de empresa funciona, para você escolher com o seu advogado e o seu contador o que combina com o seu plano. Depois preparamos e registramos os documentos de abertura no estado.',
                'Explicamos cómo funciona cada tipo de empresa, para que elija con su abogado y su asesor fiscal el que se ajusta a su plan. Después preparamos y presentamos los documentos de constitución ante el estado.')),
-             (('EIN', 'EIN', 'EIN'),
-              ("We assist with the application for the company's federal tax ID with the IRS, including for owners who do not have a U.S. Social Security number.",
-               'Ajudamos no pedido do número fiscal federal da empresa junto ao IRS, inclusive para donos que não têm Social Security dos Estados Unidos.',
-               'Ayudamos con la solicitud del número fiscal federal de la empresa ante el IRS, incluso para dueños que no tienen Social Security de Estados Unidos.')),
              (('Registered agent and address', 'Registered agent e endereço', 'Agente registrado y dirección'),
               ('Every company needs a registered agent in its state. Endeavor serves as registered agent in Florida and coordinates a business address when you need one.',
                'Toda empresa precisa de um registered agent no estado onde foi aberta. A Endeavor atua como registered agent na Flórida e coordena um endereço comercial quando você precisa.',
@@ -83,9 +60,9 @@ PAGES = [
                'Pode. Uma LLC ou corporation americana pode ter donos estrangeiros, e o processo pode ser feito à distância. Ter uma empresa não dá, por si só, o direito de morar ou trabalhar nos Estados Unidos; assuntos de imigração são encaminhados a advogados de imigração licenciados.',
                'Sí. Una LLC o corporation de Estados Unidos puede tener dueños extranjeros, y el proceso puede hacerse a distancia. Tener una empresa no da, por sí solo, el derecho de vivir o trabajar en Estados Unidos; los temas migratorios se remiten a abogados de inmigración con licencia.')),
              (('Do I need to travel to the United States?', 'Preciso viajar para os Estados Unidos?', '¿Necesito viajar a Estados Unidos?'),
-              ("Not to form the company. The formation documents and the EIN application are handled remotely. Opening a bank account depends on each bank's own rules.",
-               'Para abrir a empresa, não. Os documentos de abertura e o pedido do EIN são feitos à distância. A abertura de conta bancária depende das regras de cada banco.',
-               'Para constituir la empresa, no. Los documentos de constitución y la solicitud del EIN se hacen a distancia. La apertura de una cuenta bancaria depende de las reglas de cada banco.')),
+              ("Not to form the company. The formation documents are handled remotely. Opening a bank account depends on each bank's own rules.",
+               'Para abrir a empresa, não. Os documentos de abertura são feitos à distância. A abertura de conta bancária depende das regras de cada banco.',
+               'Para constituir la empresa, no. Los documentos de constitución se hacen a distancia. La apertura de una cuenta bancaria depende de las reglas de cada banco.')),
              (('What happens after the company is open?', 'O que acontece depois que a empresa é aberta?', '¿Qué pasa después de abrir la empresa?'),
               ('The company has ongoing obligations, such as the state annual report and tax filings. Endeavor keeps the calendar and coordinates each step with the right licensed professional.',
                'A empresa tem obrigações contínuas, como o relatório anual do estado e as declarações de impostos. A Endeavor acompanha o calendário e coordena cada etapa com o profissional licenciado certo.',
@@ -137,7 +114,7 @@ PAGES = [
                'Recebemos no nosso escritório e avisamos você, para dar tempo de agir dentro do prazo.',
                'Lo recibimos en nuestra oficina y le avisamos, para que pueda actuar dentro del plazo.')),
          ]),
-    dict(key='us-expansion', file='us-expansion.html', assist='Expand My Business to the U.S.', sections=['brazil-usa', 'expansion'], how=True, swap=ADS_SWAP,
+    dict(key='us-expansion', file='us-expansion.html', assist='Expand My Business to the U.S.', sections=['brazil-usa', 'expansion'], how=True,
          name=('U.S. Expansion', 'Expansão para os EUA', 'Expansión a EE. UU.'),
          title=('From Brazil to the United States: U.S. Expansion | Endeavor Business Hub', 'Do Brasil para os Estados Unidos: expansão internacional | Endeavor Business Hub', 'De Brasil a Estados Unidos: expansión internacional | Endeavor Business Hub'),
          desc=('Strategy, company formation, registered agent, banking, tax and compliance for companies entering the U.S. market, coordinated by one team.',
@@ -253,25 +230,17 @@ PAGES = [
                'Pode. Conferimos a situação atual da empresa no estado e organizamos o que está pendente.',
                'Sí. Revisamos la situación actual de la empresa ante el estado y organizamos lo pendiente.')),
          ]),
-    dict(key='tax', file='tax.html', assist='EIN / ITIN', sections=['tax'], how=False,
+    dict(key='tax', file='tax.html', assist='Tax Services', sections=['tax'], how=False,
          name=('Tax & Documentation', 'Impostos e Documentação', 'Impuestos y Documentación'),
-         title=('EIN, ITIN and Tax Coordination | Endeavor Business Hub', 'EIN, ITIN e coordenação tributária | Endeavor Business Hub', 'EIN, ITIN y coordinación tributaria | Endeavor Business Hub'),
-         desc=('EIN and ITIN application assistance and tax coordination with licensed professionals, organized in one place.',
-               'Ajuda no pedido de EIN e ITIN e coordenação tributária com profissionais licenciados, tudo organizado em um só lugar.',
-               'Ayuda con la solicitud de EIN e ITIN y coordinación tributaria con profesionales con licencia, todo organizado en un solo lugar.'),
-         h1=('EIN, ITIN and tax coordination', 'EIN, ITIN e coordenação tributária', 'EIN, ITIN y coordinación tributaria'),
-         lead=('Application assistance and tax coordination in one place, with the right licensed professional at each step.',
-               'Ajuda nos pedidos e coordenação tributária em um só lugar, com o profissional licenciado certo em cada etapa.',
-               'Ayuda con las solicitudes y coordinación tributaria en un solo lugar, con el profesional con licencia adecuado en cada paso.'),
+         title=('Tax Coordination and Documentation | Endeavor Business Hub', 'Coordenação tributária e documentação | Endeavor Business Hub', 'Coordinación tributaria y documentación | Endeavor Business Hub'),
+         desc=('Tax coordination and document organization with licensed professionals, organized in one place.',
+               'Coordenação tributária e organização de documentos com profissionais licenciados, tudo em um só lugar.',
+               'Coordinación tributaria y organización de documentos con profesionales con licencia, todo en un solo lugar.'),
+         h1=('Tax coordination and documentation', 'Coordenação tributária e documentação', 'Coordinación tributaria y documentación'),
+         lead=('Documents, forms and tax coordination in one place, with the right licensed professional at each step.',
+               'Documentos, formulários e coordenação tributária em um só lugar, com o profissional licenciado certo em cada etapa.',
+               'Documentos, formularios y coordinación tributaria en un solo lugar, con el profesional con licencia adecuado en cada paso.'),
          details=[
-             (('EIN for the company', 'EIN da empresa', 'EIN de la empresa'),
-              ("The company's federal tax ID, issued by the IRS. We assist with the application, including for owners without a Social Security number.",
-               'O número fiscal federal da empresa, emitido pelo IRS. Ajudamos no pedido, inclusive para donos sem Social Security.',
-               'El número fiscal federal de la empresa, emitido por el IRS. Ayudamos con la solicitud, incluso para dueños sin Social Security.')),
-             (('ITIN for individuals', 'ITIN da pessoa física', 'ITIN de la persona física'),
-              ('An individual tax ID for people who need to file with the IRS and are not eligible for a Social Security number. We assist with Form W-7.',
-               'Um número fiscal individual para quem precisa declarar ao IRS e não pode ter Social Security. Ajudamos com o Formulário W-7.',
-               'Un número fiscal individual para quien debe declarar ante el IRS y no puede obtener un Social Security. Ayudamos con el Formulario W-7.')),
              (('Tax returns', 'Declarações de impostos', 'Declaraciones de impuestos'),
               ('Business and individual returns are prepared by licensed professionals. Endeavor organizes the documents and coordinates the work.',
                'As declarações da empresa e da pessoa física são preparadas por profissionais licenciados. A Endeavor organiza os documentos e coordena o trabalho.',
@@ -286,10 +255,6 @@ PAGES = [
               ('Usually yes. Foreign-owned U.S. companies generally have annual reporting obligations with the IRS, with penalties for missing them. A licensed tax professional confirms what applies to your company.',
                'Normalmente sim. Empresas americanas de donos estrangeiros em geral têm obrigações anuais de informação ao IRS, com multa para quem não cumpre. Um profissional tributário licenciado confirma o que vale para a sua empresa.',
                'Normalmente sí. Las empresas estadounidenses de dueños extranjeros por lo general tienen obligaciones anuales de información ante el IRS, con multas por incumplimiento. Un profesional fiscal con licencia confirma qué aplica a su empresa.')),
-             (('How much does the IRS charge for an EIN?', 'Quanto o IRS cobra pelo EIN?', '¿Cuánto cobra el IRS por el EIN?'),
-              ('Nothing. EINs are issued free of charge by the IRS; our fee covers preparation and filing assistance.',
-               'Nada. O EIN é emitido de graça pelo IRS; o nosso valor cobre a preparação e a ajuda no pedido.',
-               'Nada. El IRS emite el EIN sin costo; nuestro honorario cubre la preparación y la ayuda con la solicitud.')),
              (('Does Endeavor represent me before the IRS?', 'A Endeavor me representa perante o IRS?', '¿Endeavor me representa ante el IRS?'),
               ('No. Representation before the IRS is provided only by attorneys, CPAs or enrolled agents. Endeavor is not affiliated with the IRS or any government agency.',
                'Não. A representação perante o IRS é feita só por advogados, CPAs ou enrolled agents. A Endeavor não tem vínculo com o IRS nem com qualquer órgão do governo.',
@@ -454,13 +419,9 @@ def main():
             body.append('  ' + to_home(cta.replace('Start Your Business', 'Talk to us'), p['assist']) + '\n')
 
         corpo = '\n'.join(body)
-        for velho, en_, pt_, es_ in p.get('swap', []):
-            if velho not in corpo:
-                sys.exit('Texto da home mudou, ajuste ADS_SWAP: ' + velho)
-            corpo = corpo.replace(velho, velho.replace('>EIN<', '>%s<' % en_) if velho.startswith('<') else en_)
-            strings.append((en_, pt_, es_))
-        if p.get('swap') and re.search(r'\b(EIN|ITIN)\b', corpo + ' '.join(p['desc'] + p['title'])):
-            sys.exit('A página dos anúncios (%s) voltou a citar EIN ou ITIN' % p['file'])
+        # O Google Ads restringe anúncios de pedido de EIN e ITIN ("Government documents and services"): o site público não cita esses pedidos.
+        if re.search(r'\b(EINs?|ITINs?)\b', corpo + ' '.join(p['desc'] + p['title'])):
+            sys.exit('A página %s voltou a citar EIN ou ITIN' % p['file'])
 
         hd = shell_header(p['key'])
         tl = to_home(tail, '')

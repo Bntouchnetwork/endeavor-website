@@ -529,7 +529,7 @@
         pk.forEach(function (p) {
           if (grid.querySelector('[data-product="' + p.code + '"]')) return;
           var li = document.createElement('li'); li.className = 'shop-card pkg'; li.setAttribute('data-product', p.code);
-          var feats = ['LLC formation (single member or with partners)', 'EIN (federal tax ID)'].concat(it.filter(function (x) { return x.package_code === p.code && SVC[x.product_code]; }).map(function (x) { return SVC[x.product_code]; }), ['Client Portal to manage your company']);
+          var feats = ['LLC formation (single member or with partners)'].concat(it.filter(function (x) { return x.package_code === p.code && SVC[x.product_code]; }).map(function (x) { return SVC[x.product_code]; }), ['Client Portal to manage your company']);
           li.innerHTML = '<h3></h3><ul class="shop-card__feats" role="list">' + feats.map(function (f) { return '<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>' + f + '</li>'; }).join('') + '</ul>' +
             '<p class="pkg__price"><span class="pkg__setup"><span translate="no">' + dolar(p.setup_cents) + '</span> <span class="pkg__unit">setup</span></span><span class="pkg__note">+ monthly subscription</span></p>' +
             '<a class="btn btn--navy shop-card__cta" href="comprar.html?p=' + p.code + '">Get started <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>';
